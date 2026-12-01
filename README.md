@@ -8,7 +8,10 @@ Site estático (HTML + CSS + JavaScript puro, Tailwind via CDN) com uma "referê
 index.html              Galeria: lista, busca, filtro por categoria e "aberto agora"
 loja.html               Modelo da página de loja (também aceita loja.html?id=mm-artesanato)
 <id>/index.html         Geradas por gerar-paginas.js: URL limpa, ex. /mm-artesanato
-gerar-paginas.js        Gera as pastas acima a partir de data/lojas/index.js
+gerar-paginas.js        Gera as pastas acima e o sw-lista.js (PWA) a partir de data/lojas/index.js
+manifest.webmanifest    Dados do app instalável
+sw.js, sw-lista.js      Service worker (offline) e sua lista de arquivos
+img/                    Ícones do app
 css/estilo.css          Estilos complementares
 js/comum.js             Utilitários (WhatsApp, horário, ilustrações)
 js/modulos.js           Recursos: rádio, vitrine, fotos, informações, bot
@@ -62,6 +65,15 @@ Cada loja pode ter um arquivo próprio, então cada lojista pode editar só o se
 ## Criar um recurso novo
 
 Escreva uma função `moduloXxx(loja, elemento)` em `js/modulos.js`, registre em `MODULOS` e passe a usar `recursos.xxx` no JSON da loja. A galeria exibe selos dos recursos em `RECURSOS` de `js/app-galeria.js`.
+
+## App instalável (PWA)
+
+O site é um PWA: no Android/Chrome/Edge aparece o botão **Instalar app**; no iPhone, Safari › Compartilhar › *Adicionar à Tela de Início*. Funciona offline com o que o visitante já abriu (a rádio precisa de internet).
+
+- `manifest.webmanifest`: nome, cores e ícones (`img/`).
+- `sw.js`: service worker (cache offline). Só funciona em **HTTPS** ou `localhost` (GitHub Pages com domínio próprio serve HTTPS; ative *Enforce HTTPS* em Settings › Pages).
+- `sw-lista.js`: gerado por `node gerar-paginas.js`, com a lista de arquivos e a versão do cache. **Sempre rode o gerador antes de publicar alterações**, senão os visitantes continuam vendo a versão antiga guardada.
+- Para testar o PWA localmente: `python3 -m http.server` e abra `http://localhost:8000` (em `file://` o service worker não roda, mas o site funciona normalmente).
 
 ## Observações
 

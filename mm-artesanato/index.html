@@ -9,6 +9,14 @@
   <meta name="description" content="Feito à Mão com Amor">
   <meta property="og:title" content="MM Artesanato">
   <meta property="og:description" content="Feito à Mão com Amor">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#5C3A21">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cajueiro">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="img/icone-192.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
@@ -18,10 +26,11 @@
 </head>
 <body class="min-h-screen flex flex-col selection:bg-mostarda selection:text-white">
 
-  <nav class="w-full max-w-5xl mx-auto px-4 pt-4">
+  <nav class="w-full max-w-5xl mx-auto px-4 pt-4 flex items-center justify-between gap-3">
     <a href="index.html" class="inline-flex items-center gap-2 text-sm font-semibold text-marromClaro hover:text-marrom">
       <span aria-hidden="true">←</span> Todas as lojas do Cajueiro
     </a>
+    <div id="slot-instalar" class="empty:hidden"></div>
   </nav>
 
   <header id="cabecalho" class="w-full max-w-5xl mx-auto px-4 pt-3 pb-4"></header>
@@ -32,6 +41,7 @@
 
   <footer id="rodape" class="w-full max-w-5xl mx-auto px-4 py-6 mt-6 text-center text-xs sm:text-sm text-marromClaro border-t border-marrom/10"></footer>
 
+  <script src="js/pwa.js"></script>
   <script src="js/comum.js"></script>
   <script src="js/modulos.js"></script>
   <script src="js/app-loja.js"></script>

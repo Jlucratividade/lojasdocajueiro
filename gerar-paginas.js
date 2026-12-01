@@ -2,7 +2,7 @@
 /* Gera uma pasta por loja (ex.: mm-artesanato/index.html) para ter URLs limpas:
    https://seudominio.com.br/mm-artesanato
    Uso: node gerar-paginas.js   (rode sempre que adicionar/remover lojas e envie as pastas ao GitHub) */
-const fs = require('fs'), path = require('path'), vm = require('vm');
+const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
 
 const Galeria = { ids: [], lojas: {}, registrar(l) { if (l && l.id) this.lojas[l.id] = l; } };
 const rodar = f => vm.runInNewContext(fs.readFileSync(f, 'utf8'), { Galeria });
@@ -29,3 +29,20 @@ for (const id of Galeria.ids) {
   fs.writeFileSync(path.join(id, 'index.html'), html);
   console.log('ok', id + '/index.html');
 }
+
+/* ---- PWA: lista de arquivos para uso offline + versão do cache (sw-lista.js) ---- */
+const arquivos = ['./', 'index.html', 'loja.html', 'manifest.webmanifest',
+  'css/estilo.css', 'js/tailwind-config.js', 'js/comum.js', 'js/modulos.js', 'js/app-galeria.js', 'js/app-loja.js', 'js/pwa.js',
+  'img/icone-192.png', 'img/icone-512.png', 'img/icone-maskable-512.png', 'img/apple-touch-icon.png',
+  'data/lojas/index.js',
+  ...Galeria.ids.map(id => `data/lojas/${id}.js`),
+  ...Galeria.ids.filter(id => fs.existsSync(path.join(id, 'index.html'))).map(id => `${id}/`),
+  'https://cdn.tailwindcss.com'];
+const hash = crypto.createHash('sha1');
+for (const a of arquivos) {
+  if (a.startsWith('http') || a === './') continue;
+  const f = a.endsWith('/') ? path.join(a, 'index.html') : a;
+  if (fs.existsSync(f)) hash.update(fs.readFileSync(f));
+}
+fs.writeFileSync('sw-lista.js', `/* GERADO por gerar-paginas.js, não edite */\nself.VERSAO = ${JSON.stringify(hash.digest('hex').slice(0, 10))};\nself.PRECACHE = ${JSON.stringify(arquivos, null, 2)};\n`);
+console.log('ok sw-lista.js');
