@@ -1,5 +1,5 @@
 /* GERADO por gerar-paginas.js, não edite */
-self.VERSAO = "ad5ff67350";
+self.VERSAO = "50273aaa88";
 self.PRECACHE = [
   "./",
   "index.html",

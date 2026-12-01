@@ -75,6 +75,14 @@ O site é um PWA: no Android/Chrome/Edge aparece o botão **Instalar app**; no i
 - `sw-lista.js`: gerado por `node gerar-paginas.js`, com a lista de arquivos e a versão do cache. **Sempre rode o gerador antes de publicar alterações**, senão os visitantes continuam vendo a versão antiga guardada.
 - Para testar o PWA localmente: `python3 -m http.server` e abra `http://localhost:8000` (em `file://` o service worker não roda, mas o site funciona normalmente).
 
+## Preview ao compartilhar (WhatsApp, Instagram, etc.)
+
+- Domínio e dados gerais do site: `data/site.json` (`url` precisa ser o endereço final, com https).
+- Imagem de cada loja: salve `img/compartilhar/<id>.jpg` (**1200×630 px, JPG, até ~300 KB**). Ou aponte outra com o campo `imagemCompartilhar` no arquivo da loja.
+- Imagem da página inicial: `img/compartilhar/galeria.jpg` (também escrita à mão no `<head>` do `index.html`).
+- Depois de trocar imagens ou textos: `node gerar-paginas.js`, publicar, e forçar a releitura em developers.facebook.com/tools/debug (o WhatsApp guarda o preview antigo em cache).
+- `ferramentas/gerar-imagens-compartilhar.py` (opcional) cria imagens padrão com o nome da loja.
+
 ## Observações
 
 - As lojas "EXEMPLO" são fictícias: apague os arquivos e tire os ids do `index.js` antes de publicar.

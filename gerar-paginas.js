@@ -8,6 +8,9 @@ const Galeria = { ids: [], lojas: {}, registrar(l) { if (l && l.id) this.lojas[l
 const rodar = f => vm.runInNewContext(fs.readFileSync(f, 'utf8'), { Galeria });
 rodar('data/lojas/index.js');
 
+const site = JSON.parse(fs.readFileSync('data/site.json', 'utf8'));
+const SITE = site.url.replace(/\/+$/, '');
+const absoluto = c => /^https?:\/\//.test(c) ? c : `${SITE}/${String(c).replace(/^\/+/, '')}`;
 const modelo = fs.readFileSync('loja.html', 'utf8');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const reservados = new Set(['css', 'js', 'data', 'img', 'index', 'loja']);
@@ -19,9 +22,27 @@ for (const id of Galeria.ids) {
   if (!loja) { console.error('Arquivo da loja não encontrado:', id); continue; }
 
   const desc = esc(loja.slogan || loja.descricao || 'Loja da Galeria do Cajueiro');
+  const titulo = esc(loja.nome.replace(/\s*\(EXEMPLO\)$/, ''));
+  // Imagem de preview: campo "imagemCompartilhar" da loja > img/compartilhar/<id>.jpg > imagem padrão do site
+  const imagem = loja.imagemCompartilhar ||
+    (fs.existsSync(`img/compartilhar/${id}.jpg`) ? `img/compartilhar/${id}.jpg` : site.imagemPadrao);
+  const urlPagina = `${SITE}/${id}/`;
+  const meta = `<title>${titulo} • ${esc(site.nome)}</title>
+  <meta name="description" content="${desc}">
+  <link rel="canonical" href="${urlPagina}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="${esc(site.nome)}">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:url" content="${urlPagina}">
+  <meta property="og:title" content="${titulo}">
+  <meta property="og:description" content="${desc}">
+  <meta property="og:image" content="${esc(absoluto(imagem))}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${titulo} • ${esc(site.nome)}">
+  <meta name="twitter:card" content="summary_large_image">`;
   const html = modelo
-    .replace('<title>Loja • Galeria do Cajueiro</title>',
-      `<title>${esc(loja.nome)} • Galeria do Cajueiro</title>\n  <meta name="description" content="${desc}">\n  <meta property="og:title" content="${esc(loja.nome)}">\n  <meta property="og:description" content="${desc}">`)
+    .replace('<title>Loja • Galeria do Cajueiro</title>', meta)
     // <base href="../"> faz css/, js/, data/ e links relativos funcionarem dentro da pasta
     .replace('<meta charset="UTF-8">', `<meta charset="UTF-8">\n  <base href="../">\n  <script>window.LOJA_ID = ${JSON.stringify(id)};</script>`);
 
