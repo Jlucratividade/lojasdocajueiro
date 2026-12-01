@@ -6,14 +6,16 @@ Site estático (HTML + CSS + JavaScript puro, Tailwind via CDN) com uma "referê
 
 ```
 index.html              Galeria: lista, busca, filtro por categoria e "aberto agora"
-loja.html               Página de uma loja (loja.html?id=mm-artesanato)
+loja.html               Modelo da página de loja (também aceita loja.html?id=mm-artesanato)
+<id>/index.html         Geradas por gerar-paginas.js: URL limpa, ex. /mm-artesanato
+gerar-paginas.js        Gera as pastas acima a partir de data/lojas/index.js
 css/estilo.css          Estilos complementares
 js/comum.js             Utilitários (WhatsApp, horário, ilustrações)
 js/modulos.js           Recursos: rádio, vitrine, fotos, informações, bot
 js/app-galeria.js       Lógica da página inicial
 js/app-loja.js          Monta a página da loja conforme os recursos cadastrados
-data/lojas/index.json   Lista dos ids das lojas exibidas
-data/lojas/<id>.json    Um arquivo por loja (dados + recursos)
+data/lojas/index.js     Lista dos ids das lojas exibidas
+data/lojas/<id>.js      Um arquivo por loja (dados + recursos)
 ```
 
 ## Publicar no GitHub Pages
@@ -22,13 +24,16 @@ data/lojas/<id>.json    Um arquivo por loja (dados + recursos)
 2. Em **Settings → Pages**, escolha *Deploy from a branch*, branch `main`, pasta `/ (root)`.
 3. O site fica em `https://SEU-USUARIO.github.io/NOME-DO-REPO/`.
 
-Para testar localmente use um servidor simples (o `fetch` não funciona abrindo o arquivo direto): `python3 -m http.server` e abra `http://localhost:8000`.
+Para testar localmente **não precisa de servidor**: abra o `index.html` com duplo clique no navegador (os dados são arquivos `.js`, que funcionam em `file://`). A única exceção é `produtosUrl` (JSON externo opcional da vitrine), que exige http(s); se falhar, a vitrine usa a lista embutida.
 
 ## Cadastrar uma nova loja
 
-1. Copie `data/lojas/mm-artesanato.json` para `data/lojas/<id-da-loja>.json` (id em minúsculas, sem espaços: `a-z`, `0-9`, `-`).
+1. Copie `data/lojas/mm-artesanato.js` para `data/lojas/<id-da-loja>.js` (id em minúsculas, sem espaços: `a-z`, `0-9`, `-`).
 2. Edite os dados e **remova os recursos que a loja não tem**.
-3. Acrescente o id em `data/lojas/index.json`.
+3. Acrescente o id em `data/lojas/index.js`.
+4. Rode `node gerar-paginas.js` (cria a pasta `<id>/index.html`, que dá a URL limpa `seudominio.com.br/<id>`) e envie a nova pasta ao GitHub.
+
+O arquivo da loja é `Galeria.registrar({ ... })`: o conteúdo entre chaves segue o formato JSON (aspas duplas, sem vírgula sobrando).
 
 Cada loja pode ter um arquivo próprio, então cada lojista pode editar só o seu (via Pull Request, por exemplo).
 
@@ -60,6 +65,6 @@ Escreva uma função `moduloXxx(loja, elemento)` em `js/modulos.js`, registre em
 
 ## Observações
 
-- As lojas "EXEMPLO" são fictícias: apague os arquivos e tire os ids do `index.json` antes de publicar.
-- Dados em JSON são públicos. Não coloque nada sensível neles.
+- As lojas "EXEMPLO" são fictícias: apague os arquivos e tire os ids do `index.js` antes de publicar.
+- Os dados são públicos. Não coloque nada sensível neles.
 - Rádios Zeno: o navegador só toca streams em HTTPS e após um clique do visitante.

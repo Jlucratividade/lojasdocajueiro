@@ -13,10 +13,8 @@
   let soAbertas = false;
 
   try {
-    const indice = await Util.json('data/lojas/index.json');
-    const resultados = await Promise.allSettled(
-      indice.map(id => Util.json(`data/lojas/${encodeURIComponent(id)}.json`))
-    );
+    const indice = await Galeria.carregarIndice();
+    const resultados = await Promise.allSettled(indice.map(id => Galeria.carregarLoja(id)));
     lojas = resultados.filter(r => r.status === 'fulfilled').map(r => r.value).filter(l => l && l.id && l.nome);
   } catch (e) {
     grade.innerHTML = '<p class="col-span-full text-center text-terracota py-10">Não foi possível carregar as lojas agora. Tente novamente em instantes.</p>';
@@ -48,6 +46,9 @@
     ['fotos', '📷', 'Fotos']
   ];
 
+  // Endereço limpo (/id/) no site publicado; em file:// abre o index.html da pasta
+  const linkLoja = id => encodeURIComponent(id) + (location.protocol === 'file:' ? '/index.html' : '/');
+
   function cartao(l) {
     const st = Util.statusLoja(l.horario);
     const capa = l.capa || Util.ilustracao(l.icone || 'loja');
@@ -55,7 +56,7 @@
     const selos = RECURSOS.filter(([k]) => l.recursos && l.recursos[k])
       .map(([, emoji, nome]) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-papelEscuro text-[11px] font-bold">${emoji} ${nome}</span>`).join('');
     return `
-      <a href="loja.html?id=${encodeURIComponent(l.id)}" class="card-loja group flex flex-col bg-papel rounded-3xl overflow-hidden border border-marrom/15 sombra-quente">
+      <a href="${linkLoja(l.id)}" class="card-loja group flex flex-col bg-papel rounded-3xl overflow-hidden border border-marrom/15 sombra-quente">
         <div class="relative aspect-[4/3] bg-papelEscuro overflow-hidden">
           <img src="${Util.esc(capa)}" alt="" loading="lazy"
                onerror="this.onerror=null;this.src='${fallback.replace(/'/g, '%27')}';"

@@ -1,4 +1,24 @@
 /* Utilidades compartilhadas: escape de HTML, moeda, WhatsApp, horário de funcionamento e ilustrações */
+/* Dados das lojas: arquivos data/lojas/*.js chamam Galeria.registrar({...}).
+   Carregados por <script>, funcionam abrindo o HTML direto (file://) e no GitHub Pages. */
+const Galeria = {
+  ids: [],
+  lojas: {},
+  registrar(loja) { if (loja && loja.id) Galeria.lojas[loja.id] = loja; },
+  _script(src) {
+    return new Promise((ok, falha) => {
+      const s = document.createElement('script');
+      s.src = src; s.onload = ok; s.onerror = () => falha(new Error('Falha ao carregar ' + src));
+      document.head.appendChild(s);
+    });
+  },
+  async carregarIndice() { await Galeria._script('data/lojas/index.js'); return Galeria.ids; },
+  async carregarLoja(id) {
+    if (!Galeria.lojas[id]) await Galeria._script(`data/lojas/${encodeURIComponent(id)}.js`);
+    return Galeria.lojas[id];
+  }
+};
+
 const Util = {
   esc(valor) {
     return String(valor ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

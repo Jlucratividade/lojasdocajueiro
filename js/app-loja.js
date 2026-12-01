@@ -13,11 +13,13 @@
       <a href="index.html" class="inline-block px-5 py-2.5 rounded-2xl bg-marrom text-papel font-semibold text-sm">Ver todas as lojas</a></div>`;
   }
 
-  const id = Util.param('id');
+  // Página gerada em /<id>/ define window.LOJA_ID; loja.html?id=... continua funcionando
+  const id = window.LOJA_ID || Util.param('id');
   if (!id || !/^[a-z0-9-]+$/i.test(id)) return naoEncontrada();
 
   let loja;
-  try { loja = await Util.json(`data/lojas/${id}.json`); } catch (_) { return naoEncontrada(); }
+  try { loja = await Galeria.carregarLoja(id); } catch (_) { return naoEncontrada(); }
+  if (!loja) return naoEncontrada();
   loja.recursos = loja.recursos || {};
 
   document.title = `${loja.nome} • Galeria do Cajueiro`;
