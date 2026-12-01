@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galeria do Cajueiro • Lojas ao redor do Maior Cajueiro do Mundo</title>
+  <meta name="description" content="Conheça as lojas ao redor do Maior Cajueiro do Mundo, em Pirangi do Norte (RN): artesanato, sabores e lembranças — com vitrine virtual, rádio e atendimento online.">
+  <meta property="og:title" content="Galeria do Cajueiro">
+  <meta property="og:description" content="As lojas do Maior Cajueiro do Mundo, agora também online.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body class="min-h-screen flex flex-col selection:bg-mostarda selection:text-white">
+
+  <header class="w-full max-w-6xl mx-auto px-4 pt-6">
+    <div class="bg-papelEscuro/70 rounded-3xl p-6 sm:p-9 borda-artesanal sombra-quente flex flex-col md:flex-row items-center gap-6 text-center md:text-left">
+      <div id="emblema" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-papel flex items-center justify-center shadow-inner border border-marrom/15 shrink-0 p-3"></div>
+      <div class="flex-1">
+        <p class="text-xs font-bold uppercase tracking-widest text-salvia">Pirangi do Norte • Parnamirim • RN</p>
+        <h1 class="font-artesanal text-5xl sm:text-6xl font-bold text-marrom leading-none mt-1">Galeria do Cajueiro</h1>
+        <p class="font-serifa italic text-marromClaro mt-2 max-w-2xl">
+          Cada loja que vive à sombra do Maior Cajueiro do Mundo, agora com uma casinha virtual: vitrines, rádios, horários e atendimento a um toque de distância.
+        </p>
+      </div>
+      <a href="https://www.google.com/maps/search/?api=1&query=Maior+Cajueiro+do+Mundo+Pirangi+do+Norte" target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-marrom hover:bg-marromClaro text-papel font-semibold text-sm transition-colors shrink-0">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        Como chegar ao Cajueiro
+      </a>
+    </div>
+  </header>
+
+  <main class="w-full max-w-6xl mx-auto px-4 py-8 flex-grow space-y-6">
+
+    <section aria-label="Filtros" class="flex flex-col lg:flex-row gap-3 lg:items-center justify-between">
+      <label class="relative block w-full lg:max-w-sm">
+        <span class="sr-only">Buscar loja</span>
+        <input id="busca" type="search" placeholder="Buscar loja, produto ou categoria..." autocomplete="off"
+          class="w-full pl-4 pr-4 py-3 rounded-2xl bg-papel border border-marrom/25 focus:outline-none focus:border-salvia text-sm shadow-sm">
+      </label>
+      <div class="flex flex-wrap items-center gap-2" id="filtros">
+        <button type="button" id="filtro-aberto" aria-pressed="false" class="px-4 py-2 rounded-full border border-marrom/25 bg-papel text-sm font-semibold hover:bg-white transition-colors">🟢 Aberto agora</button>
+        <span id="chips-categorias" class="flex flex-wrap gap-2"></span>
+      </div>
+    </section>
+
+    <p id="resumo" class="text-sm text-marromClaro px-1" aria-live="polite"></p>
+
+    <section id="grade" aria-label="Lojas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <p class="text-marromClaro animate-pulse col-span-full text-center py-10">Carregando lojas...</p>
+    </section>
+  </main>
+
+  <footer class="w-full max-w-6xl mx-auto px-4 py-6 mt-6 text-center text-xs sm:text-sm text-marromClaro border-t border-marrom/10">
+    <p class="font-serifa italic text-base text-marrom mb-1">Galeria do Cajueiro • Feito com carinho em Pirangi</p>
+    <p>É lojista no Cajueiro e quer sua referência virtual? Fale com a organização da galeria.</p>
+  </footer>
+
+  <script src="js/comum.js"></script>
+  <script src="js/app-galeria.js"></script>
+</body>
+</html>

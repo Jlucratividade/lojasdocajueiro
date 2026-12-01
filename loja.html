@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Loja • Galeria do Cajueiro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body class="min-h-screen flex flex-col selection:bg-mostarda selection:text-white">
+
+  <nav class="w-full max-w-5xl mx-auto px-4 pt-4">
+    <a href="index.html" class="inline-flex items-center gap-2 text-sm font-semibold text-marromClaro hover:text-marrom">
+      <span aria-hidden="true">←</span> Todas as lojas do Cajueiro
+    </a>
+  </nav>
+
+  <header id="cabecalho" class="w-full max-w-5xl mx-auto px-4 pt-3 pb-4"></header>
+
+  <main id="conteudo" class="w-full max-w-5xl mx-auto px-4 py-4 space-y-8 flex-grow">
+    <p class="text-center text-marromClaro animate-pulse py-10">Carregando loja...</p>
+  </main>
+
+  <footer id="rodape" class="w-full max-w-5xl mx-auto px-4 py-6 mt-6 text-center text-xs sm:text-sm text-marromClaro border-t border-marrom/10"></footer>
+
+  <script src="js/comum.js"></script>
+  <script src="js/modulos.js"></script>
+  <script src="js/app-loja.js"></script>
+</body>
+</html>
