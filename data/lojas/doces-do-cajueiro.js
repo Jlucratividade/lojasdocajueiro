@@ -20,15 +20,15 @@ Galeria.registrar(
     "sab": "09:00-17:00",
     "dom": "fechado"
   },
+  "produtos": [
+    { "nome": "Doce de Caju em Calda (pote 400g)", "descricao": "Caju inteiro cozido lentamente em calda de cravo e canela.", "preco": 24.00, "categoria": "Doces", "icone": "doce" },
+    { "nome": "Cajuína Tradicional (garrafa 500ml)", "descricao": "Suco clarificado de caju, dourado e levemente adocicado.", "preco": 18.50, "categoria": "Bebidas", "icone": "doce" },
+    { "nome": "Castanha Caramelizada (pacote 200g)", "descricao": "Castanhas selecionadas com cobertura crocante de rapadura.", "preco": 29.90, "categoria": "Castanhas", "icone": "caju" }
+  ],
   "recursos": {
     "vitrine": {
       "sobretitulo": "Para levar na mala",
-      "titulo": "Nossos Doces",
-      "produtos": [
-        { "nome": "Doce de Caju em Calda (pote 400g)", "descricao": "Caju inteiro cozido lentamente em calda de cravo e canela.", "preco": 24.00, "categoria": "Doces", "icone": "doce" },
-        { "nome": "Cajuína Tradicional (garrafa 500ml)", "descricao": "Suco clarificado de caju, dourado e levemente adocicado.", "preco": 18.50, "categoria": "Bebidas", "icone": "doce" },
-        { "nome": "Castanha Caramelizada (pacote 200g)", "descricao": "Castanhas selecionadas com cobertura crocante de rapadura.", "preco": 29.90, "categoria": "Castanhas", "icone": "caju" }
-      ]
+      "titulo": "Nossos Doces"
     },
     "bot": {
       "nome": "Atendimento Doces",

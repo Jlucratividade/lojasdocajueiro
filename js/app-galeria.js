@@ -39,13 +39,6 @@
     });
   }
 
-  const RECURSOS = [
-    ['radio', '📻', 'Rádio'],
-    ['vitrine', '🛍️', 'Vitrine'],
-    ['bot', '💬', 'Atendimento'],
-    ['fotos', '📷', 'Fotos']
-  ];
-
   // Endereço limpo (/id/) no site publicado; em file:// abre o index.html da pasta
   const linkLoja = id => encodeURIComponent(id) + (location.protocol === 'file:' ? '/index.html' : '/');
 
@@ -53,8 +46,9 @@
     const st = Util.statusLoja(l.horario);
     const capa = l.capa ? Util.otimizar(l.capa, 800) : Util.ilustracao(l.icone || 'loja');
     const fallback = l.capa || Util.ilustracao(l.icone || 'loja');
-    const selos = RECURSOS.filter(([k]) => l.recursos && l.recursos[k])
-      .map(([, emoji, nome]) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-papelEscuro text-[11px] font-bold">${emoji} ${nome}</span>`).join('');
+    const selos = Object.entries(Galeria.planos.recursos)
+      .filter(([k, d]) => d.selo && Galeria.disponivel(l, k))
+      .map(([, d]) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-papelEscuro text-[11px] font-bold">${d.selo} ${Util.esc(d.nome.split(' (')[0])}</span>`).join('');
     return `
       <a href="${linkLoja(l.id)}" class="card-loja group flex flex-col bg-papel rounded-3xl overflow-hidden border border-marrom/15 sombra-quente">
         <div class="relative aspect-[4/3] bg-papelEscuro overflow-hidden">
@@ -81,7 +75,7 @@
       if (!termo) return true;
       const palheiro = Util.semAcento([
         l.nome, l.slogan, l.descricao, l.categoria, ...(l.tags || []),
-        ...((l.recursos && l.recursos.vitrine && l.recursos.vitrine.produtos) || []).map(p => p.nome + ' ' + (p.categoria || ''))
+        ...(l.produtos || []).map(p => p.nome + ' ' + (p.categoria || ''))
       ].join(' '));
       return termo.split(/\s+/).every(t => palheiro.includes(t));
     });

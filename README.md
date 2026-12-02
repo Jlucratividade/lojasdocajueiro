@@ -40,6 +40,24 @@ O arquivo da loja é `Galeria.registrar({ ... })`: o conteúdo entre chaves segu
 
 Cada loja pode ter um arquivo próprio, então cada lojista pode editar só o seu (via Pull Request, por exemplo).
 
+## Recursos grátis e pagos (contratos)
+
+Quem decide o que aparece para o visitante são três arquivos em `data/`:
+
+| Arquivo | Para quê |
+|---|---|
+| `config.js` | Prazo de atualização (`atualizacaoHoras`, padrão 24), tamanho da lista grátis, fuso |
+| `planos.js` | Catálogo de recursos: seção, nome, se é **grátis** ou **pago**, dependências, selo e preço provisório |
+| `contratos.js` | Por loja, até quando cada recurso pago está liberado: `"mm-artesanato": { "radio": "2026-12-31" }` |
+
+- **Grátis:** foto da fachada (`capa`), horário/mapa/contatos e lista de produtos (nome + preço, sem imagem, até `listaGratisMaxProdutos`).
+- **Pagos:** catálogo, vitrine, carrinho (exige catálogo), galeria de fotos, bot, rádio e canal do Telegram. Aparecem só com contrato válido (a data vale até o fim do dia, horário do RN). Vencido o contrato, o recurso some sozinho, sem precisar publicar nada; os dados da loja ficam guardados.
+- A loja cadastra o conteúdo normalmente (produtos em `produtos`, rádio em `recursos.radio`, etc.). O contrato só decide se aparece.
+- Para mudar o que é grátis ou pago, edite `gratuito` em `planos.js`.
+
+### Atualização a cada 24 h
+Cada visitante (navegador ou app) baixa os dados novos (lojas, planos, contratos) no máximo a cada `atualizacaoHoras`. O botão **"Sou lojista: ver minha loja agora"** (rodapé da loja) força a atualização na hora; `?agora=1` no endereço faz o mesmo. Alterações em `data/` não exigem rodar o gerador.
+
 ## Campos de uma loja
 
 | Campo | Observação |
@@ -47,7 +65,8 @@ Cada loja pode ter um arquivo próprio, então cada lojista pode editar só o se
 | `id`, `nome` | obrigatórios |
 | `slogan`, `descricao`, `categoria`, `tags` | textos da galeria e da busca |
 | `icone` | ilustração padrão: `caju`, `rede`, `cesto`, `croche`, `bolsa`, `luminaria`, `doce`, `loja` |
-| `capa`, `logo` | URLs de imagem (opcionais; use fotos em `img/` do repositório) |
+| `capa`, `logo` | URLs de imagem. `capa` é a **foto da fachada** (recurso grátis) e o cartão na galeria |
+| `produtos` | Lista `[ {nome, preco, descricao, categoria, imagem} ]`, usada pela lista grátis, catálogo, vitrine e carrinho |
 | `referencia`, `endereco`, `mapaUrl` | "Como chegar" |
 | `whatsapp` | só dígitos com DDI+DDD, ex. `5584999549734` |
 | `whatsappExibicao`, `instagram` | texto do botão e arroba sem `@` |
@@ -57,7 +76,8 @@ Cada loja pode ter um arquivo próprio, então cada lojista pode editar só o se
 ### Recursos (todos opcionais)
 
 - **`radio`**: `{ "streamUrl": "https://stream.zeno.fm/...", "nome": "...", "descricao": "..." }`
-- **`vitrine`**: `{ "titulo": "...", "produtos": [ {nome, descricao, preco, categoria, icone|imagem} ] }`. Opcionalmente `produtosUrl` para ler os produtos de um JSON externo (se falhar, usa a lista embutida).
+- **`vitrine`** / **`catalogo`**: só títulos (`titulo`, `sobretitulo`); os produtos vêm de `produtos`. Só entram na vitrine os produtos com `imagem`.
+- **`telegram`**: `{ "url": "https://t.me/seu_canal" }`
 - **`fotos`**: `[ "url", { "url": "...", "legenda": "..." } ]`, com visualização ampliada.
 - **`bot`**: atendimento por palavras-chave, sem servidor. Cada `opcoes[]` tem `rotulo`, `palavras` e `tipo`: `texto` (usa `resposta`), `horario`, `local`, `vitrine`, `whatsapp`, `instagram`. Se não entender, oferece levar a pergunta ao WhatsApp da loja.
 - O bloco **Informações** (horário + como chegar) aparece em toda loja.

@@ -18,7 +18,7 @@
   if (!id || !/^[a-z0-9-]+$/i.test(id)) return naoEncontrada();
 
   let loja;
-  try { loja = await Galeria.carregarLoja(id); } catch (_) { return naoEncontrada(); }
+  try { await Galeria.carregarBase(); loja = await Galeria.carregarLoja(id); } catch (_) { return naoEncontrada(); }
   if (!loja) return naoEncontrada();
   loja.recursos = loja.recursos || {};
 
@@ -48,14 +48,15 @@
 
   rodape.innerHTML = `
     <p class="font-serifa italic text-base text-marrom mb-1">${Util.esc(loja.nome)}${loja.slogan ? ' • ' + Util.esc(loja.slogan) : ''}</p>
-    <p>Parte da <a href="index.html" class="underline hover:text-marrom">Galeria do Cajueiro</a> • Pirangi do Norte, RN</p>`;
+    <p>Parte da <a href="index.html" class="underline hover:text-marrom">Galeria do Cajueiro</a> • Pirangi do Norte, RN</p>
+    <button id="btn-agora" type="button" class="mt-3 px-4 py-2 rounded-2xl border border-marrom/25 bg-papel hover:bg-white text-xs font-semibold">🔄 Sou lojista: ver minha loja agora</button>`;
+  document.getElementById('btn-agora').addEventListener('click', () => Galeria.atualizarAgora());
 
-  // Monta os módulos na ordem definida em MODULOS (modulos.js)
+  // Monta os módulos liberados (grátis ou com contrato válido), na ordem de MODULOS (modulos.js)
   conteudo.innerHTML = '';
-  for (const [nome, montar] of MODULOS) {
-    const ativo = nome === 'info' || loja.recursos[nome];
-    if (!ativo) continue;
-    if (nome === 'bot') { try { montar(loja, null); } catch (e) { console.error(e); } continue; }
+  for (const [nome, montar, flutuante] of MODULOS) {
+    if (!Galeria.disponivel(loja, nome)) continue;
+    if (flutuante) { try { montar(loja, null); } catch (e) { console.error(e); } continue; }
     const secao = document.createElement('section');
     conteudo.appendChild(secao);
     try { await montar(loja, secao); } catch (e) { console.error('Módulo ' + nome, e); secao.remove(); }

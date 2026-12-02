@@ -48,6 +48,27 @@ async function redePrimeiro(req) {
   }
 }
 
+/* Dados versionados (data/...?v=carimbo): a URL só muda quando vence o prazo de atualização,
+   então a cópia exata guardada vale; se não houver, busca na rede (e apaga as versões antigas). */
+async function dadosVersionados(req, url) {
+  const cache = await caches.open(CACHE);
+  const exato = await cache.match(req);
+  if (exato) return exato;
+  try {
+    const resp = await fetch(req);
+    if (resp && resp.ok) {
+      for (const k of await cache.keys()) {
+        const u = new URL(k.url);
+        if (u.pathname === url.pathname && k.url !== req.url) await cache.delete(k);
+      }
+      await cache.put(req, resp.clone());
+    }
+    return resp;
+  } catch (_) {
+    return (await cache.match(req, { ignoreSearch: true })) || Response.error();
+  }
+}
+
 const EXTERNOS_PERMITIDOS = ['cdn.tailwindcss.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('fetch', evento => {
@@ -57,7 +78,9 @@ self.addEventListener('fetch', evento => {
 
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
-    evento.respondWith(req.mode === 'navigate' ? redePrimeiro(req) : staleWhileRevalidate(req));
+    const versionado = url.pathname.includes('/data/') && url.searchParams.has('v');
+    evento.respondWith(req.mode === 'navigate' ? redePrimeiro(req)
+      : versionado ? dadosVersionados(req, url) : staleWhileRevalidate(req));
   } else if (EXTERNOS_PERMITIDOS.includes(url.hostname)) {
     evento.respondWith(staleWhileRevalidate(req));
   }

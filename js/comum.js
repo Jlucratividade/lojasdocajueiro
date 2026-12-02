@@ -4,18 +4,99 @@
 const Galeria = {
   ids: [],
   lojas: {},
+  config: { atualizacaoHoras: 24, listaGratisMaxProdutos: 5, fusoHorario: 'America/Fortaleza' },
+  planos: { secoes: [], recursos: {} },
+  contratos: {},
   registrar(loja) { if (loja && loja.id) Galeria.lojas[loja.id] = loja; },
-  _script(src) {
+
+  /* ---------- Atualização dos dados a cada N horas ----------
+     Os arquivos de dados são pedidos com "?v=<carimbo>". O carimbo só muda quando passa o prazo
+     (config.atualizacaoHoras) ou quando o lojista clica em "ver minha loja agora". Enquanto o carimbo for o
+     mesmo, o navegador e o service worker reaproveitam a cópia guardada. */
+  _carimbo: null,
+  carimbo() {
+    if (Galeria._carimbo) return Galeria._carimbo;
+    const CH = 'galeria_dados_v';
+    const prazo = (Number(Galeria.config.atualizacaoHoras) || 24) * 3600 * 1000;
+    const agora = Date.now();
+    let ultimo = 0;
+    const forcar = new URLSearchParams(location.search).get('agora') === '1';
+    try { ultimo = Number(localStorage.getItem(CH)) || 0; } catch (_) {}
+    if (forcar || !ultimo || agora - ultimo > prazo || ultimo > agora) {
+      ultimo = agora;
+      try { localStorage.setItem(CH, String(ultimo)); } catch (_) { ultimo = Math.floor(agora / prazo) * prazo; }
+      if (forcar) { // tira ?agora=1 do endereço para não forçar de novo a cada abertura
+        const p = new URLSearchParams(location.search); p.delete('agora');
+        history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
+      }
+    }
+    return (Galeria._carimbo = ultimo);
+  },
+  /* Botão "ver minha loja agora": apaga o carimbo e recarrega, buscando tudo de novo */
+  atualizarAgora() {
+    try { localStorage.removeItem('galeria_dados_v'); } catch (_) {}
+    location.reload();
+  },
+
+  _script(src, versionar) {
+    const url = versionar ? `${src}?v=${Galeria.carimbo()}` : src;
     return new Promise((ok, falha) => {
       const s = document.createElement('script');
-      s.src = src; s.onload = ok; s.onerror = () => falha(new Error('Falha ao carregar ' + src));
+      s.src = url; s.onload = ok; s.onerror = () => falha(new Error('Falha ao carregar ' + src));
       document.head.appendChild(s);
     });
   },
-  async carregarIndice() { await Galeria._script('data/lojas/index.js'); return Galeria.ids; },
+
+  /* Carrega config (sem versão), depois planos, contratos e índice (com versão) */
+  async carregarBase() {
+    try { await Galeria._script('data/config.js', false); } catch (_) { /* usa o padrão */ }
+    await Promise.all([
+      Galeria._script('data/planos.js', true).catch(() => {}),
+      Galeria._script('data/contratos.js', true).catch(() => {}),
+      Galeria._script('data/lojas/index.js', true)
+    ]);
+    return Galeria.ids;
+  },
+  async carregarIndice() { return Galeria.carregarBase(); },
   async carregarLoja(id) {
-    if (!Galeria.lojas[id]) await Galeria._script(`data/lojas/${encodeURIComponent(id)}.js`);
+    if (!Galeria.lojas[id]) await Galeria._script(`data/lojas/${encodeURIComponent(id)}.js`, true);
     return Galeria.lojas[id];
+  },
+
+  /* ---------- Quais recursos aparecem para o visitante ---------- */
+  hoje() {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: Galeria.config.fusoHorario || 'America/Fortaleza' }).format(new Date()); // AAAA-MM-DD
+  },
+  contratoValido(loja, recurso) {
+    const validade = (Galeria.contratos[loja.id] || {})[recurso];
+    return !!validade && String(validade) >= Galeria.hoje();
+  },
+  /* Liberado = grátis OU contrato válido (e os recursos exigidos também liberados) */
+  liberado(loja, recurso) {
+    const def = Galeria.planos.recursos[recurso];
+    if (!def) return false;
+    if (!def.gratuito && !Galeria.contratoValido(loja, recurso)) return false;
+    return (def.requer || []).every(r => Galeria.liberado(loja, r));
+  },
+  /* O que a loja precisa ter cadastrado para o recurso fazer sentido */
+  temConteudo(loja, recurso) {
+    const r = loja.recursos || {}, prods = loja.produtos || [];
+    switch (recurso) {
+      case 'fachada': return !!loja.capa;
+      case 'lista': case 'catalogo': case 'carrinho': return prods.length > 0;
+      case 'vitrine': return prods.some(p => p.imagem || p.icone);
+      case 'radio': return !!(r.radio && r.radio.streamUrl);
+      case 'telegram': return !!(r.telegram && r.telegram.url);
+      case 'fotos': return Array.isArray(r.fotos) && r.fotos.length > 0;
+      default: return true;
+    }
+  },
+  /* Aparece de fato na página: liberado + conteúdo + não substituído por outro recurso liberado */
+  disponivel(loja, recurso) {
+    const def = Galeria.planos.recursos[recurso];
+    if (!def || !Galeria.liberado(loja, recurso) || !Galeria.temConteudo(loja, recurso)) return false;
+    if (def.substituidoPor && Galeria.disponivel(loja, def.substituidoPor)) return false;
+    return true;
   }
 };
 
@@ -78,7 +159,7 @@ const Util = {
 
   agoraRN() {
     const partes = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'America/Fortaleza', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+      timeZone: Galeria.config.fusoHorario || 'America/Fortaleza', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
     }).formatToParts(new Date());
     const get = t => partes.find(p => p.type === t).value;
     const mapa = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };

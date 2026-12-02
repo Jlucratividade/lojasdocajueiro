@@ -22,7 +22,14 @@ Galeria.registrar(
     "sab": "08:00-17:00",
     "dom": "08:00-16:00"
   },
+  "produtos": [
+      { "nome": "Peça artesanal 1", "descricao": "Feita à mão com carinho. Chame no WhatsApp para saber mais, escolher cores e fazer sua encomenda.", "categoria": "Artesanato", "imagem": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223098/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.32.11_n2rgnc.jpg" },
+      { "nome": "Peça artesanal 2", "descricao": "Feita à mão com carinho. Chame no WhatsApp para saber mais, escolher cores e fazer sua encomenda.", "categoria": "Artesanato", "imagem": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223098/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.31.57_l760sv.jpg" },
+      { "nome": "Peça artesanal 3", "descricao": "Feita à mão com carinho. Chame no WhatsApp para saber mais, escolher cores e fazer sua encomenda.", "categoria": "Artesanato", "imagem": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223097/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.31.08_iul3u4.jpg" },
+      { "nome": "Peça artesanal 4", "descricao": "Feita à mão com carinho. Chame no WhatsApp para saber mais, escolher cores e fazer sua encomenda.", "categoria": "Artesanato", "imagem": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223097/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.31.29_irtqoj.jpg" }
+  ],
   "recursos": {
+    "telegram": { "url": "https://t.me/seu_canal_aqui" },
     "radio": {
       "nome": "Rádio MM Artesanato",
       "streamUrl": "https://stream.zeno.fm/m4hz9b2nvf9uv",
@@ -30,13 +37,7 @@ Galeria.registrar(
     },
     "vitrine": {
       "sobretitulo": "Peças Exclusivas",
-      "titulo": "Nossa Vitrine Artesanal",
-      "produtos": [
-        { "nome": "Peça artesanal 1", "descricao": "Feita à mão com carinho. Chame no WhatsApp para saber mais, escolher cores e fazer sua encomenda.", "categoria": "Artesanato", "imagem": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223098/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.32.11_n2rgnc.jpg" },
-        { "nome": "Peça artesanal 2", "descricao": "Feita à mão com carinho. Chame no WhatsApp para saber mais, escolher cores e fazer sua encomenda.", "categoria": "Artesanato", "imagem": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223098/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.31.57_l760sv.jpg" },
-        { "nome": "Peça artesanal 3", "descricao": "Feita à mão com carinho. Chame no WhatsApp para saber mais, escolher cores e fazer sua encomenda.", "categoria": "Artesanato", "imagem": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223097/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.31.08_iul3u4.jpg" },
-        { "nome": "Peça artesanal 4", "descricao": "Feita à mão com carinho. Chame no WhatsApp para saber mais, escolher cores e fazer sua encomenda.", "categoria": "Artesanato", "imagem": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223097/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.31.29_irtqoj.jpg" }
-      ]
+      "titulo": "Nossa Vitrine Artesanal"
     },
     "bot": {
       "nome": "Assistente da MM",

@@ -3,7 +3,7 @@ Galeria.registrar(
   "id": "cantinho-da-renda",
   "nome": "Cantinho da Renda (EXEMPLO)",
   "slogan": "Renda de bilro e bordados do litoral",
-  "descricao": "Loja fictícia de exemplo: só informações (horário, local, fotos e contatos). Mostra que uma loja pode entrar na galeria sem vitrine, rádio ou bot.",
+  "descricao": "Loja fictícia de exemplo no MODO GRATUITO: horário, mapa, contatos e lista simples de produtos, sem contratos.",
   "categoria": "Artesanato",
   "icone": "croche",
   "tags": ["renda", "bilro", "bordado"],
@@ -19,6 +19,11 @@ Galeria.registrar(
     "sab": "09:00-17:00",
     "dom": "09:00-15:00"
   },
+  "produtos": [
+    { "nome": "Toalha de renda de bilro (60 cm)", "preco": 85.00 },
+    { "nome": "Caminho de mesa bordado", "preco": 60.00 },
+    { "nome": "Blusa de renda", "preco": 120.00 }
+  ],
   "recursos": {}
 }
 );

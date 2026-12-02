@@ -55,13 +55,14 @@ for (const id of Galeria.ids) {
 const arquivos = ['./', 'index.html', 'loja.html', 'manifest.webmanifest',
   'css/estilo.css', 'js/tailwind-config.js', 'js/comum.js', 'js/modulos.js', 'js/app-galeria.js', 'js/app-loja.js', 'js/pwa.js',
   'img/icone-192.png', 'img/icone-512.png', 'img/icone-maskable-512.png', 'img/apple-touch-icon.png',
-  'data/lojas/index.js',
+  'data/config.js', 'data/planos.js', 'data/contratos.js', 'data/lojas/index.js',
   ...Galeria.ids.map(id => `data/lojas/${id}.js`),
   ...Galeria.ids.filter(id => fs.existsSync(path.join(id, 'index.html'))).map(id => `${id}/`),
   'https://cdn.tailwindcss.com'];
 const hash = crypto.createHash('sha1');
 for (const a of arquivos) {
-  if (a.startsWith('http') || a === './') continue;
+  // data/ fica fora da versão: os dados têm atualização própria (a cada 24h), sem reinstalar o app
+  if (a.startsWith('http') || a === './' || a.startsWith('data/')) continue;
   const f = a.endsWith('/') ? path.join(a, 'index.html') : a;
   if (fs.existsSync(f)) hash.update(fs.readFileSync(f));
 }

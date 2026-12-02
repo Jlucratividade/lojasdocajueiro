@@ -3,7 +3,7 @@
 
 /* =========================== RÁDIO =========================== */
 function moduloRadio(loja, el) {
-  const cfg = loja.recursos.radio;
+  const cfg = loja.recursos.radio || {};
   const nomeRadio = cfg.nome || `Rádio ${loja.nome}`;
   el.className = 'bg-marrom text-papel rounded-3xl p-5 sm:p-7 sombra-quente relative overflow-hidden';
   el.setAttribute('aria-label', 'Player da WebRádio');
@@ -82,8 +82,9 @@ function moduloRadio(loja, el) {
 
 /* =========================== VITRINE =========================== */
 async function moduloVitrine(loja, el) {
-  const cfg = loja.recursos.vitrine;
-  let produtos = Array.isArray(cfg.produtos) ? cfg.produtos : [];
+  const cfg = loja.recursos.vitrine || {};
+  // Produtos vêm de loja.produtos (os que têm imagem); "produtos" dentro de recursos.vitrine ainda é aceito
+  let produtos = (Array.isArray(cfg.produtos) ? cfg.produtos : (loja.produtos || [])).filter(p => p.imagem || p.icone);
   if (cfg.produtosUrl) {
     try {
       const dados = await Util.json(cfg.produtosUrl);
@@ -194,7 +195,7 @@ async function moduloVitrine(loja, el) {
 
 /* =========================== FOTOS (galeria da loja) =========================== */
 function moduloFotos(loja, el) {
-  const fotos = loja.recursos.fotos;
+  const fotos = loja.recursos.fotos || [];
   if (!Array.isArray(fotos) || !fotos.length) { el.remove(); return; }
   el.className = 'space-y-4';
   el.innerHTML = `
@@ -277,7 +278,7 @@ function moduloInfo(loja, el) {
    }
 */
 function moduloBot(loja, _el) {
-  const cfg = loja.recursos.bot;
+  const cfg = loja.recursos.bot || {};
   const nomeBot = cfg.nome || `Assistente ${loja.nome}`;
   const opcoes = (cfg.opcoes && cfg.opcoes.length) ? cfg.opcoes : [
     { rotulo: 'Horário', palavras: ['horario', 'aberto', 'abre', 'fecha', 'funcionamento'], tipo: 'horario' },
@@ -336,7 +337,7 @@ function moduloBot(loja, _el) {
       case 'local':
         return bolha('', 'bot', `${Util.esc(loja.referencia || loja.endereco || 'Estamos ao redor do Maior Cajueiro do Mundo, em Pirangi do Norte.')}<br>${botaoLink('Abrir no mapa', Util.linkMapa(loja), true)}`);
       case 'vitrine': {
-        const alvo = document.getElementById('vitrine');
+        const alvo = document.getElementById('catalogo') || document.getElementById('vitrine') || document.getElementById('lista');
         if (alvo) { alvo.scrollIntoView({ behavior: 'smooth', block: 'start' }); painel.classList.add('hidden'); return; }
         return bolha(op.resposta || 'Ainda não temos vitrine online, mas o WhatsApp está aberto para você!', 'bot');
       }
@@ -400,11 +401,221 @@ function moduloBot(loja, _el) {
   $('bot-form').addEventListener('submit', e => { e.preventDefault(); const i = $('bot-input'); enviar(i.value); i.value = ''; });
 }
 
-/* Registro: nome do recurso no JSON → função. Ordem = ordem na página. */
+/* =========================== FACHADA (grátis) =========================== */
+function moduloFachada(loja, el) {
+  el.className = 'relative overflow-hidden rounded-3xl border-2 border-marrom/15 sombra-quente bg-papelEscuro';
+  el.innerHTML = `
+    <img src="${Util.esc(Util.otimizar(loja.capa, 1400))}" alt="Fachada da ${Util.esc(loja.nome)}" loading="eager"
+         class="w-full h-56 sm:h-80 object-cover">
+    <span class="absolute bottom-3 left-3 bg-marrom/85 text-papel text-xs font-bold px-3 py-1 rounded-full">Fachada</span>`;
+  const img = el.querySelector('img');
+  img.addEventListener('error', () => {
+    if (img.dataset.o !== '1') { img.dataset.o = '1'; img.src = loja.capa; } else el.remove();
+  });
+}
+
+/* =========================== LISTA DE PRODUTOS (grátis: nome + preço, sem imagens) =========================== */
+function moduloLista(loja, el) {
+  const max = Number(Galeria.config.listaGratisMaxProdutos) || 5;
+  const todos = loja.produtos || [];
+  const itens = todos.slice(0, max);
+  el.id = 'lista';
+  el.className = 'bg-papelEscuro/60 rounded-3xl p-5 sm:p-7 borda-artesanal sombra-quente';
+  el.innerHTML = `
+    <h2 class="font-serifa text-2xl font-bold text-marrom mb-4">Alguns de nossos produtos</h2>
+    <ul class="divide-y divide-marrom/10">
+      ${itens.map(p => `
+        <li class="flex items-baseline justify-between gap-4 py-2.5">
+          <span class="text-sm sm:text-base">${Util.esc(p.nome)}</span>
+          <span class="font-bold whitespace-nowrap">${(p.preco !== undefined && p.preco !== null && p.preco !== '') ? Util.brl(p.preco) : 'Consulte'}</span>
+        </li>`).join('')}
+    </ul>
+    ${loja.whatsapp ? `<p class="mt-4 text-sm text-marromClaro">${todos.length > itens.length ? 'Temos mais peças! ' : ''}Peça valores e novidades pelo
+      <a class="font-bold underline hover:text-marrom" target="_blank" rel="noopener noreferrer" href="${Util.esc(Util.linkWhatsApp(loja.whatsapp, `Olá! Vi a lista de produtos da ${loja.nome} na Galeria do Cajueiro e gostaria de mais informações.`))}">WhatsApp</a>.</p>` : ''}`;
+}
+
+/* =========================== CATÁLOGO (pago) =========================== */
+function moduloCatalogo(loja, el) {
+  const cfg = loja.recursos.catalogo || {};
+  const produtos = loja.produtos || [];
+  const comCarrinho = Galeria.disponivel(loja, 'carrinho');
+  const categorias = [...new Set(produtos.map(p => p.categoria).filter(Boolean))];
+  let filtro = '', termo = '';
+
+  el.id = 'catalogo';
+  el.className = 'space-y-4';
+  el.innerHTML = `
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-salvia">${Util.esc(cfg.sobretitulo || 'Todas as peças')}</span>
+        <h2 class="font-serifa text-2xl sm:text-3xl font-bold text-marrom">${Util.esc(cfg.titulo || 'Catálogo')}</h2>
+      </div>
+      ${produtos.length > 6 ? `<input id="cat-busca" type="search" placeholder="Buscar produto..." aria-label="Buscar produto"
+        class="w-full sm:w-64 px-4 py-2 rounded-2xl bg-papel border border-marrom/25 text-sm focus:outline-none focus:border-salvia">` : ''}
+    </div>
+    ${categorias.length > 1 ? `<div id="cat-chips" class="flex flex-wrap gap-2"></div>` : ''}
+    <div id="cat-grade" class="grid grid-cols-2 lg:grid-cols-3 gap-4"></div>`;
+
+  const grade = el.querySelector('#cat-grade');
+
+  function desenhar() {
+    const t = Util.semAcento(termo).trim();
+    const lista = produtos.map((p, k) => [p, k]).filter(([p]) =>
+      (!filtro || p.categoria === filtro) && (!t || Util.semAcento(p.nome + ' ' + (p.descricao || '')).includes(t)));
+    grade.innerHTML = lista.length ? lista.map(([p, k]) => {
+      const img = p.imagem ? Util.otimizar(p.imagem, 500) : (p.icone ? Util.ilustracao(p.icone) : '');
+      const temPreco = p.preco !== undefined && p.preco !== null && p.preco !== '';
+      const msg = `Olá! Vi o produto *${p.nome}*${temPreco ? ` (${Util.brl(p.preco)})` : ''} na página da ${loja.nome} na Galeria do Cajueiro. Poderia me passar mais detalhes?`;
+      return `
+        <article class="flex flex-col bg-papel rounded-3xl overflow-hidden border border-marrom/15 shadow-sm">
+          ${img ? `<div class="relative aspect-square bg-papelEscuro">
+            <img src="${Util.esc(img)}" alt="${Util.esc(p.nome)}" loading="lazy" data-src="${Util.esc(p.imagem || '')}"
+                 onerror="if(this.dataset.src&&this.dataset.o!=='1'){this.dataset.o='1';this.src=this.dataset.src}" class="w-full h-full object-cover">
+            ${p.categoria ? `<span class="absolute top-2 left-2 bg-marrom/85 text-papel text-[11px] font-bold px-2 py-0.5 rounded-full">${Util.esc(p.categoria)}</span>` : ''}
+          </div>` : ''}
+          <div class="p-3 sm:p-4 flex flex-col gap-2 flex-1">
+            <h3 class="font-serifa font-bold text-marrom leading-tight">${Util.esc(p.nome)}</h3>
+            ${p.descricao ? `<p class="text-xs sm:text-sm text-marromClaro line-clamp-3">${Util.esc(p.descricao)}</p>` : ''}
+            <p class="mt-auto font-extrabold text-lg">${temPreco ? Util.brl(p.preco) : '<span class="text-sm font-semibold text-marromClaro">Consulte</span>'}</p>
+            <div class="flex flex-col gap-1.5">
+              ${comCarrinho ? `<button type="button" data-add="${k}" class="px-3 py-2 rounded-xl bg-marrom hover:bg-marromClaro text-papel text-sm font-bold transition-colors">Adicionar ao carrinho</button>` : ''}
+              ${loja.whatsapp ? `<a href="${Util.esc(Util.linkWhatsApp(loja.whatsapp, msg))}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl ${comCarrinho ? 'bg-papelEscuro hover:bg-mostarda/40 text-marrom' : 'bg-salvia hover:bg-salviaEscuro text-papel'} text-sm font-bold text-center transition-colors">Pedir no WhatsApp</a>` : ''}
+            </div>
+          </div>
+        </article>`;
+    }).join('') : '<p class="col-span-full text-center text-marromClaro py-8">Nenhum produto encontrado.</p>';
+  }
+
+  function chips() {
+    const caixa = el.querySelector('#cat-chips'); if (!caixa) return;
+    caixa.innerHTML = '';
+    [['', 'Todos'], ...categorias.map(c => [c, c])].forEach(([v, r]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = r; b.setAttribute('aria-pressed', String(filtro === v));
+      b.className = 'px-4 py-1.5 rounded-full border text-sm font-semibold transition-colors ' + (filtro === v ? 'bg-marrom text-papel border-marrom' : 'bg-papel border-marrom/25 hover:bg-white');
+      b.addEventListener('click', () => { filtro = v; chips(); desenhar(); });
+      caixa.appendChild(b);
+    });
+  }
+
+  const busca = el.querySelector('#cat-busca');
+  if (busca) busca.addEventListener('input', () => { termo = busca.value; desenhar(); });
+  grade.addEventListener('click', e => {
+    const b = e.target.closest('[data-add]'); if (!b || !window.Carrinho) return;
+    window.Carrinho.adicionar(produtos[Number(b.dataset.add)]);
+    const antes = b.textContent; b.textContent = 'Adicionado ✓';
+    setTimeout(() => { b.textContent = antes; }, 1200);
+  });
+  chips(); desenhar();
+}
+
+/* =========================== CARRINHO (pago; exige catálogo) =========================== */
+function moduloCarrinho(loja) {
+  const chave = 'galeria_carrinho_' + loja.id;
+  let itens = [];
+  try { itens = JSON.parse(localStorage.getItem(chave)) || []; } catch (_) { itens = []; }
+  if (!Array.isArray(itens)) itens = [];
+  const salvar = () => { try { localStorage.setItem(chave, JSON.stringify(itens)); } catch (_) {} };
+  const temPreco = p => p.preco !== undefined && p.preco !== null && p.preco !== '' && !isNaN(Number(p.preco));
+  const ident = p => String(p.id || p.nome);
+
+  const raiz = document.createElement('div');
+  raiz.className = 'fixed bottom-4 left-4 z-40';
+  raiz.innerHTML = `
+    <div id="car-painel" class="hidden mb-3 w-[calc(100vw-2rem)] max-w-sm bg-papel rounded-3xl border border-marrom/20 shadow-2xl overflow-hidden flex flex-col bot-painel" style="max-height:min(32rem,75vh)" role="dialog" aria-label="Carrinho">
+      <div class="bg-marrom text-papel px-4 py-3 flex items-center justify-between">
+        <p class="font-serifa font-semibold">Seu pedido • ${Util.esc(loja.nome)}</p>
+        <button id="car-fechar" type="button" aria-label="Fechar carrinho" class="w-8 h-8 rounded-full hover:bg-white/10">✕</button>
+      </div>
+      <div id="car-itens" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+      <div class="p-3 border-t border-marrom/10 space-y-2">
+        <textarea id="car-obs" rows="2" maxlength="300" placeholder="Observações (cor, tamanho, data, retirada...)" class="w-full px-3 py-2 rounded-xl bg-white border border-marrom/25 text-sm focus:outline-none focus:border-salvia"></textarea>
+        <p id="car-total" class="font-bold text-right"></p>
+        <a id="car-enviar" target="_blank" rel="noopener noreferrer" class="block text-center px-4 py-3 rounded-2xl bg-salvia hover:bg-salviaEscuro text-papel font-bold">Enviar pedido no WhatsApp</a>
+        <button id="car-limpar" type="button" class="w-full text-xs text-marromClaro underline">Esvaziar carrinho</button>
+      </div>
+    </div>
+    <button id="car-abrir" type="button" class="hidden items-center gap-2 px-5 py-3.5 rounded-full bg-marrom hover:bg-marromClaro text-papel font-bold shadow-xl transition-transform active:scale-95">
+      🛒 <span id="car-qtd">0</span> <span class="hidden sm:inline">• Ver pedido</span>
+    </button>`;
+  document.body.appendChild(raiz);
+  const $ = id => raiz.querySelector('#' + id);
+
+  function total() {
+    return itens.reduce((s, i) => s + (temPreco(i) ? Number(i.preco) * i.qtd : 0), 0);
+  }
+  function mensagem() {
+    const linhas = itens.map(i => `${i.qtd}x ${i.nome}${temPreco(i) ? ' — ' + Util.brl(Number(i.preco) * i.qtd) : ' — a combinar'}`);
+    const semPreco = itens.some(i => !temPreco(i));
+    const obs = $('car-obs').value.trim();
+    const soCombinar = itens.every(i => !temPreco(i));
+    return `Olá! Quero fazer um pedido na ${loja.nome} (pela Galeria do Cajueiro):\n\n${linhas.join('\n')}\n\n${soCombinar ? 'Valores: a combinar' : 'Total: ' + Util.brl(total()) + (semPreco ? ' + itens a combinar' : '')}` +
+      (obs ? `\n\nObservações: ${obs}` : '') + '\n\nPode confirmar a disponibilidade?';
+  }
+  function desenhar() {
+    const n = itens.reduce((s, i) => s + i.qtd, 0);
+    $('car-qtd').textContent = n;
+    const abrir = $('car-abrir');
+    abrir.classList.toggle('hidden', n === 0); abrir.classList.toggle('flex', n > 0);
+    if (n === 0) $('car-painel').classList.add('hidden');
+    $('car-itens').innerHTML = itens.map((i, k) => `
+      <div class="flex items-center gap-2 bg-white rounded-xl border border-marrom/10 px-3 py-2">
+        <div class="flex-1 min-w-0"><p class="text-sm font-semibold leading-tight">${Util.esc(i.nome)}</p>
+          <p class="text-xs text-marromClaro">${temPreco(i) ? Util.brl(i.preco) : 'a combinar'}</p></div>
+        <button type="button" data-d="${k}" aria-label="Diminuir" class="w-7 h-7 rounded-full bg-papelEscuro font-bold">−</button>
+        <span class="w-6 text-center text-sm font-bold">${i.qtd}</span>
+        <button type="button" data-u="${k}" aria-label="Aumentar" class="w-7 h-7 rounded-full bg-papelEscuro font-bold">+</button>
+      </div>`).join('');
+    $('car-total').textContent = itens.every(i => !temPreco(i)) ? 'Valores a combinar' : 'Total: ' + Util.brl(total()) + (itens.some(i => !temPreco(i)) ? ' + a combinar' : '');
+    $('car-enviar').href = loja.whatsapp ? Util.linkWhatsApp(loja.whatsapp, mensagem()) : '#';
+  }
+
+  window.Carrinho = {
+    adicionar(p) {
+      if (!p) return;
+      const achado = itens.find(i => i.k === ident(p));
+      if (achado) achado.qtd = Math.min(99, achado.qtd + 1);
+      else itens.push({ k: ident(p), nome: p.nome, preco: temPreco(p) ? Number(p.preco) : null, qtd: 1 });
+      salvar(); desenhar();
+    }
+  };
+  $('car-abrir').addEventListener('click', () => $('car-painel').classList.toggle('hidden'));
+  $('car-fechar').addEventListener('click', () => $('car-painel').classList.add('hidden'));
+  $('car-limpar').addEventListener('click', () => { itens = []; salvar(); desenhar(); });
+  $('car-obs').addEventListener('input', desenhar);
+  $('car-itens').addEventListener('click', e => {
+    const d = e.target.closest('[data-d]'), u = e.target.closest('[data-u]');
+    if (d) { const i = itens[Number(d.dataset.d)]; i.qtd -= 1; if (i.qtd <= 0) itens.splice(Number(d.dataset.d), 1); }
+    else if (u) { const i = itens[Number(u.dataset.u)]; i.qtd = Math.min(99, i.qtd + 1); }
+    else return;
+    salvar(); desenhar();
+  });
+  desenhar();
+}
+
+/* =========================== TELEGRAM (pago) =========================== */
+function moduloTelegram(loja, el) {
+  const cfg = loja.recursos.telegram || {};
+  el.className = 'bg-papelEscuro/70 rounded-3xl p-5 sm:p-6 borda-artesanal sombra-quente flex flex-col sm:flex-row items-center justify-between gap-4';
+  el.innerHTML = `
+    <div class="text-center sm:text-left">
+      <h2 class="font-serifa text-xl font-bold text-marrom">${Util.esc(cfg.titulo || 'Novidades no Telegram')}</h2>
+      <p class="text-sm text-marromClaro mt-1">${Util.esc(cfg.descricao || 'Entre no nosso canal e receba as novidades da loja.')}</p>
+    </div>
+    <a href="${Util.esc(cfg.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-salvia hover:bg-salviaEscuro text-papel font-bold text-sm transition-colors shrink-0">✈️ Entrar no canal</a>`;
+}
+
+/* Registro. Ordem = ordem na página. O nome é o id do recurso em data/planos.js.
+   O 3º item "true" indica componente flutuante (não ocupa uma seção da página). */
 const MODULOS = [
+  ['fachada', moduloFachada],
   ['radio', moduloRadio],
   ['info', moduloInfo],
   ['vitrine', moduloVitrine],
+  ['catalogo', moduloCatalogo],
+  ['lista', moduloLista],
   ['fotos', moduloFotos],
-  ['bot', moduloBot]
+  ['telegram', moduloTelegram],
+  ['bot', moduloBot, true],
+  ['carrinho', moduloCarrinho, true]
 ];

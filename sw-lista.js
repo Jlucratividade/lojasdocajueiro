@@ -1,5 +1,5 @@
 /* GERADO por gerar-paginas.js, não edite */
-self.VERSAO = "c1bf3918f7";
+self.VERSAO = "4048913362";
 self.PRECACHE = [
   "./",
   "index.html",
@@ -16,6 +16,9 @@ self.PRECACHE = [
   "img/icone-512.png",
   "img/icone-maskable-512.png",
   "img/apple-touch-icon.png",
+  "data/config.js",
+  "data/planos.js",
+  "data/contratos.js",
   "data/lojas/index.js",
   "data/lojas/mm-artesanato.js",
   "data/lojas/doces-do-cajueiro.js",
