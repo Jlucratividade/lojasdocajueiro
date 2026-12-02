@@ -6,6 +6,7 @@ Galeria.registrar(
   "descricao": "Peças artesanais inspiradas na cultura potiguar: cerâmica, macramê, cestaria, crochê e muito mais, feitas à mão com carinho.",
   "categoria": "Artesanato",
   "icone": "caju",
+  "capa": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223098/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.32.11_n2rgnc.jpg",
   "tags": ["cerâmica", "crochê", "macramê", "palha", "lembrança"],
   "referencia": "Ao redor do Maior Cajueiro do Mundo, Pirangi do Norte",
   "endereco": "Maior Cajueiro do Mundo, Pirangi do Norte, Parnamirim - RN",
@@ -31,12 +32,10 @@ Galeria.registrar(
       "sobretitulo": "Peças Exclusivas",
       "titulo": "Nossa Vitrine Artesanal",
       "produtos": [
-        { "id": 1, "nome": "Caju Decorativo em Cerâmica Pintada à Mão", "descricao": "Escultura artesanal inspirada na cultura potiguar, modelada e pintada à mão com pigmentos terrosos e acabamento fosco.", "preco": 89.90, "categoria": "Cerâmica Artesanal", "icone": "caju" },
-        { "id": 2, "nome": "Rede de Descanso com Varanda em Macramê", "descricao": "Tecida em algodão natural cru com varandas trançadas manualmente, ideal para varandas acolhedoras e áreas de descanso.", "preco": 240.00, "categoria": "Macramê & Tear", "icone": "rede" },
-        { "id": 3, "nome": "Cesto Organizador em Palha de Carnaúba", "descricao": "Trançado artesanalmente com fibras naturais da região e detalhes em fio de algodão colorido. Leve, resistente e versátil.", "preco": 78.00, "categoria": "Cestaria Natural", "icone": "cesto" },
-        { "id": 4, "nome": "Toalha de Mesa Redonda em Crochê Rendado", "descricao": "Confeccionada ponto a ponto em linha 100% algodão mercerizado na cor cru natural, trazendo charme clássico para sua mesa.", "preco": 155.00, "categoria": "Crochê Fino", "icone": "croche" },
-        { "id": 5, "nome": "Bolsa Artesanal de Palha com Alça de Couro", "descricao": "Trançada à mão com acabamento interno em tecido de algodão cru e alças reforçadas para o dia a dia ou passeios ao ar livre.", "preco": 129.00, "categoria": "Moda Artesanal", "icone": "bolsa" },
-        { "id": 6, "nome": "Luminária Rústica em Cabaça Esculpida", "descricao": "Peça única perfurada manualmente que projeta pontos de luz suaves e acolhedores no ambiente quando acesa.", "preco": 165.00, "categoria": "Iluminação", "icone": "luminaria" }
+        { "nome": "Peça artesanal 1", "descricao": "Feita à mão com carinho. Chame no WhatsApp para saber mais, escolher cores e fazer sua encomenda.", "categoria": "Artesanato", "imagem": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223098/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.32.11_n2rgnc.jpg" },
+        { "nome": "Peça artesanal 2", "descricao": "Feita à mão com carinho. Chame no WhatsApp para saber mais, escolher cores e fazer sua encomenda.", "categoria": "Artesanato", "imagem": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223098/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.31.57_l760sv.jpg" },
+        { "nome": "Peça artesanal 3", "descricao": "Feita à mão com carinho. Chame no WhatsApp para saber mais, escolher cores e fazer sua encomenda.", "categoria": "Artesanato", "imagem": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223097/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.31.08_iul3u4.jpg" },
+        { "nome": "Peça artesanal 4", "descricao": "Feita à mão com carinho. Chame no WhatsApp para saber mais, escolher cores e fazer sua encomenda.", "categoria": "Artesanato", "imagem": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223097/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.31.29_irtqoj.jpg" }
       ]
     },
     "bot": {

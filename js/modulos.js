@@ -121,13 +121,14 @@ async function moduloVitrine(loja, el) {
   const tituloLoja = loja.nome;
 
   function msgProduto(p) {
-    return `Olá! Vi o produto *${p.nome}* (${Util.brl(p.preco)}) na página da ${tituloLoja} na Galeria do Maior Cajueiro do Mundo. Poderia me passar mais detalhes?`;
+    const preco = (p.preco !== undefined && p.preco !== null && p.preco !== '') ? ` (${Util.brl(p.preco)})` : '';
+    return `Olá! Vi o produto *${p.nome}*${preco} na página da ${tituloLoja} na Galeria do Maior Cajueiro do Mundo. Poderia me passar mais detalhes?`;
   }
 
   function desenhar() {
     const p = produtos[i];
-    const img = p.imagem || Util.ilustracao(p.icone || 'loja');
-    const fallback = Util.ilustracao(p.icone || 'loja');
+    const img = p.imagem ? Util.otimizar(p.imagem, 700) : Util.ilustracao(p.icone || 'loja');
+    const fallback = p.imagem || Util.ilustracao(p.icone || 'loja');
     const temPreco = p.preco !== undefined && p.preco !== null && p.preco !== '';
     $('slide').innerHTML = `
       <a href="${Util.esc(Util.linkWhatsApp(loja.whatsapp, msgProduto(p)))}" target="_blank" rel="noopener noreferrer"
@@ -203,7 +204,7 @@ function moduloFotos(loja, el) {
         const src = typeof f === 'string' ? f : f.url;
         const leg = typeof f === 'string' ? '' : (f.legenda || '');
         return `<button type="button" data-k="${k}" class="foto relative overflow-hidden rounded-2xl border border-marrom/15 bg-papelEscuro aspect-square group">
-          <img src="${Util.esc(src)}" alt="${Util.esc(leg || loja.nome)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <img src="${Util.esc(Util.otimizar(src, 600))}" alt="${Util.esc(leg || loja.nome)}" loading="lazy" onerror="if(this.dataset.o!=='1'){this.dataset.o='1';this.src=this.dataset.src}" data-src="${Util.esc(src)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
           ${leg ? `<span class="absolute bottom-0 inset-x-0 bg-marrom/75 text-papel text-xs px-2 py-1 text-left">${Util.esc(leg)}</span>` : ''}
         </button>`;
       }).join('')}
@@ -216,7 +217,7 @@ function moduloFotos(loja, el) {
     const caixa = document.createElement('div');
     caixa.className = 'fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4';
     caixa.setAttribute('role', 'dialog'); caixa.setAttribute('aria-modal', 'true');
-    caixa.innerHTML = `<img src="${Util.esc(src)}" alt="" class="max-h-full max-w-full rounded-2xl shadow-2xl">
+    caixa.innerHTML = `<img src="${Util.esc(Util.otimizar(src, 1600))}" alt="" onerror="if(this.dataset.o!=='1'){this.dataset.o='1';this.src=this.dataset.src}" data-src="${Util.esc(src)}" class="max-h-full max-w-full rounded-2xl shadow-2xl">
       <button type="button" aria-label="Fechar" class="absolute top-4 right-4 w-11 h-11 rounded-full bg-papel text-marrom text-xl font-bold">✕</button>`;
     const fechar = () => { caixa.remove(); document.removeEventListener('keydown', esc); };
     const esc = ev => { if (ev.key === 'Escape') fechar(); };

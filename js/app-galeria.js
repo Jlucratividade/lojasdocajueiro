@@ -51,8 +51,8 @@
 
   function cartao(l) {
     const st = Util.statusLoja(l.horario);
-    const capa = l.capa || Util.ilustracao(l.icone || 'loja');
-    const fallback = Util.ilustracao(l.icone || 'loja');
+    const capa = l.capa ? Util.otimizar(l.capa, 800) : Util.ilustracao(l.icone || 'loja');
+    const fallback = l.capa || Util.ilustracao(l.icone || 'loja');
     const selos = RECURSOS.filter(([k]) => l.recursos && l.recursos[k])
       .map(([, emoji, nome]) => `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-papelEscuro text-[11px] font-bold">${emoji} ${nome}</span>`).join('');
     return `

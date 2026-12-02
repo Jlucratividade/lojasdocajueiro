@@ -58,6 +58,14 @@ const Util = {
     return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
   },
 
+  /* Imagens do Cloudinary: pede uma versão menor/otimizada (formato e qualidade automáticos).
+     Outras URLs passam sem alteração. Em caso de erro, use o 'onerror' com a URL original. */
+  otimizar(url, largura) {
+    const u = String(url || '');
+    const m = u.match(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(v\d+\/.+)$/);
+    return m ? `${m[1]}f_auto,q_auto,w_${largura || 800}/${m[2]}` : u;
+  },
+
   semAcento(t) {
     return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9\s]/g, ' ');
   },
