@@ -6,7 +6,7 @@ Galeria.registrar(
   "descricao": "Peças artesanais inspiradas na cultura potiguar: cerâmica, macramê, cestaria, crochê e muito mais, feitas à mão com carinho.",
   "categoria": "Artesanato",
   "icone": "caju",
-  "capa": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223098/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.32.11_n2rgnc.jpg",
+  "capa": "https://res.cloudinary.com/db4i3tch0/image/upload/f_auto,q_auto,w_800/v1796301699/mm-artesanato/fachada_loja_mm-artesanato2_tsfmjg.jpg",
   "tags": ["cerâmica", "crochê", "macramê", "palha", "lembrança"],
   "referencia": "Ao redor do Maior Cajueiro do Mundo, Pirangi do Norte",
   "endereco": "Maior Cajueiro do Mundo, Pirangi do Norte, Parnamirim - RN",
