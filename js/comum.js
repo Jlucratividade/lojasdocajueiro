@@ -88,7 +88,7 @@ const Galeria = {
     for (const k of ['endereco', 'contato', 'redes', 'recursos', 'horario']) {
       if (!l[k] || typeof l[k] !== 'object' || Array.isArray(l[k])) l[k] = {};
     }
-    for (const k of ['imagens', 'servicos', 'produtos', 'tags']) if (!Array.isArray(l[k])) l[k] = [];
+    for (const k of ['fotos', 'servicos', 'produtos', 'tags']) if (!Array.isArray(l[k])) l[k] = [];
     for (const k of ['nome', 'categoria', 'slogan', 'descricao']) l[k] = txt(l[k]);
     l.tags = l.tags.filter(t => typeof t === 'string');
     l.icone = Util.ICONES.includes(l.icone) ? l.icone : 'loja';
@@ -96,7 +96,8 @@ const Galeria = {
     l.endereco.mapaUrl = Util.urlSegura(l.endereco.mapaUrl);
     l.contato.whatsapp = Util.somenteDigitos(l.contato.whatsapp);
     l.redes.site = Util.urlSegura(l.redes.site);
-    l.imagens = l.imagens.filter(i => i && typeof i === 'object')
+    l.capa = Util.urlImagem(l.capa);
+    l.fotos = l.fotos.filter(i => i && typeof i === 'object')
       .map(i => ({ ...i, url: Util.urlImagem(i.url) })).filter(i => i.url);
     l.produtos = l.produtos.filter(p => p && typeof p === 'object').map(p => ({
       ...p, imagem: Util.urlImagem(p.imagem), icone: Util.ICONES.includes(p.icone) ? p.icone : undefined
@@ -216,14 +217,13 @@ const Util = {
     return x.hostname === 'res.cloudinary.com' && x.pathname.startsWith('/' + nome + '/') ? s : '';
   },
 
-  /* Imagem principal (fachada): a de "principal": true em loja.imagens. Devolve a URL ou '' */
+  /* Foto da fachada da loja: o campo "capa" (já limpo por preparar). Devolve a URL ou '' */
   capa(loja) {
-    const im = (loja.imagens || []).find(i => i && i.principal && i.url);
-    return im ? im.url : '';
+    return typeof loja.capa === 'string' ? loja.capa : '';
   },
-  /* Demais imagens (galeria de fotos do espaço), na ordem de "ordem" */
+  /* Galeria de fotos do espaço (recurso "fotos"): a lista "fotos", na ordem de "ordem". Não inclui a capa nem imagens de produtos */
   fotosGaleria(loja) {
-    return (loja.imagens || []).filter(i => i && !i.principal && i.url).sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+    return (loja.fotos || []).filter(i => i && i.url).sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
   },
   /* Endereço em uma linha: o campo "texto" se existir; senão monta com rua, número, bairro, cidade e estado */
   enderecoTexto(loja) {

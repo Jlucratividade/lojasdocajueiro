@@ -98,6 +98,7 @@
     }
     limpo.tags = lista(entrada.tags, 'tags', 15).map((t, i) => texto(t, 'tags[' + i + ']', 30)).filter(Boolean);
     if (!vazio(entrada.logo)) limpo.logo = imagem(entrada.logo, 'logo');
+    if (!vazio(entrada.capa)) limpo.capa = imagem(entrada.capa, 'capa'); // foto da fachada
 
     /* ----- endereço ----- */
     const e = eh(entrada.endereco) ? entrada.endereco : {};
@@ -157,10 +158,9 @@
       });
     }).filter(Boolean);
 
-    /* ----- imagens ----- */
-    let principais = 0;
-    limpo.imagens = lista(entrada.imagens, 'imagens', 30).map((im, i) => {
-      const k = 'imagens[' + i + ']';
+    /* ----- fotos (galeria do espaço; a fachada é o campo "capa" e as imagens de produtos ficam em produtos[].imagem) ----- */
+    limpo.fotos = lista(entrada.fotos, 'fotos', 30).map((im, i) => {
+      const k = 'fotos[' + i + ']';
       if (!eh(im)) { err(k, 'formato inválido.'); return null; }
       const u = imagem(im.url, k + '.url');
       if (!u) { if (vazio(im.url)) err(k + '.url', 'é obrigatório.'); return null; }
@@ -170,10 +170,8 @@
         if (pid && opc.slug && pid.indexOf(opc.slug + '/') !== 0) { err(k + '.publicId', 'precisa estar na pasta da loja (' + opc.slug + '/).'); pid = undefined; }
         if (pid && u.indexOf('/' + pid) < 0) { err(k + '.publicId', 'não confere com o link da imagem.'); pid = undefined; }
       }
-      if (im.principal === true) principais++;
-      return pronto({ publicId: pid, url: u, legenda: texto(im.legenda, k + '.legenda', 100), principal: im.principal === true, ordem: inteiro(im.ordem, k + '.ordem', 1, 999) });
+      return pronto({ publicId: pid, url: u, legenda: texto(im.legenda, k + '.legenda', 100), ordem: inteiro(im.ordem, k + '.ordem', 1, 999) });
     }).filter(Boolean);
-    if (principais > 1) err('imagens', 'só uma imagem pode ser a principal.');
 
     /* ----- recursos (cada um com seus campos) ----- */
     limpo.recursos = {};

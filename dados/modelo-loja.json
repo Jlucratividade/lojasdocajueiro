@@ -8,6 +8,7 @@
   "descricao": "",
   "icone": "loja",
   "tags": [],
+  "capa": "",
   "endereco": {
     "texto": "",
     "rua": "",
@@ -39,7 +40,7 @@
   },
   "servicos": [],
   "produtos": [],
-  "imagens": [],
+  "fotos": [],
   "recursos": {},
   "atualizadoEm": ""
 }

@@ -58,7 +58,7 @@ Quem decide o que aparece para o visitante são três arquivos em `dados/`:
 | `planos.json` | Catálogo de recursos: seção, nome, se é **grátis** ou **pago**, dependências, selo e preço provisório |
 | `contratos.json` | Por loja, até quando cada recurso pago está liberado, dentro de `contratos`: `"mm-artesanato": { "radio": "2026-12-31" }` |
 
-- **Grátis:** foto da fachada (a imagem `principal` em `imagens`), horário/mapa/contatos e lista de produtos (nome + preço, sem imagem, até `listaGratisMaxProdutos`).
+- **Grátis:** foto da fachada (campo `capa`), horário/mapa/contatos e lista de produtos (nome + preço, sem imagem, até `listaGratisMaxProdutos`).
 - **Pagos:** catálogo, vitrine, carrinho (exige catálogo), galeria de fotos, bot, rádio e canal do Telegram. Aparecem só com contrato válido (a data vale até o fim do dia, horário do RN). Vencido o contrato, o recurso some sozinho, sem precisar publicar nada; os dados da loja ficam guardados.
 - A loja cadastra o conteúdo normalmente (produtos em `produtos`, rádio em `recursos.radio`, etc.). O contrato só decide se aparece.
 - Para mudar o que é grátis ou pago, edite `gratuito` em `planos.json`.
@@ -83,8 +83,9 @@ Regra de compatibilidade: novos campos serão sempre **opcionais** e nenhum camp
 | `redes` | `instagram` (arroba sem `@`), `site` |
 | `horario` | `seg`…`dom` no formato `"08:00-12:00,14:00-18:00"` ou `"fechado"` (fuso do RN) |
 | `servicos` | Lista de serviços (reservado, ainda sem uso na página) |
-| `produtos` | Lista `[ {nome, preco, descricao, categoria, imagem} ]`, usada pela lista grátis, catálogo, vitrine e carrinho |
-| `imagens` | Lista `[ {publicId, url, legenda, principal, ordem} ]`. A de `"principal": true` é a **foto da fachada** (recurso grátis e cartão da galeria). As demais formam a galeria de fotos (recurso pago `fotos`), na ordem de `ordem` |
+| `produtos` | Lista `[ {nome, preco, descricao, categoria, imagem} ]` (`imagem` é só a foto do produto), usada pela lista grátis, catálogo, vitrine e carrinho |
+| `capa` | URL da **foto da fachada** (recurso grátis; é a imagem do cartão na galeria). Campo próprio: não se mistura com fotos nem com imagens de produtos |
+| `fotos` | Galeria de fotos do espaço (recurso pago `fotos`): `[ {publicId, url, legenda, ordem} ]`, na ordem de `ordem` |
 | `logo` | URL de imagem (opcional) |
 | `recursos` | Blocos opcionais abaixo |
 | `imagemCompartilhar` | Opcional: imagem de preview ao compartilhar |

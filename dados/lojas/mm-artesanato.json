@@ -34,6 +34,7 @@
     "dom": "08:00-16:00"
   },
   "servicos": [],
+  "capa": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223098/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.32.11_n2rgnc.jpg",
   "produtos": [
     {
       "nome": "Peça artesanal 1",
@@ -60,14 +61,7 @@
       "imagem": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223097/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.31.29_irtqoj.jpg"
     }
   ],
-  "imagens": [
-    {
-      "publicId": "mm-artesanato/WhatsApp_Image_2026-12-02_at_11.32.11_n2rgnc",
-      "url": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223098/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.32.11_n2rgnc.jpg",
-      "principal": true,
-      "ordem": 1
-    }
-  ],
+  "fotos": [],
   "recursos": {
     "telegram": {
       "url": "https://t.me/seu_canal_aqui"
