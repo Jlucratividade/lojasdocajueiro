@@ -1,0 +1,20 @@
+[
+  {
+    "id": "exemplo-1",
+    "anunciante": "Anunciante de exemplo 1",
+    "imagem": "img/anuncios/exemplo-1.jpg",
+    "link": "https://lojasdocajueiro.com.br",
+    "alt": "Anúncio de exemplo 1",
+    "inicio": "2026-12-01",
+    "fim": "2027-12-31"
+  },
+  {
+    "id": "exemplo-2",
+    "anunciante": "Anunciante de exemplo 2",
+    "imagem": "img/anuncios/exemplo-2.jpg",
+    "link": "https://lojasdocajueiro.com.br",
+    "alt": "Anúncio de exemplo 2",
+    "inicio": "2026-12-01",
+    "fim": "2027-12-31"
+  }
+]

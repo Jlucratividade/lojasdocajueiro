@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#5C3A21">
+  <title>Painel do Lojista • Galeria do Cajueiro</title>
+  <link rel="icon" type="image/png" href="../img/icone-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../js/tailwind-config.js"></script>
+  <link rel="stylesheet" href="../css/estilo.css">
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="w-full max-w-3xl mx-auto px-4 pt-6">
+    <div class="bg-papelEscuro/70 rounded-3xl p-5 borda-artesanal sombra-quente flex items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-salvia">Painel do lojista</p>
+        <h1 id="titulo" class="font-artesanal text-4xl font-bold leading-none mt-1">Galeria do Cajueiro</h1>
+      </div>
+      <a id="ver-loja" href="#" class="hidden px-4 py-2.5 rounded-2xl bg-papel hover:bg-white border border-marrom/20 text-sm font-semibold text-center">🔄 Ver minha loja agora</a>
+    </div>
+  </header>
+
+  <main id="tela" class="w-full max-w-3xl mx-auto px-4 py-6 flex-grow" aria-live="polite">
+    <p class="text-center text-marromClaro animate-pulse py-10">Carregando...</p>
+  </main>
+
+  <script>
+  (function () {
+    const $ = id => document.getElementById(id);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const dataBR = iso => iso ? String(iso).split('-').reverse().join('/') : '';
+    const diasAte = iso => Math.round((Date.parse(iso + 'T00:00:00') - Date.parse(estado.hoje + 'T00:00:00')) / 86400000);
+    const tela = $('tela');
+    let cfg = {}; // vem de ../dados/config.json (lido em carregar())
+    const prazo = s => { s = Number(s); if (!(s >= 0)) s = 86400; return s <= 1 ? 'instantes' : s < 60 ? s + ' segundos' : s < 3600 ? Math.round(s / 60) + ' min' : Math.round(s / 3600) + ' h'; };
+
+    let K = null, estado = null, meses = 1, pedido = null, temporizador = null;
+    const marcados = new Set();
+
+    // ---------- chave de acesso: vem no link (#k=...) e fica guardada neste aparelho ----------
+    function lerChave() {
+      const m = location.hash.match(/[#&]k=([A-Za-z0-9]+)/);
+      if (m) {
+        try { localStorage.setItem('adm_k', m[1]); } catch (_) {}
+        history.replaceState(null, '', location.pathname + location.search);
+        return m[1];
+      }
+      try { return localStorage.getItem('adm_k'); } catch (_) { return null; }
+    }
+
+    async function api(acao, extra) {
+      const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 30000);
+      try {
+        const r = await fetch(cfg.gasUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ acao, k: K, ...extra }), signal: ctl.signal });
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.erro || 'Erro inesperado.');
+        return j;
+      } catch (e) {
+        if (e.name === 'AbortError') throw new Error('O servidor demorou para responder. Tente novamente.');
+        if (e instanceof TypeError) throw new Error('Sem conexão com o servidor. Verifique sua internet.');
+        throw e;
+      } finally { clearTimeout(t); }
+    }
+
+    function mensagem(titulo, texto, botao) {
+      tela.innerHTML = `<div class="text-center py-14 space-y-3">
+        <p class="font-artesanal text-5xl">${esc(titulo)}</p><p class="text-marromClaro max-w-md mx-auto">${esc(texto)}</p>
+        ${botao ? `<button id="msg-btn" type="button" class="mt-2 px-5 py-2.5 rounded-2xl bg-marrom text-papel font-semibold text-sm">${esc(botao)}</button>` : ''}</div>`;
+      if (botao) $('msg-btn').addEventListener('click', carregar);
+    }
+
+    // ---------- painel principal ----------
+    const def = id => estado.recursos.find(r => r.id === id);
+    const periodo = () => estado.periodos.find(p => p.meses === meses) || estado.periodos[0];
+    function totalEstimado() {
+      const bruto = [...marcados].reduce((s, id) => s + def(id).preco * meses, 0);
+      return Math.round(bruto * (1 - (periodo().desconto || 0)) * 100) / 100;
+    }
+
+    function alternar(id, ligado) {
+      if (ligado) {
+        marcados.add(id);
+        def(id).requer.forEach(r => { if (!def(r).ativo) marcados.add(r); });
+      } else {
+        marcados.delete(id);
+        [...marcados].forEach(o => { if (def(o).requer.includes(id) && !def(id).ativo) marcados.delete(o); });
+      }
+      desenhar();
+    }
+
+    function estadoRecurso(r) {
+      if (r.gratuito) return '<span class="px-2.5 py-0.5 rounded-full bg-salvia/15 text-salviaEscuro text-xs font-bold">Grátis</span>';
+      if (r.ativo) {
+        const d = diasAte(r.validade);
+        const cor = d <= 7 ? 'bg-terracota/15 text-terracota' : 'bg-salvia/15 text-salviaEscuro';
+        return `<span class="px-2.5 py-0.5 rounded-full ${cor} text-xs font-bold">Ativo até ${dataBR(r.validade)}${d <= 7 ? ` (vence em ${d} ${d === 1 ? 'dia' : 'dias'})` : ''}</span>`;
+      }
+      return r.validade ? `<span class="px-2.5 py-0.5 rounded-full bg-marrom/10 text-marromClaro text-xs font-bold">Venceu em ${dataBR(r.validade)}</span>`
+                        : '<span class="px-2.5 py-0.5 rounded-full bg-marrom/10 text-marromClaro text-xs font-bold">Não contratado</span>';
+    }
+
+    function desenhar() {
+      const secoes = estado.secoes.length ? estado.secoes : [{ id: '', nome: 'Recursos' }];
+      const aberto = estado.pedidoAberto;
+      tela.innerHTML = `
+        ${aberto ? `<div class="mb-5 p-4 rounded-2xl bg-mostarda/25 border border-mostarda/50 flex flex-wrap items-center justify-between gap-3">
+          <p class="text-sm font-semibold">Você tem um pagamento em andamento.</p>
+          <button id="retomar" type="button" class="px-4 py-2 rounded-xl bg-marrom text-papel text-sm font-bold">Continuar</button></div>` : ''}
+        <p class="text-sm text-marromClaro mb-5">Marque os recursos que deseja ativar ou renovar, escolha o período e gere o Pix. A liberação é automática após o pagamento.</p>
+        ${secoes.map(s => {
+          const itens = estado.recursos.filter(r => r.secao === s.id || (!s.id));
+          if (!itens.length) return '';
+          return `<section class="mb-6"><h2 class="font-serifa text-xl font-bold mb-3">${esc(s.nome)}</h2><div class="space-y-3">
+            ${itens.map(r => `
+              <label class="flex gap-3 items-start p-4 rounded-2xl border ${r.gratuito ? 'bg-papel/60 border-marrom/10' : marcados.has(r.id) ? 'bg-white border-salvia shadow-sm' : 'bg-papel border-marrom/15'} ${r.gratuito ? '' : 'cursor-pointer'}">
+                ${r.gratuito ? '<span class="w-5 h-5 mt-0.5 text-salviaEscuro" aria-hidden="true">✓</span>'
+                  : `<input type="checkbox" data-id="${esc(r.id)}" ${marcados.has(r.id) ? 'checked' : ''} class="w-5 h-5 mt-0.5 accent-[#6B8E6E]">`}
+                <span class="flex-1 min-w-0">
+                  <span class="flex flex-wrap items-center gap-2"><span class="font-bold">${esc(r.nome)}</span>${estadoRecurso(r)}</span>
+                  <span class="block text-sm text-marromClaro mt-0.5">${esc(r.descricao)}</span>
+                  ${r.requer.length ? `<span class="block text-xs text-marromClaro mt-0.5">Precisa de: ${esc(r.requer.map(x => def(x) ? def(x).nome : x).join(', '))}</span>` : ''}
+                </span>
+                ${r.gratuito ? '' : `<span class="text-sm font-bold whitespace-nowrap">${brl(r.preco)}<span class="font-normal text-marromClaro">/${r.dias === 30 ? 'mês' : r.dias + ' dias'}</span></span>`}
+              </label>`).join('')}
+          </div></section>`;
+        }).join('')}
+        <section class="mb-24"><h2 class="font-serifa text-xl font-bold mb-3">Período</h2>
+          <div class="flex flex-wrap gap-2">${estado.periodos.map(p => `
+            <button type="button" data-m="${p.meses}" aria-pressed="${p.meses === meses}" class="px-4 py-2 rounded-full border text-sm font-semibold ${p.meses === meses ? 'bg-marrom text-papel border-marrom' : 'bg-papel border-marrom/25 hover:bg-white'}">
+              ${p.meses} ${p.meses === 1 ? 'mês' : 'meses'}${p.desconto ? ` • ${Math.round(p.desconto * 100)}% off` : ''}</button>`).join('')}
+          </div></section>
+        <div class="fixed bottom-0 inset-x-0 bg-papel/95 backdrop-blur border-t border-marrom/15 py-3 px-4">
+          <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+            <p><span class="text-xs text-marromClaro block">Total</span><span id="total" class="text-xl font-extrabold">${brl(totalEstimado())}</span></p>
+            <button id="gerar" type="button" ${marcados.size ? '' : 'disabled'} class="px-6 py-3 rounded-2xl bg-salvia hover:bg-salviaEscuro text-papel font-bold disabled:opacity-40 disabled:cursor-not-allowed">Gerar Pix</button>
+          </div></div>`;
+
+      tela.querySelectorAll('input[data-id]').forEach(i => i.addEventListener('change', () => alternar(i.dataset.id, i.checked)));
+      tela.querySelectorAll('button[data-m]').forEach(b => b.addEventListener('click', () => { meses = Number(b.dataset.m); desenhar(); }));
+      $('gerar').addEventListener('click', gerarPix);
+      const r = $('retomar'); if (r) r.addEventListener('click', () => abrirPedido(estado.pedidoAberto.id));
+    }
+
+    // ---------- pagamento ----------
+    async function gerarPix() {
+      const b = $('gerar'); b.disabled = true; b.textContent = 'Gerando...';
+      try { const j = await api('comprar', { recursos: [...marcados], meses }); pedido = j.pedido; try { localStorage.setItem('adm_pedido', pedido.id); } catch (_) {} desenharPedido(); acompanhar(); }
+      catch (e) { alert(e.message); desenhar(); }
+    }
+    async function abrirPedido(id) {
+      try { const j = await api('pedido', { id }); pedido = j.pedido; desenharPedido(); acompanhar(); }
+      catch (e) { alert(e.message); try { localStorage.removeItem('adm_pedido'); } catch (_) {} carregar(); }
+    }
+    function nomes(ids) { return ids.map(i => (def(i) ? def(i).nome : i)).join(', '); }
+
+    function desenharPedido() {
+      clearInterval(window.__cont);
+      const p = pedido, final = ['publicado', 'expirado', 'erro'].includes(p.status);
+      let corpo = '';
+      if (p.status === 'publicado') {
+        corpo = `<div class="text-center space-y-3 py-4">
+          <p class="font-artesanal text-5xl text-salviaEscuro">Pagamento confirmado!</p>
+          <p class="text-marromClaro">Liberado: ${esc(nomes(p.recursos))}.</p>
+          <p class="text-sm text-marromClaro">A publicação no site leva de 1 a 3 minutos. Depois disso, os visitantes passam a ver as novidades em ${esc(prazo(cfg.atualizacaoSegundos))}; você pode conferir agora:</p>
+          <a href="../${esc(estado.loja.id)}/?agora=1" class="inline-block px-6 py-3 rounded-2xl bg-salvia text-papel font-bold">🔄 Ver minha loja agora</a></div>`;
+      } else if (p.status === 'expirado' || p.status === 'erro') {
+        corpo = `<div class="text-center space-y-2 py-4"><p class="font-artesanal text-5xl text-terracota">${p.status === 'erro' ? 'Algo deu errado' : 'Pix expirado'}</p>
+          <p class="text-marromClaro">${p.status === 'erro' ? 'Não conseguimos gerar este Pix.' : 'O tempo para pagar acabou. Nada foi cobrado.'} Gere um novo para continuar.</p></div>`;
+      } else if (p.status === 'pago') {
+        corpo = `<div class="text-center space-y-2 py-4"><p class="font-artesanal text-4xl text-salviaEscuro">Pagamento recebido!</p><p class="text-marromClaro animate-pulse">Publicando seus recursos no site...</p></div>`;
+      } else if (p.modo === 'manual') {
+        corpo = `<p class="text-sm">Faça um Pix de <strong>${brl(p.valor)}</strong> para a chave abaixo e informe o código do pedido <strong>${esc(p.id)}</strong> ao enviar o comprovante. Liberamos assim que confirmarmos.</p>
+          ${blocoCopia('Chave Pix', p.copiaCola)}`;
+      } else {
+        corpo = `<div class="grid sm:grid-cols-[auto,1fr] gap-5 items-center">
+          ${p.qr ? `<img alt="QR Code do Pix" class="w-48 h-48 mx-auto rounded-2xl border border-marrom/15 bg-white p-2" src="data:image/png;base64,${esc(p.qr)}">` : ''}
+          <div class="space-y-3"><p class="text-sm">Pague <strong>${brl(p.valor)}</strong> pelo app do seu banco: leia o QR Code ou use o Pix Copia e Cola.</p>
+          ${blocoCopia('Pix Copia e Cola', p.copiaCola)}
+          <p id="contagem" class="text-xs text-marromClaro"></p></div></div>
+          <p class="text-sm text-marromClaro animate-pulse mt-4 text-center">Aguardando o pagamento... pode deixar esta tela aberta.</p>`;
+      }
+      tela.innerHTML = `<div class="bg-papelEscuro/60 rounded-3xl p-5 sm:p-7 borda-artesanal sombra-quente space-y-4">
+        <h2 class="font-serifa text-2xl font-bold">Pedido ${esc(p.id)}</h2>
+        <p class="text-sm text-marromClaro">${esc(nomes(p.recursos))} • ${p.meses} ${p.meses === 1 ? 'mês' : 'meses'} • ${brl(p.valor)}</p>
+        ${corpo}
+        ${final || p.status === 'aguardando_confirmacao' ? '<button id="voltar" type="button" class="px-4 py-2 rounded-xl border border-marrom/25 bg-papel text-sm font-semibold">← Voltar ao painel</button>' : ''}
+      </div>`;
+      const v = $('voltar'); if (v) v.addEventListener('click', () => { pararAcompanhamento(); try { localStorage.removeItem('adm_pedido'); } catch (_) {} carregar(); });
+      const c = $('copiar'); if (c) c.addEventListener('click', copiar);
+      if (p.expiraEm && !final) {
+        const fim = Date.parse(p.expiraEm);
+        window.__cont = setInterval(() => { const s = Math.max(0, Math.round((fim - Date.now()) / 1000)); const e = $('contagem'); if (e) e.textContent = `Este Pix vale por mais ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 1000);
+      }
+    }
+    function blocoCopia(rotulo, valor) {
+      return `<div><label class="text-xs font-bold uppercase tracking-wider text-marromClaro" for="cola">${esc(rotulo)}</label>
+        <div class="flex gap-2 mt-1"><input id="cola" readonly value="${esc(valor)}" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-marrom/25 text-xs">
+        <button id="copiar" type="button" class="px-4 rounded-xl bg-marrom text-papel text-sm font-bold">Copiar</button></div></div>`;
+    }
+    async function copiar() {
+      const i = $('cola'), b = $('copiar');
+      try { await navigator.clipboard.writeText(i.value); } catch (_) { i.select(); document.execCommand && document.execCommand('copy'); }
+      b.textContent = 'Copiado ✓'; setTimeout(() => { if ($('copiar')) $('copiar').textContent = 'Copiar'; }, 1500);
+    }
+
+    function pararAcompanhamento() { clearTimeout(temporizador); temporizador = null; clearInterval(window.__cont); }
+    function acompanhar() {
+      pararAcompanhamento();
+      if (!pedido || ['publicado', 'expirado', 'erro'].includes(pedido.status)) return;
+      const espera = pedido.modo === 'manual' ? 20000 : 5000;
+      temporizador = setTimeout(async () => {
+        try {
+          const antes = pedido.status;
+          const j = await api('pedido', { id: pedido.id }); pedido = j.pedido;
+          if (pedido.status !== antes) desenharPedido();
+        } catch (_) { /* tenta de novo no próximo ciclo */ }
+        acompanhar();
+      }, espera);
+    }
+
+    // ---------- início ----------
+    async function carregar() {
+      pararAcompanhamento();
+      try { const r = await fetch('../dados/config.json'); if (r.ok) cfg = await r.json(); } catch (_) {}
+      if (!cfg.gasUrl) return mensagem('Em breve', 'O painel de contratação ainda não foi ativado. Fale com a organização da galeria.');
+      K = lerChave();
+      if (!K) return mensagem('Link necessário', 'Abra o painel pelo link que você recebeu pelo WhatsApp.');
+      tela.innerHTML = '<p class="text-center text-marromClaro animate-pulse py-10">Carregando seu painel...</p>';
+      try {
+        estado = await api('status');
+        $('titulo').textContent = estado.loja.nome;
+        const a = $('ver-loja'); a.href = `../${estado.loja.id}/?agora=1`; a.classList.remove('hidden');
+        if (!estado.periodos.some(p => p.meses === meses)) meses = estado.periodos[0].meses;
+        let retomar = null; try { retomar = localStorage.getItem('adm_pedido'); } catch (_) {}
+        if (retomar && estado.pedidoAberto && estado.pedidoAberto.id === retomar) return abrirPedido(retomar);
+        desenhar();
+      } catch (e) {
+        if (/acesso negado/i.test(e.message)) { try { localStorage.removeItem('adm_k'); } catch (_) {} return mensagem('Acesso negado', 'Este link não é mais válido. Peça um novo link à organização da galeria.'); }
+        mensagem('Ops!', e.message, 'Tentar de novo');
+      }
+    }
+    carregar();
+  })();
+  </script>
+</body>
+</html>

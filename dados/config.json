@@ -1,0 +1,38 @@
+{
+  "versaoEsquema": 1,
+  "atualizacaoSegundos": 1,
+  "listaGratisMaxProdutos": 5,
+  "gasUrl": "",
+  "periodos": [
+    {
+      "meses": 1,
+      "desconto": 0
+    },
+    {
+      "meses": 3,
+      "desconto": 0.05
+    },
+    {
+      "meses": 6,
+      "desconto": 0.1
+    },
+    {
+      "meses": 12,
+      "desconto": 0.2
+    }
+  ],
+  "radioSite": {
+    "nome": "Rádio Cajueiro",
+    "streamUrl": "",
+    "descricao": "A trilha sonora da Galeria do Cajueiro. Dê o play e passeie pelas lojas."
+  },
+  "anuncios": {
+    "intervaloMs": 6000
+  },
+  "criador": {
+    "nome": "",
+    "whatsapp": "5584981234567"
+  },
+  "fusoHorario": "America/Fortaleza",
+  "cloudinaryNome": "db4i3tch0"
+}

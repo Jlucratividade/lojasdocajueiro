@@ -1,0 +1,45 @@
+{
+  "versaoEsquema": 1,
+  "id": "000",
+  "slug": "nome-da-loja",
+  "nome": "",
+  "categoria": "",
+  "slogan": "",
+  "descricao": "",
+  "icone": "loja",
+  "tags": [],
+  "endereco": {
+    "texto": "",
+    "rua": "",
+    "numero": "",
+    "bairro": "",
+    "cidade": "",
+    "estado": "",
+    "cep": "",
+    "referencia": "",
+    "mapaUrl": ""
+  },
+  "contato": {
+    "whatsapp": "",
+    "telefone": "",
+    "emailPublico": ""
+  },
+  "redes": {
+    "instagram": "",
+    "site": ""
+  },
+  "horario": {
+    "seg": "fechado",
+    "ter": "fechado",
+    "qua": "fechado",
+    "qui": "fechado",
+    "sex": "fechado",
+    "sab": "fechado",
+    "dom": "fechado"
+  },
+  "servicos": [],
+  "produtos": [],
+  "imagens": [],
+  "recursos": {},
+  "atualizadoEm": ""
+}

@@ -1,30 +1,31 @@
 /* Utilidades compartilhadas: escape de HTML, moeda, WhatsApp, horário de funcionamento e ilustrações */
-/* Dados das lojas: arquivos data/lojas/*.js chamam Galeria.registrar({...}).
-   Carregados por <script>, funcionam abrindo o HTML direto (file://) e no GitHub Pages. */
+/* Dados das lojas: arquivos JSON em dados/ (config, planos, contratos, índice e uma loja por arquivo).
+   São lidos com fetch(), então o site precisa de servidor: GitHub Pages ou `python3 -m http.server` (não abre por duplo clique). */
 const Galeria = {
   ids: [],
   lojas: {},
-  config: { atualizacaoHoras: 24, listaGratisMaxProdutos: 5, fusoHorario: 'America/Fortaleza' },
+  config: { atualizacaoSegundos: 1, listaGratisMaxProdutos: 5, fusoHorario: 'America/Fortaleza' },
   planos: { secoes: [], recursos: {} },
   contratos: {},
-  registrar(loja) { if (loja && loja.id) Galeria.lojas[loja.id] = loja; },
+  anuncios: { home: [], lojas: [] },   // vêm de dados/anuncios-home.json e dados/anuncios-lojas.json
 
-  /* ---------- Atualização dos dados a cada N horas ----------
+  /* ---------- Atualização dos dados a cada N segundos ----------
      Os arquivos de dados são pedidos com "?v=<carimbo>". O carimbo só muda quando passa o prazo
-     (config.atualizacaoHoras) ou quando o lojista clica em "ver minha loja agora". Enquanto o carimbo for o
-     mesmo, o navegador e o service worker reaproveitam a cópia guardada. */
+     (dados/config.json → atualizacaoSegundos) ou quando o lojista clica em "ver minha loja agora". Enquanto o carimbo
+     for o mesmo, o navegador e o service worker reaproveitam a cópia guardada. */
   _carimbo: null,
   carimbo() {
     if (Galeria._carimbo) return Galeria._carimbo;
     const CH = 'galeria_dados_v';
-    const prazo = (Number(Galeria.config.atualizacaoHoras) || 24) * 3600 * 1000;
+    const seg = Number(Galeria.config.atualizacaoSegundos);
+    const prazo = (Number.isFinite(seg) && seg >= 0 ? seg : 86400) * 1000;
     const agora = Date.now();
     let ultimo = 0;
     const forcar = new URLSearchParams(location.search).get('agora') === '1';
     try { ultimo = Number(localStorage.getItem(CH)) || 0; } catch (_) {}
     if (forcar || !ultimo || agora - ultimo > prazo || ultimo > agora) {
       ultimo = agora;
-      try { localStorage.setItem(CH, String(ultimo)); } catch (_) { ultimo = Math.floor(agora / prazo) * prazo; }
+      try { localStorage.setItem(CH, String(ultimo)); } catch (_) { ultimo = Math.floor(agora / Math.max(prazo, 1000)) * Math.max(prazo, 1000); }
       if (forcar) { // tira ?agora=1 do endereço para não forçar de novo a cada abertura
         const p = new URLSearchParams(location.search); p.delete('agora');
         history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
@@ -38,28 +39,81 @@ const Galeria = {
     location.reload();
   },
 
-  _script(src, versionar) {
-    const url = versionar ? `${src}?v=${Galeria.carimbo()}` : src;
-    return new Promise((ok, falha) => {
-      const s = document.createElement('script');
-      s.src = url; s.onload = ok; s.onerror = () => falha(new Error('Falha ao carregar ' + src));
-      document.head.appendChild(s);
-    });
+  /* Lê um arquivo JSON de dados/ (com ?v=carimbo quando "versionar" for true) */
+  async _json(caminho, versionar) {
+    const url = versionar ? `${caminho}?v=${Galeria.carimbo()}` : caminho;
+    const r = await fetch(url);
+    if (!r.ok) throw new Error(`HTTP ${r.status} em ${caminho}`);
+    return r.json();
   },
 
-  /* Carrega config (sem versão), depois planos, contratos e índice (com versão) */
-  async carregarBase() {
-    try { await Galeria._script('data/config.js', false); } catch (_) { /* usa o padrão */ }
-    await Promise.all([
-      Galeria._script('data/planos.js', true).catch(() => {}),
-      Galeria._script('data/contratos.js', true).catch(() => {}),
-      Galeria._script('data/lojas/index.js', true)
-    ]);
-    return Galeria.ids;
+  /* Lê uma lista JSON (anúncios), com o mesmo carimbo ?v= dos demais dados. Aceita [ ... ] ou { "anuncios": [ ... ] } */
+  async _lista(caminho) {
+    const d = await Galeria._json(caminho, true);
+    return Array.isArray(d) ? d : (d && Array.isArray(d.anuncios) ? d.anuncios : []);
   },
-  async carregarIndice() { return Galeria.carregarBase(); },
+
+  /* Carrega config (sem versão), depois planos, contratos, anúncios e índice (com versão). Só roda uma vez por página. */
+  _base: null,
+  carregarBase() {
+    if (!Galeria._base) {
+      Galeria._base = (async () => {
+        try {
+          const cfg = await Galeria._json('dados/config.json', false);
+          if (cfg && typeof cfg === 'object') Object.assign(Galeria.config, cfg);
+        } catch (_) { /* usa o padrão */ }
+        const [planos, contratos, , , indice] = await Promise.all([
+          Galeria._json('dados/planos.json', true).catch(() => null),
+          Galeria._json('dados/contratos.json', true).catch(() => null),
+          Galeria._lista('dados/anuncios-home.json').then(l => { Galeria.anuncios.home = l; }).catch(() => {}),
+          Galeria._lista('dados/anuncios-lojas.json').then(l => { Galeria.anuncios.lojas = l; }).catch(() => {}),
+          Galeria._json('dados/estabelecimentos.json', true)
+        ]);
+        if (planos && planos.recursos) Galeria.planos = planos;
+        if (contratos && contratos.contratos) Galeria.contratos = contratos.contratos;
+        Galeria.ids = (Array.isArray(indice.lojas) ? indice.lojas : []).filter(id => Galeria.idValido(id));
+        return Galeria.ids;
+      })();
+      Galeria._base.catch(() => { Galeria._base = null; }); // permite tentar de novo se falhar
+    }
+    return Galeria._base;
+  },
+  carregarIndice() { return Galeria.carregarBase(); },
+  /* Limpa os dados de uma loja assim que são carregados (defesa em profundidade: o servidor e o Action já validam).
+     - garante os blocos do modelo v1 (a loja pode ter omitido os vazios);
+     - texto vira texto (nunca HTML) e números/URLs inválidos viram vazio;
+     - só passam links https:// (javascript:, data: e http: são descartados) e imagens do Cloudinary da galeria. */
+  preparar(l) {
+    const txt = v => (typeof v === 'string' ? v : '');
+    for (const k of ['endereco', 'contato', 'redes', 'recursos', 'horario']) {
+      if (!l[k] || typeof l[k] !== 'object' || Array.isArray(l[k])) l[k] = {};
+    }
+    for (const k of ['imagens', 'servicos', 'produtos', 'tags']) if (!Array.isArray(l[k])) l[k] = [];
+    for (const k of ['nome', 'categoria', 'slogan', 'descricao']) l[k] = txt(l[k]);
+    l.tags = l.tags.filter(t => typeof t === 'string');
+    l.icone = Util.ICONES.includes(l.icone) ? l.icone : 'loja';
+    l.logo = Util.urlImagem(l.logo);
+    l.endereco.mapaUrl = Util.urlSegura(l.endereco.mapaUrl);
+    l.contato.whatsapp = Util.somenteDigitos(l.contato.whatsapp);
+    l.redes.site = Util.urlSegura(l.redes.site);
+    l.imagens = l.imagens.filter(i => i && typeof i === 'object')
+      .map(i => ({ ...i, url: Util.urlImagem(i.url) })).filter(i => i.url);
+    l.produtos = l.produtos.filter(p => p && typeof p === 'object').map(p => ({
+      ...p, imagem: Util.urlImagem(p.imagem), icone: Util.ICONES.includes(p.icone) ? p.icone : undefined
+    }));
+    const r = l.recursos;
+    if (r.radio && typeof r.radio === 'object') r.radio.streamUrl = Util.urlSegura(r.radio.streamUrl);
+    if (r.telegram && typeof r.telegram === 'object') r.telegram.url = Util.urlSegura(r.telegram.url);
+    return l;
+  },
+  idValido(id) { return typeof id === 'string' && /^[a-z0-9-]+$/.test(id); },
   async carregarLoja(id) {
-    if (!Galeria.lojas[id]) await Galeria._script(`data/lojas/${encodeURIComponent(id)}.js`, true);
+    if (!Galeria.idValido(id)) throw new Error('Id de loja inválido');
+    if (!Galeria.lojas[id]) {
+      const loja = await Galeria._json(`dados/lojas/${id}.json`, true);
+      if (!loja || loja.slug !== id) throw new Error('Arquivo da loja não confere com o slug: ' + id);
+      Galeria.lojas[id] = Galeria.preparar(loja);
+    }
     return Galeria.lojas[id];
   },
 
@@ -68,8 +122,12 @@ const Galeria = {
     return new Intl.DateTimeFormat('en-CA', { timeZone: Galeria.config.fusoHorario || 'America/Fortaleza' }).format(new Date()); // AAAA-MM-DD
   },
   contratoValido(loja, recurso) {
-    const validade = (Galeria.contratos[loja.id] || {})[recurso];
+    const validade = (Galeria.contratos[loja.slug] || {})[recurso];
     return !!validade && String(validade) >= Galeria.hoje();
+  },
+  /* Conta gratuita = nenhum recurso pago com contrato vigente. Só ela exibe o banner de publicidade. */
+  contaGratuita(loja) {
+    return !Object.entries(Galeria.planos.recursos).some(([k, d]) => !d.gratuito && Galeria.contratoValido(loja, k));
   },
   /* Liberado = grátis OU contrato válido (e os recursos exigidos também liberados) */
   liberado(loja, recurso) {
@@ -82,17 +140,18 @@ const Galeria = {
   temConteudo(loja, recurso) {
     const r = loja.recursos || {}, prods = loja.produtos || [];
     switch (recurso) {
-      case 'fachada': return !!loja.capa;
+      case 'fachada': return !!Util.capa(loja);
       case 'lista': case 'catalogo': case 'carrinho': return prods.length > 0;
       case 'vitrine': return prods.some(p => p.imagem || p.icone);
       case 'radio': return !!(r.radio && r.radio.streamUrl);
       case 'telegram': return !!(r.telegram && r.telegram.url);
-      case 'fotos': return Array.isArray(r.fotos) && r.fotos.length > 0;
+      case 'fotos': return Util.fotosGaleria(loja).length > 0;
       default: return true;
     }
   },
   /* Aparece de fato na página: liberado + conteúdo + não substituído por outro recurso liberado */
   disponivel(loja, recurso) {
+    if (recurso === 'publicidade') return Galeria.contaGratuita(loja);
     const def = Galeria.planos.recursos[recurso];
     if (!def || !Galeria.liberado(loja, recurso) || !Galeria.temConteudo(loja, recurso)) return false;
     if (def.substituidoPor && Galeria.disponivel(loja, def.substituidoPor)) return false;
@@ -128,14 +187,54 @@ const Util = {
     return `https://wa.me/${n}` + (mensagem ? `?text=${encodeURIComponent(mensagem)}` : '');
   },
 
+  /* 5584981234567 -> (84) 98123-4567 */
+  telefoneBR(numero) {
+    let d = Util.somenteDigitos(numero);
+    if (d.startsWith('55') && d.length >= 12) d = d.slice(2);
+    if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+    if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+    return String(numero || '');
+  },
+
   linkInstagram(handle) {
     const h = String(handle || '').replace(/^@/, '').replace(/[^\w.]/g, '');
     return h ? `https://instagram.com/${h}` : '#';
   },
 
+  ICONES: ['caju', 'rede', 'cesto', 'croche', 'bolsa', 'luminaria', 'doce', 'loja'],
+
+  /* Só aceita https://. Qualquer outra coisa (javascript:, data:, http:, texto solto) vira '' */
+  urlSegura(u) {
+    try { const x = new URL(String(u)); return x.protocol === 'https:' && x.hostname ? x.href : ''; } catch (_) { return ''; }
+  },
+  /* Imagem: https e, se dados/config.json tiver "cloudinaryNome", só do Cloudinary da galeria */
+  urlImagem(u) {
+    const s = Util.urlSegura(u);
+    const nome = Galeria.config.cloudinaryNome;
+    if (!s || !nome) return s;
+    const x = new URL(s);
+    return x.hostname === 'res.cloudinary.com' && x.pathname.startsWith('/' + nome + '/') ? s : '';
+  },
+
+  /* Imagem principal (fachada): a de "principal": true em loja.imagens. Devolve a URL ou '' */
+  capa(loja) {
+    const im = (loja.imagens || []).find(i => i && i.principal && i.url);
+    return im ? im.url : '';
+  },
+  /* Demais imagens (galeria de fotos do espaço), na ordem de "ordem" */
+  fotosGaleria(loja) {
+    return (loja.imagens || []).filter(i => i && !i.principal && i.url).sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+  },
+  /* Endereço em uma linha: o campo "texto" se existir; senão monta com rua, número, bairro, cidade e estado */
+  enderecoTexto(loja) {
+    const e = loja.endereco || {};
+    if (e.texto) return e.texto;
+    return [[e.rua, e.numero].filter(Boolean).join(', '), e.bairro, [e.cidade, e.estado].filter(Boolean).join(' - ')].filter(Boolean).join(', ');
+  },
+
   linkMapa(loja) {
-    if (loja.mapaUrl) return loja.mapaUrl;
-    const q = loja.endereco || `${loja.nome}, Pirangi do Norte, Parnamirim - RN`;
+    if (loja.endereco && loja.endereco.mapaUrl) return loja.endereco.mapaUrl;
+    const q = Util.enderecoTexto(loja) || `${loja.nome}, Pirangi do Norte, Parnamirim - RN`;
     return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
   },
 
@@ -228,3 +327,12 @@ const Util = {
 
 /* Caju decorativo (emblema da galeria) */
 Util.emblemaCaju = `<svg viewBox="0 0 100 100" class="w-full h-full"><path d="M15 22 L85 12" stroke="#5c3a21" stroke-width="4" stroke-linecap="round"/><path d="M50 17 L50 28" stroke="#8c5a36" stroke-width="2.5" stroke-dasharray="2 2"/><path d="M28 19 Q20 8 34 10 Q38 16 28 19Z" fill="#6b7a54"/><path d="M72 14 Q82 4 78 18 Q70 20 72 14Z" fill="#6b7a54"/><path d="M50 28 C36 28,30 52,34 65 C37 74,63 74,66 65 C70 52,64 28,50 28Z" fill="#c89d54"/><path d="M50 28 C41 28,36 48,39 62 C41 69,53 71,56 64 C54 48,55 32,50 28Z" fill="#8fa362" opacity=".75"/><path d="M35 58 C38 72,62 72,65 58 C63 68,37 68,35 58Z" fill="#b85d3b" opacity=".8"/><path d="M45 71 C40 77,42 89,51 90 C57 90,58 84,53 81 C49 79,53 74,54 71Z" fill="#4a4e54"/></svg>`;
+
+/* Imagens com data-fb="URL de reserva": se a imagem falhar, tenta uma vez a reserva.
+   (Assim os templates não precisam de JavaScript dentro do HTML.) */
+document.addEventListener('error', e => {
+  const img = e.target;
+  if (!(img instanceof HTMLImageElement) || img.dataset.fbTentou === '1' || !img.dataset.fb) return;
+  img.dataset.fbTentou = '1';
+  img.src = img.dataset.fb;
+}, true);

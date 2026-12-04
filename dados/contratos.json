@@ -1,0 +1,17 @@
+{
+  "versaoEsquema": 1,
+  "contratos": {
+    "mm-artesanato": {
+      "catalogo": "2027-12-31",
+      "vitrine": "2027-12-31",
+      "carrinho": "2027-12-31",
+      "fotos": "2027-12-31",
+      "bot": "2027-12-31",
+      "radio": "2027-12-31",
+      "telegram": "2027-12-31"
+    },
+    "doces-do-cajueiro": {
+      "bot": "2027-12-31"
+    }
+  }
+}

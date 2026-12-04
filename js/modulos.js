@@ -1,83 +1,11 @@
 /* Módulos de recursos de cada loja. Cada módulo só é montado se a loja o declarar em "recursos".
    Para criar um recurso novo: adicione uma função aqui e registre em MODULOS no final do arquivo. */
 
-/* =========================== RÁDIO =========================== */
+/* =========================== RÁDIO (player em js/radio.js) =========================== */
 function moduloRadio(loja, el) {
   const cfg = loja.recursos.radio || {};
-  const nomeRadio = cfg.nome || `Rádio ${loja.nome}`;
-  el.className = 'bg-marrom text-papel rounded-3xl p-5 sm:p-7 sombra-quente relative overflow-hidden';
-  el.setAttribute('aria-label', 'Player da WebRádio');
-  el.innerHTML = `
-    <div class="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-mostarda/10 pointer-events-none"></div>
-    <div class="flex flex-col md:flex-row items-center justify-between gap-6 relative z-10">
-      <div class="flex items-center gap-4 sm:gap-5 w-full md:w-auto">
-        <button id="radio-play" type="button" aria-label="Tocar ou pausar a rádio"
-          class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-mostarda hover:bg-amber-500 text-marrom flex items-center justify-center shadow-lg transition-transform active:scale-95 shrink-0">
-          <svg id="radio-ico-play" class="w-8 h-8 sm:w-10 sm:h-10 ml-1 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          <svg id="radio-ico-pause" class="w-8 h-8 sm:w-10 sm:h-10 hidden fill-current" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
-        </button>
-        <div class="flex-grow">
-          <div class="flex items-center gap-2.5 mb-1">
-            <span id="radio-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider bg-papel/15 text-papel/80">
-              <span class="w-2 h-2 rounded-full bg-mostarda"></span><span id="radio-badge-txt">Rádio Online</span>
-            </span>
-            <div id="radio-eq" class="flex items-end gap-1 h-6 px-1" aria-hidden="true">
-              <div class="barra-eq"></div><div class="barra-eq"></div><div class="barra-eq"></div><div class="barra-eq"></div><div class="barra-eq"></div>
-            </div>
-          </div>
-          <h2 class="font-serifa text-xl sm:text-2xl font-semibold">${Util.esc(nomeRadio)}</h2>
-          <p id="radio-status" class="text-xs sm:text-sm text-papel/80 mt-0.5" aria-live="polite">
-            ${Util.esc(cfg.descricao || 'Clique no play para ouvir nossa programação enquanto conhece a loja.')}
-          </p>
-        </div>
-      </div>
-      <div class="flex items-center justify-center md:justify-end w-full md:w-auto pt-3 md:pt-0 border-t md:border-t-0 border-papel/15">
-        <div class="flex items-center gap-2.5 bg-black/20 px-4 py-2.5 rounded-2xl">
-          <button id="radio-mute" type="button" aria-label="Silenciar" class="text-papel/90 hover:text-mostarda transition-colors">
-            <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-          </button>
-          <input id="radio-vol" type="range" min="0" max="1" step="0.05" value="0.85" aria-label="Volume da rádio" class="w-28 sm:w-32">
-        </div>
-      </div>
-    </div>
-    <audio id="radio-audio" preload="none"></audio>`;
-
-  const $ = id => el.querySelector('#' + id);
-  const audio = $('radio-audio'), vol = $('radio-vol');
-  let tocando = false;
-
-  function visual(ativo, msg) {
-    tocando = ativo;
-    $('radio-ico-play').classList.toggle('hidden', ativo);
-    $('radio-ico-pause').classList.toggle('hidden', !ativo);
-    $('radio-eq').classList.toggle('tocando', ativo);
-    const badge = $('radio-badge');
-    badge.classList.toggle('bg-terracota', ativo);
-    badge.classList.toggle('text-white', ativo);
-    badge.classList.toggle('bg-papel/15', !ativo);
-    $('radio-badge-txt').textContent = ativo ? 'Ao vivo' : 'Rádio Online';
-    if (msg) $('radio-status').textContent = msg;
-  }
-
-  $('radio-play').addEventListener('click', () => {
-    if (tocando) {
-      audio.pause(); audio.removeAttribute('src'); audio.load();
-      visual(false, 'Transmissão pausada. Clique no play para voltar a ouvir.');
-      return;
-    }
-    $('radio-status').textContent = 'Conectando à rádio...';
-    audio.src = cfg.streamUrl;
-    audio.volume = Number(vol.value);
-    audio.play().then(() => visual(true, `Ouvindo ${nomeRadio} ao vivo!`))
-      .catch(() => visual(false, 'Não foi possível conectar agora. Tente novamente em instantes.'));
-  });
-  audio.addEventListener('error', () => { if (audio.getAttribute('src')) visual(false, 'A rádio está indisponível no momento.'); });
-  vol.addEventListener('input', () => { audio.volume = Number(vol.value); });
-  $('radio-mute').addEventListener('click', () => {
-    if (Number(vol.value) > 0) { vol.dataset.prev = vol.value; vol.value = 0; }
-    else vol.value = vol.dataset.prev || 0.85;
-    vol.dispatchEvent(new Event('input'));
-  });
+  montarRadio(el, { nome: cfg.nome || `Rádio ${loja.nome}`, streamUrl: cfg.streamUrl,
+    descricao: cfg.descricao || 'Clique no play para ouvir nossa programação enquanto conhece a loja.' });
 }
 
 /* =========================== VITRINE =========================== */
@@ -132,11 +60,11 @@ async function moduloVitrine(loja, el) {
     const fallback = p.imagem || Util.ilustracao(p.icone || 'loja');
     const temPreco = p.preco !== undefined && p.preco !== null && p.preco !== '';
     $('slide').innerHTML = `
-      <a href="${Util.esc(Util.linkWhatsApp(loja.whatsapp, msgProduto(p)))}" target="_blank" rel="noopener noreferrer"
+      <a href="${Util.esc(Util.linkWhatsApp(loja.contato.whatsapp, msgProduto(p)))}" target="_blank" rel="noopener noreferrer"
          class="slide-item group w-full max-w-3xl mx-auto flex flex-col md:flex-row items-center gap-6 sm:gap-8 px-6 sm:px-10 py-2 text-left">
         <div class="w-48 h-48 sm:w-60 sm:h-60 rounded-3xl overflow-hidden bg-papel border-2 border-marrom/15 shadow-md shrink-0 relative">
           <img src="${Util.esc(img)}" alt="${Util.esc(p.nome)}" loading="lazy"
-               onerror="this.onerror=null;this.src='${fallback.replace(/'/g, '%27')}';"
+               data-fb="${Util.esc(fallback)}"
                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
           ${p.categoria ? `<span class="absolute top-3 left-3 bg-marrom/85 text-papel text-[11px] font-bold px-2.5 py-1 rounded-full">${Util.esc(p.categoria)}</span>` : ''}
         </div>
@@ -195,17 +123,17 @@ async function moduloVitrine(loja, el) {
 
 /* =========================== FOTOS (galeria da loja) =========================== */
 function moduloFotos(loja, el) {
-  const fotos = loja.recursos.fotos || [];
-  if (!Array.isArray(fotos) || !fotos.length) { el.remove(); return; }
+  const fotos = Util.fotosGaleria(loja);
+  if (!fotos.length) { el.remove(); return; }
   el.className = 'space-y-4';
   el.innerHTML = `
     <h2 class="font-serifa text-2xl font-bold text-marrom px-1">Conheça o espaço</h2>
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
       ${fotos.map((f, k) => {
-        const src = typeof f === 'string' ? f : f.url;
-        const leg = typeof f === 'string' ? '' : (f.legenda || '');
+        const src = f.url;
+        const leg = f.legenda || '';
         return `<button type="button" data-k="${k}" class="foto relative overflow-hidden rounded-2xl border border-marrom/15 bg-papelEscuro aspect-square group">
-          <img src="${Util.esc(Util.otimizar(src, 600))}" alt="${Util.esc(leg || loja.nome)}" loading="lazy" onerror="if(this.dataset.o!=='1'){this.dataset.o='1';this.src=this.dataset.src}" data-src="${Util.esc(src)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+          <img src="${Util.esc(Util.otimizar(src, 600))}" alt="${Util.esc(leg || loja.nome)}" loading="lazy" data-fb="${Util.esc(src)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
           ${leg ? `<span class="absolute bottom-0 inset-x-0 bg-marrom/75 text-papel text-xs px-2 py-1 text-left">${Util.esc(leg)}</span>` : ''}
         </button>`;
       }).join('')}
@@ -214,11 +142,11 @@ function moduloFotos(loja, el) {
   el.addEventListener('click', e => {
     const b = e.target.closest('.foto'); if (!b) return;
     const f = fotos[Number(b.dataset.k)];
-    const src = typeof f === 'string' ? f : f.url;
+    const src = f.url;
     const caixa = document.createElement('div');
     caixa.className = 'fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4';
     caixa.setAttribute('role', 'dialog'); caixa.setAttribute('aria-modal', 'true');
-    caixa.innerHTML = `<img src="${Util.esc(Util.otimizar(src, 1600))}" alt="" onerror="if(this.dataset.o!=='1'){this.dataset.o='1';this.src=this.dataset.src}" data-src="${Util.esc(src)}" class="max-h-full max-w-full rounded-2xl shadow-2xl">
+    caixa.innerHTML = `<img src="${Util.esc(Util.otimizar(src, 1600))}" alt="" data-fb="${Util.esc(src)}" class="max-h-full max-w-full rounded-2xl shadow-2xl">
       <button type="button" aria-label="Fechar" class="absolute top-4 right-4 w-11 h-11 rounded-full bg-papel text-marrom text-xl font-bold">✕</button>`;
     const fechar = () => { caixa.remove(); document.removeEventListener('keydown', esc); };
     const esc = ev => { if (ev.key === 'Escape') fechar(); };
@@ -252,11 +180,11 @@ function moduloInfo(loja, el) {
   const blocoLocal = `
     <div class="bg-papelEscuro/70 rounded-3xl p-5 borda-artesanal sombra-quente space-y-3">
       <h2 class="font-serifa text-xl font-bold text-marrom">Como chegar</h2>
-      ${loja.referencia ? `<p class="text-sm leading-relaxed"><strong>Referência:</strong> ${Util.esc(loja.referencia)}</p>` : ''}
-      ${loja.endereco ? `<p class="text-sm leading-relaxed">${Util.esc(loja.endereco)}</p>` : ''}
+      ${loja.endereco.referencia ? `<p class="text-sm leading-relaxed"><strong>Referência:</strong> ${Util.esc(loja.endereco.referencia)}</p>` : ''}
+      ${Util.enderecoTexto(loja) ? `<p class="text-sm leading-relaxed">${Util.esc(Util.enderecoTexto(loja))}</p>` : ''}
       <div class="flex flex-wrap gap-2 pt-1">
         <a href="${Util.esc(Util.linkMapa(loja))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-marrom hover:bg-marromClaro text-papel text-sm font-semibold transition-colors">${Util.icones.pin} Abrir no mapa</a>
-        ${loja.whatsapp ? `<a href="${Util.esc(Util.linkWhatsApp(loja.whatsapp))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-salvia hover:bg-salviaEscuro text-papel text-sm font-semibold transition-colors">${Util.icones.whatsapp} Chamar no WhatsApp</a>` : ''}
+        ${loja.contato.whatsapp ? `<a href="${Util.esc(Util.linkWhatsApp(loja.contato.whatsapp))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-salvia hover:bg-salviaEscuro text-papel text-sm font-semibold transition-colors">${Util.icones.whatsapp} Chamar no WhatsApp</a>` : ''}
       </div>
     </div>`;
   el.innerHTML = blocoHorario + blocoLocal;
@@ -335,16 +263,16 @@ function moduloBot(loja, _el) {
         return bolha(`${st.texto}.\nHoje (${Util.NOMES_DIAS[dia]}): ${hoje}.`, 'bot');
       }
       case 'local':
-        return bolha('', 'bot', `${Util.esc(loja.referencia || loja.endereco || 'Estamos ao redor do Maior Cajueiro do Mundo, em Pirangi do Norte.')}<br>${botaoLink('Abrir no mapa', Util.linkMapa(loja), true)}`);
+        return bolha('', 'bot', `${Util.esc(loja.endereco.referencia || Util.enderecoTexto(loja) || 'Estamos ao redor do Maior Cajueiro do Mundo, em Pirangi do Norte.')}<br>${botaoLink('Abrir no mapa', Util.linkMapa(loja), true)}`);
       case 'vitrine': {
         const alvo = document.getElementById('catalogo') || document.getElementById('vitrine') || document.getElementById('lista');
         if (alvo) { alvo.scrollIntoView({ behavior: 'smooth', block: 'start' }); painel.classList.add('hidden'); return; }
         return bolha(op.resposta || 'Ainda não temos vitrine online, mas o WhatsApp está aberto para você!', 'bot');
       }
       case 'whatsapp':
-        return bolha('', 'bot', `${Util.esc(op.resposta || 'Claro! Te levo para o WhatsApp da loja.')}<br>${botaoLink('Abrir WhatsApp', Util.linkWhatsApp(loja.whatsapp, msgWpp), true)}`);
+        return bolha('', 'bot', `${Util.esc(op.resposta || 'Claro! Te levo para o WhatsApp da loja.')}<br>${botaoLink('Abrir WhatsApp', Util.linkWhatsApp(loja.contato.whatsapp, msgWpp), true)}`);
       case 'instagram':
-        return bolha('', 'bot', `${Util.esc(op.resposta || 'Veja nossas novidades no Instagram:')}<br>${botaoLink('@' + String(loja.instagram || '').replace(/^@/, ''), Util.linkInstagram(loja.instagram), true)}`);
+        return bolha('', 'bot', `${Util.esc(op.resposta || 'Veja nossas novidades no Instagram:')}<br>${botaoLink('@' + String(loja.redes.instagram || '').replace(/^@/, ''), Util.linkInstagram(loja.redes.instagram), true)}`);
       default:
         return bolha(op.resposta || '', 'bot');
     }
@@ -375,7 +303,7 @@ function moduloBot(loja, _el) {
       const op = entender(texto);
       if (op) return responder(op, texto);
       if (saudacao) return bolha(`Olá! Como posso ajudar? Escolha uma opção abaixo ou escreva sua dúvida.`, 'bot');
-      bolha('', 'bot', `${Util.esc(cfg.respostaPadrao || 'Não entendi muito bem, mas a equipe da loja pode te ajudar pessoalmente!')}<br>${loja.whatsapp ? botaoLink('Perguntar no WhatsApp', Util.linkWhatsApp(loja.whatsapp, `Olá! Vim pela Galeria do Cajueiro e queria perguntar: ${ultimaPergunta}`), true) : ''}`);
+      bolha('', 'bot', `${Util.esc(cfg.respostaPadrao || 'Não entendi muito bem, mas a equipe da loja pode te ajudar pessoalmente!')}<br>${loja.contato.whatsapp ? botaoLink('Perguntar no WhatsApp', Util.linkWhatsApp(loja.contato.whatsapp, `Olá! Vim pela Galeria do Cajueiro e queria perguntar: ${ultimaPergunta}`), true) : ''}`);
     }, 350);
   }
 
@@ -405,12 +333,12 @@ function moduloBot(loja, _el) {
 function moduloFachada(loja, el) {
   el.className = 'relative overflow-hidden rounded-3xl border-2 border-marrom/15 sombra-quente bg-papelEscuro';
   el.innerHTML = `
-    <img src="${Util.esc(Util.otimizar(loja.capa, 1400))}" alt="Fachada da ${Util.esc(loja.nome)}" loading="eager"
+    <img src="${Util.esc(Util.otimizar(Util.capa(loja), 1400))}" alt="Fachada da ${Util.esc(loja.nome)}" loading="eager"
          class="w-full h-56 sm:h-80 object-cover">
     <span class="absolute bottom-3 left-3 bg-marrom/85 text-papel text-xs font-bold px-3 py-1 rounded-full">Fachada</span>`;
   const img = el.querySelector('img');
   img.addEventListener('error', () => {
-    if (img.dataset.o !== '1') { img.dataset.o = '1'; img.src = loja.capa; } else el.remove();
+    if (img.dataset.o !== '1') { img.dataset.o = '1'; img.src = Util.capa(loja); } else el.remove();
   });
 }
 
@@ -430,8 +358,8 @@ function moduloLista(loja, el) {
           <span class="font-bold whitespace-nowrap">${(p.preco !== undefined && p.preco !== null && p.preco !== '') ? Util.brl(p.preco) : 'Consulte'}</span>
         </li>`).join('')}
     </ul>
-    ${loja.whatsapp ? `<p class="mt-4 text-sm text-marromClaro">${todos.length > itens.length ? 'Temos mais peças! ' : ''}Peça valores e novidades pelo
-      <a class="font-bold underline hover:text-marrom" target="_blank" rel="noopener noreferrer" href="${Util.esc(Util.linkWhatsApp(loja.whatsapp, `Olá! Vi a lista de produtos da ${loja.nome} na Galeria do Cajueiro e gostaria de mais informações.`))}">WhatsApp</a>.</p>` : ''}`;
+    ${loja.contato.whatsapp ? `<p class="mt-4 text-sm text-marromClaro">${todos.length > itens.length ? 'Temos mais peças! ' : ''}Peça valores e novidades pelo
+      <a class="font-bold underline hover:text-marrom" target="_blank" rel="noopener noreferrer" href="${Util.esc(Util.linkWhatsApp(loja.contato.whatsapp, `Olá! Vi a lista de produtos da ${loja.nome} na Galeria do Cajueiro e gostaria de mais informações.`))}">WhatsApp</a>.</p>` : ''}`;
 }
 
 /* =========================== CATÁLOGO (pago) =========================== */
@@ -469,8 +397,8 @@ function moduloCatalogo(loja, el) {
       return `
         <article class="flex flex-col bg-papel rounded-3xl overflow-hidden border border-marrom/15 shadow-sm">
           ${img ? `<div class="relative aspect-square bg-papelEscuro">
-            <img src="${Util.esc(img)}" alt="${Util.esc(p.nome)}" loading="lazy" data-src="${Util.esc(p.imagem || '')}"
-                 onerror="if(this.dataset.src&&this.dataset.o!=='1'){this.dataset.o='1';this.src=this.dataset.src}" class="w-full h-full object-cover">
+            <img src="${Util.esc(img)}" alt="${Util.esc(p.nome)}" loading="lazy" data-fb="${Util.esc(p.imagem || '')}"
+                 class="w-full h-full object-cover">
             ${p.categoria ? `<span class="absolute top-2 left-2 bg-marrom/85 text-papel text-[11px] font-bold px-2 py-0.5 rounded-full">${Util.esc(p.categoria)}</span>` : ''}
           </div>` : ''}
           <div class="p-3 sm:p-4 flex flex-col gap-2 flex-1">
@@ -479,7 +407,7 @@ function moduloCatalogo(loja, el) {
             <p class="mt-auto font-extrabold text-lg">${temPreco ? Util.brl(p.preco) : '<span class="text-sm font-semibold text-marromClaro">Consulte</span>'}</p>
             <div class="flex flex-col gap-1.5">
               ${comCarrinho ? `<button type="button" data-add="${k}" class="px-3 py-2 rounded-xl bg-marrom hover:bg-marromClaro text-papel text-sm font-bold transition-colors">Adicionar ao carrinho</button>` : ''}
-              ${loja.whatsapp ? `<a href="${Util.esc(Util.linkWhatsApp(loja.whatsapp, msg))}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl ${comCarrinho ? 'bg-papelEscuro hover:bg-mostarda/40 text-marrom' : 'bg-salvia hover:bg-salviaEscuro text-papel'} text-sm font-bold text-center transition-colors">Pedir no WhatsApp</a>` : ''}
+              ${loja.contato.whatsapp ? `<a href="${Util.esc(Util.linkWhatsApp(loja.contato.whatsapp, msg))}" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl ${comCarrinho ? 'bg-papelEscuro hover:bg-mostarda/40 text-marrom' : 'bg-salvia hover:bg-salviaEscuro text-papel'} text-sm font-bold text-center transition-colors">Pedir no WhatsApp</a>` : ''}
             </div>
           </div>
         </article>`;
@@ -511,7 +439,7 @@ function moduloCatalogo(loja, el) {
 
 /* =========================== CARRINHO (pago; exige catálogo) =========================== */
 function moduloCarrinho(loja) {
-  const chave = 'galeria_carrinho_' + loja.id;
+  const chave = 'galeria_carrinho_' + loja.slug;
   let itens = [];
   try { itens = JSON.parse(localStorage.getItem(chave)) || []; } catch (_) { itens = []; }
   if (!Array.isArray(itens)) itens = [];
@@ -563,11 +491,11 @@ function moduloCarrinho(loja) {
         <div class="flex-1 min-w-0"><p class="text-sm font-semibold leading-tight">${Util.esc(i.nome)}</p>
           <p class="text-xs text-marromClaro">${temPreco(i) ? Util.brl(i.preco) : 'a combinar'}</p></div>
         <button type="button" data-d="${k}" aria-label="Diminuir" class="w-7 h-7 rounded-full bg-papelEscuro font-bold">−</button>
-        <span class="w-6 text-center text-sm font-bold">${i.qtd}</span>
+        <span class="w-6 text-center text-sm font-bold">${Number(i.qtd) || 0}</span>
         <button type="button" data-u="${k}" aria-label="Aumentar" class="w-7 h-7 rounded-full bg-papelEscuro font-bold">+</button>
       </div>`).join('');
     $('car-total').textContent = itens.every(i => !temPreco(i)) ? 'Valores a combinar' : 'Total: ' + Util.brl(total()) + (itens.some(i => !temPreco(i)) ? ' + a combinar' : '');
-    $('car-enviar').href = loja.whatsapp ? Util.linkWhatsApp(loja.whatsapp, mensagem()) : '#';
+    $('car-enviar').href = loja.contato.whatsapp ? Util.linkWhatsApp(loja.contato.whatsapp, mensagem()) : '#';
   }
 
   window.Carrinho = {
@@ -593,6 +521,11 @@ function moduloCarrinho(loja) {
   desenhar();
 }
 
+/* =========================== PUBLICIDADE (aparece só em contas gratuitas) =========================== */
+function moduloPublicidade(loja, el) {
+  Anuncios.montar(el, { posicao: 'loja', lojaId: loja.id, compacto: true });
+}
+
 /* =========================== TELEGRAM (pago) =========================== */
 function moduloTelegram(loja, el) {
   const cfg = loja.recursos.telegram || {};
@@ -605,10 +538,11 @@ function moduloTelegram(loja, el) {
     <a href="${Util.esc(cfg.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-salvia hover:bg-salviaEscuro text-papel font-bold text-sm transition-colors shrink-0">✈️ Entrar no canal</a>`;
 }
 
-/* Registro. Ordem = ordem na página. O nome é o id do recurso em data/planos.js.
+/* Registro. Ordem = ordem na página. O nome é o id do recurso em dados/planos.json.
    O 3º item "true" indica componente flutuante (não ocupa uma seção da página). */
 const MODULOS = [
   ['fachada', moduloFachada],
+  ['publicidade', moduloPublicidade],
   ['radio', moduloRadio],
   ['info', moduloInfo],
   ['vitrine', moduloVitrine],

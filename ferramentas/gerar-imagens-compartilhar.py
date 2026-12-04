@@ -26,16 +26,13 @@ CSS_FONTES = ''.join([
     fonte('Nunito', 700, 'normal', 'nunito-latin-700-normal.woff2'),
 ])
 
-# Lê as lojas com node (os arquivos de dados são .js)
-js = """
-const fs=require('fs'),vm=require('vm');const G={ids:[],lojas:{},registrar(l){this.lojas[l.id]=l}};
-const run=f=>vm.runInNewContext(fs.readFileSync(f,'utf8'),{Galeria:G});run('data/lojas/index.js');
-G.ids.forEach(i=>run('data/lojas/'+i+'.js'));console.log(JSON.stringify(G.ids.map(i=>G.lojas[i])));"""
-lojas = json.loads(subprocess.check_output(['node', '-e', js], cwd=RAIZ))
+# Lê as lojas (arquivos JSON em dados/lojas/)
+indice = json.load(open(os.path.join(RAIZ, 'dados/estabelecimentos.json'), encoding='utf-8'))['lojas']
+lojas = [json.load(open(os.path.join(RAIZ, 'dados/lojas', i + '.json'), encoding='utf-8')) for i in indice]
 alvos = sys.argv[1:]
-itens = [l for l in lojas if not alvos or l['id'] in alvos]
+itens = [l for l in lojas if not alvos or l['slug'] in alvos]
 if not alvos or 'galeria' in alvos:
-    itens.append({'id': 'galeria', 'nome': 'Galeria do Cajueiro', 'slogan': 'As lojas do Maior Cajueiro do Mundo, agora online',
+    itens.append({'slug': 'galeria', 'nome': 'Galeria do Cajueiro', 'slogan': 'As lojas do Maior Cajueiro do Mundo, agora online',
                   'categoria': 'Pirangi do Norte • RN', 'icone': 'caju'})
 
 comum = open(os.path.join(RAIZ, 'js/comum.js'), encoding='utf-8').read()
@@ -55,7 +52,7 @@ def pagina(l):
     .arte img{{width:100%;height:100%;object-fit:cover}}
     </style></head><body><div class="moldura"><div class="txt">
       <p class="cat">{l.get('categoria','Loja')}</p><h1>{l['nome'].replace(' (EXEMPLO)','')}</h1>
-      <p class="slogan">{l.get('slogan','')}</p><span class="marca">{'Maior Cajueiro do Mundo • Pirangi' if l['id']!='galeria' else 'lojasdocajueiro.com.br'}</span></div>
+      <p class="slogan">{l.get('slogan','')}</p><span class="marca">{'Maior Cajueiro do Mundo • Pirangi' if l['slug']!='galeria' else 'lojasdocajueiro.com.br'}</span></div>
       <div class="arte"><img id="arte"></div></div></body></html>"""
 
 with sync_playwright() as p:
@@ -66,7 +63,7 @@ with sync_playwright() as p:
         pg.add_script_tag(content=comum)
         pg.evaluate("ic => { document.getElementById('arte').src = Util.ilustracao(ic); }", l.get('icone', 'loja'))
         pg.wait_for_timeout(300)
-        saida = os.path.join(RAIZ, 'img/compartilhar', l['id'] + '.jpg')
+        saida = os.path.join(RAIZ, 'img/compartilhar', l['slug'] + '.jpg')
         pg.screenshot(path=saida, type='jpeg', quality=82)
         print('ok', saida, os.path.getsize(saida) // 1024, 'KB')
         pg.close()

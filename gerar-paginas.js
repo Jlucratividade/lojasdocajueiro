@@ -2,24 +2,23 @@
 /* Gera uma pasta por loja (ex.: mm-artesanato/index.html) para ter URLs limpas:
    https://seudominio.com.br/mm-artesanato
    Uso: node gerar-paginas.js   (rode sempre que adicionar/remover lojas e envie as pastas ao GitHub) */
-const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
 
-const Galeria = { ids: [], lojas: {}, registrar(l) { if (l && l.id) this.lojas[l.id] = l; } };
-const rodar = f => vm.runInNewContext(fs.readFileSync(f, 'utf8'), { Galeria });
-rodar('data/lojas/index.js');
+const lerJson = f => JSON.parse(fs.readFileSync(f, 'utf8'));
+const ids = lerJson('dados/estabelecimentos.json').lojas;
 
-const site = JSON.parse(fs.readFileSync('data/site.json', 'utf8'));
+const site = JSON.parse(fs.readFileSync('dados/site.json', 'utf8'));
 const SITE = site.url.replace(/\/+$/, '');
 const absoluto = c => /^https?:\/\//.test(c) ? c : `${SITE}/${String(c).replace(/^\/+/, '')}`;
 const modelo = fs.readFileSync('loja.html', 'utf8');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-const reservados = new Set(['css', 'js', 'data', 'img', 'index', 'loja']);
+const reservados = new Set(['css', 'js', 'dados', 'data', 'img', 'index', 'loja', 'adm', 'admin', 'gas', 'estabelecimentos', 'ferramentas', 'assets', 'modelo', 'scripts', 'esquema', 'sw', 'manifest']);
 
-for (const id of Galeria.ids) {
+for (const id of ids) {
   if (!/^[a-z0-9-]+$/.test(id) || reservados.has(id)) { console.error('Id inválido ou reservado, ignorado:', id); continue; }
-  rodar(`data/lojas/${id}.js`);
-  const loja = Galeria.lojas[id];
-  if (!loja) { console.error('Arquivo da loja não encontrado:', id); continue; }
+  const arquivoLoja = `dados/lojas/${id}.json`;
+  if (!fs.existsSync(arquivoLoja)) { console.error('Arquivo da loja não encontrado:', id); continue; }
+  const loja = lerJson(arquivoLoja);
 
   const desc = esc(loja.slogan || loja.descricao || 'Loja da Galeria do Cajueiro');
   const titulo = esc(loja.nome.replace(/\s*\(EXEMPLO\)$/, ''));
@@ -43,7 +42,7 @@ for (const id of Galeria.ids) {
   <meta name="twitter:card" content="summary_large_image">`;
   const html = modelo
     .replace('<title>Loja • Galeria do Cajueiro</title>', meta)
-    // <base href="../"> faz css/, js/, data/ e links relativos funcionarem dentro da pasta
+    // <base href="../"> faz css/, js/, dados/ e links relativos funcionarem dentro da pasta
     .replace('<meta charset="UTF-8">', `<meta charset="UTF-8">\n  <base href="../">\n  <script>window.LOJA_ID = ${JSON.stringify(id)};</script>`);
 
   fs.mkdirSync(id, { recursive: true });
@@ -53,16 +52,16 @@ for (const id of Galeria.ids) {
 
 /* ---- PWA: lista de arquivos para uso offline + versão do cache (sw-lista.js) ---- */
 const arquivos = ['./', 'index.html', 'loja.html', 'manifest.webmanifest',
-  'css/estilo.css', 'js/tailwind-config.js', 'js/comum.js', 'js/modulos.js', 'js/app-galeria.js', 'js/app-loja.js', 'js/pwa.js',
-  'img/icone-192.png', 'img/icone-512.png', 'img/icone-maskable-512.png', 'img/apple-touch-icon.png',
-  'data/config.js', 'data/planos.js', 'data/contratos.js', 'data/lojas/index.js',
-  ...Galeria.ids.map(id => `data/lojas/${id}.js`),
-  ...Galeria.ids.filter(id => fs.existsSync(path.join(id, 'index.html'))).map(id => `${id}/`),
+  'css/estilo.css', 'js/tailwind-config.js', 'js/comum.js', 'js/modulos.js', 'js/app-galeria.js', 'js/app-loja.js', 'js/pwa.js', 'js/radio.js', 'js/anuncios.js',
+  'img/icone-192.png', 'img/icone-512.png', 'img/icone-maskable-512.png', 'img/apple-touch-icon.png', 'img/anuncios/exemplo-1.jpg', 'img/anuncios/exemplo-2.jpg', 'img/anuncios/exemplo-1-loja.jpg', 'img/anuncios/exemplo-2-loja.jpg',
+  'dados/config.json', 'dados/planos.json', 'dados/contratos.json', 'dados/anuncios-home.json', 'dados/anuncios-lojas.json', 'dados/estabelecimentos.json',
+  ...ids.map(id => `dados/lojas/${id}.json`),
+  ...ids.filter(id => fs.existsSync(path.join(id, 'index.html'))).map(id => `${id}/`),
   'https://cdn.tailwindcss.com'];
 const hash = crypto.createHash('sha1');
 for (const a of arquivos) {
-  // data/ fica fora da versão: os dados têm atualização própria (a cada 24h), sem reinstalar o app
-  if (a.startsWith('http') || a === './' || a.startsWith('data/')) continue;
+  // dados/ fica fora da versão: os dados têm atualização própria (config.json), sem reinstalar o app
+  if (a.startsWith('http') || a === './' || a.startsWith('dados/')) continue;
   const f = a.endsWith('/') ? path.join(a, 'index.html') : a;
   if (fs.existsSync(f)) hash.update(fs.readFileSync(f));
 }

@@ -48,7 +48,7 @@ async function redePrimeiro(req) {
   }
 }
 
-/* Dados versionados (data/...?v=carimbo): a URL só muda quando vence o prazo de atualização,
+/* Dados versionados (dados/...?v=carimbo): a URL só muda quando vence o prazo de atualização,
    então a cópia exata guardada vale; se não houver, busca na rede (e apaga as versões antigas). */
 async function dadosVersionados(req, url) {
   const cache = await caches.open(CACHE);
@@ -78,7 +78,7 @@ self.addEventListener('fetch', evento => {
 
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
-    const versionado = url.pathname.includes('/data/') && url.searchParams.has('v');
+    const versionado = url.pathname.includes('/dados/') && url.searchParams.has('v');
     evento.respondWith(req.mode === 'navigate' ? redePrimeiro(req)
       : versionado ? dadosVersionados(req, url) : staleWhileRevalidate(req));
   } else if (EXTERNOS_PERMITIDOS.includes(url.hostname)) {

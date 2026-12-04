@@ -1,4 +1,4 @@
-/* Página de uma loja: carrega data/lojas/<id>.json e monta apenas os recursos que a loja possui */
+/* Página de uma loja: carrega dados/lojas/<id>.json e monta apenas os recursos que a loja possui */
 (async function () {
   const conteudo = document.getElementById('conteudo');
   const cabecalho = document.getElementById('cabecalho');
@@ -40,8 +40,8 @@
         </div>
       </div>
       <div class="flex flex-wrap items-center justify-center gap-3">
-        ${loja.instagram ? `<a href="${Util.esc(Util.linkInstagram(loja.instagram))}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-papel hover:bg-white text-marrom border border-marrom/20 transition-all shadow-sm text-sm font-semibold"><span class="text-terracota">${Util.icones.instagram}</span> @${Util.esc(String(loja.instagram).replace(/^@/, ''))}</a>` : ''}
-        ${loja.whatsapp ? `<a href="${Util.esc(Util.linkWhatsApp(loja.whatsapp, `Olá! Vim pela Galeria do Cajueiro e gostaria de falar com a ${loja.nome}.`))}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-salvia hover:bg-salviaEscuro text-papel transition-all shadow-sm text-sm font-semibold">${Util.icones.whatsapp} ${Util.esc(loja.whatsappExibicao || 'WhatsApp')}</a>` : ''}
+        ${loja.redes.instagram ? `<a href="${Util.esc(Util.linkInstagram(loja.redes.instagram))}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-papel hover:bg-white text-marrom border border-marrom/20 transition-all shadow-sm text-sm font-semibold"><span class="text-terracota">${Util.icones.instagram}</span> @${Util.esc(String(loja.redes.instagram).replace(/^@/, ''))}</a>` : ''}
+        ${loja.contato.whatsapp ? `<a href="${Util.esc(Util.linkWhatsApp(loja.contato.whatsapp, `Olá! Vim pela Galeria do Cajueiro e gostaria de falar com a ${loja.nome}.`))}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-salvia hover:bg-salviaEscuro text-papel transition-all shadow-sm text-sm font-semibold">${Util.icones.whatsapp} Falar com a loja</a>` : ''}
       </div>
     </div>
     ${loja.descricao ? `<p class="mt-4 px-2 text-sm sm:text-base leading-relaxed text-marromClaro">${Util.esc(loja.descricao)}</p>` : ''}`;
