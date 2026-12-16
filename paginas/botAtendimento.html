@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5f4d">
+<title>Atendente</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cajueiro">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="img/icone-192.png">
+<link rel="preload" href="fontes/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonte.css?v=2">
+<link rel="stylesheet" href="css/comum.css?v=2">
+<style>
+/* ===== estilos só desta página ===== */
+.msgs{display:flex;flex-direction:column;gap:12px;padding:14px 12px 184px}
+.row{display:flex;flex-direction:column;max-width:90%}
+.row.bot{align-self:flex-start}
+.row.eu{align-self:flex-end;align-items:flex-end}
+.row.larga{width:92%;max-width:92%}
+.m{display:flex;gap:8px;align-items:flex-end;min-width:0}
+.row.larga .m{width:100%}
+.av{flex:none;width:30px;height:30px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center}
+.av svg{width:17px;height:17px}
+.bub{min-width:0;background:#fff;padding:10px 13px;border-radius:16px 16px 16px 4px;box-shadow:0 1px 2px rgba(0,0,0,.06);font-size:14.5px;overflow-wrap:anywhere}
+.row.larga .bub{flex:1}
+.row.eu .bub{background:var(--verde);color:#fff;border-radius:16px 16px 4px 16px}
+.bub p{margin:0 0 6px}
+.bub p:last-child{margin-bottom:0}
+
+/* botões dentro do balão */
+.bb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;border:0;background:var(--verde-claro);color:var(--verde-esc);font-weight:600;font-size:14px;text-decoration:none;cursor:pointer}
+.bb svg{width:18px;height:18px}
+.bb.wa{background:var(--wa);color:#fff}
+.bb:active{filter:brightness(.93)}
+
+/* sugestões (aparecem só abaixo da última resposta) */
+.sug{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 0 38px}
+.sug .chip-b{font-size:13px;padding:6px 12px}
+
+/* horário */
+.hr{width:100%;border-collapse:collapse;margin-top:6px;font-size:13.5px}
+.hr td{padding:5px 0;border-bottom:1px solid #eef1ef}
+.hr tr:last-child td{border-bottom:0}
+.hr td:last-child{text-align:right}
+.hr tr.hoje td{font-weight:700;color:var(--verde-esc)}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.st::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--erro)}
+.st.on::before{background:var(--wa)}
+
+/* produto dentro do balão */
+.pc{display:flex;gap:10px;padding:10px 0;border-top:1px solid #eef1ef}
+.pc:first-of-type{border-top:0;padding-top:6px}
+.pc .pi{flex:1;min-width:0}
+.pc b{display:block;font-size:14px;line-height:1.3}
+.pc .cod{display:block;font-size:11.5px;color:var(--mut)}
+.pc .pr{display:block;font-size:15px;font-weight:700;color:var(--verde-txt);margin-top:2px}
+.pc .pa{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.pc .step button{width:32px;height:30px}
+.pc .add,.pc .wl{padding:6px 12px;font-size:13px}
+.wl{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--wa);background:#fff;color:#14803f;border-radius:999px;font-weight:600;text-decoration:none}
+.wl svg{width:15px;height:15px}
+
+/* "digitando…" */
+.dig{display:inline-flex;gap:4px;padding:5px 2px}
+.dig i{width:7px;height:7px;border-radius:50%;background:#9aa6a0;animation:pulso 1s infinite ease-in-out}
+.dig i:nth-child(2){animation-delay:.15s}
+.dig i:nth-child(3){animation-delay:.3s}
+@keyframes pulso{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.dig i{animation:none;opacity:.7}}
+
+/* barra de digitação fixa embaixo */
+.compor{position:fixed;left:0;right:0;bottom:0;z-index:30;max-width:var(--larg,430px);margin:0 auto;background:var(--bg);border-top:1px solid var(--linha);padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.rapidas{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.rapidas::-webkit-scrollbar{display:none}
+.rapidas .chip-b{flex:none;font-size:13px;padding:6px 12px}
+.campo{display:flex;gap:8px;align-items:center}
+.campo input{border-radius:999px;padding:12px 16px;border-color:transparent;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.enviar{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:var(--verde);color:#fff;display:grid;place-items:center;cursor:pointer}
+.enviar svg{width:20px;height:20px}
+.enviar:active{background:var(--verde-esc)}
+.enviar:focus-visible,.bb:focus-visible,.chip-b:focus-visible,.add:focus-visible,.wl:focus-visible,.ib-top:focus-visible{outline:2px solid #ffd66b;outline-offset:2px}
+.compor .toast{bottom:100%}
+.sep{border:0;border-top:1px solid #eef1ef;margin:10px 0}
+.dur{font-weight:500;font-size:12.5px;color:var(--mut)}
+</style>
+<style>:root{--larg-teto:760px}</style>
+<link rel="stylesheet" href="css/responsivo.css?v=2">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="sticky-top">
+    <header class="top">
+      <a class="ib-top" id="voltar" href="#" aria-label="Voltar"></a>
+      <div class="ttl"><small id="sub"></small><strong>Atendente</strong></div>
+      <button class="ib-top" id="limpar" aria-label="Reiniciar conversa" title="Reiniciar conversa" hidden></button>
+      <a class="ib-top" id="irCarrinho" href="#" aria-label="Abrir carrinho" hidden><span id="icCart"></span><span class="badge" id="badge" hidden>0</span></a>
+    </header>
+  </div>
+  <main>
+    <div class="msgs" id="msgs" role="log" aria-live="polite" aria-label="Conversa com o atendente"></div>
+    <div id="bloqueio"></div>
+  </main>
+</div>
+
+<div class="compor" id="compor" hidden>
+  <nav class="rapidas" id="rapidas" aria-label="Perguntas rápidas"></nav>
+  <form class="campo" id="form" autocomplete="off">
+    <input id="txt" type="text" maxlength="200" placeholder="Escreva sua dúvida…" aria-label="Sua mensagem" enterkeyhint="send">
+    <button class="enviar" type="submit" aria-label="Enviar" id="icSend"></button>
+  </form>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="js/contratos.js"></script>
+<script src="js/comum.js"></script>
+<script>
+/* =====================================================================
+   ATENDENTE VIRTUAL · funciona para qualquer loja ou prestador de serviço
+   Tudo vem do loja.json. Campos que o atendente usa (todos opcionais):
+
+   produtos[]   { codigo, nome, preco, categoria, descricao, tags[], aPartirDe, disponivel }
+   servicos[]   { nome, preco, duracao, categoria, descricao, tags[], aPartirDe, disponivel }
+   pagamentos[] ["Pix", "Dinheiro", "Cartão de crédito e débito"]
+   telefone, email, agendamento { texto }
+   anuncios[]   (viram "promoções")
+   bot {
+     saudacao: "texto de abertura",
+     termos:   { itens:"serviços", item:"serviço", ver:"Ver serviços" },
+     sinonimos:{ "bolsa":["sacola","mochila"] },
+     orcamento, prazo, politicas: "textos livres",
+     faq: [ { rotulo, palavras[], perguntas[], resposta, link:{rotulo,url} } ]
+   }
+   ===================================================================== */
+
+/* ---- ícones extras ---- */
+P.bot    = '<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="16" y1="16" x2="16.01" y2="16"/>';
+P.send   = '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>';
+P.reset  = '<polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/>';
+P.pin    = '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>';
+P.globe  = '<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>';
+P.list   = '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>';
+P.calendar = '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>';
+P.phone  = '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>';
+
+/* =====================================================================
+   0. DADOS: junta produtos e serviços numa lista só
+   ===================================================================== */
+const ITENS = [];
+let IDX = null, SIN = {}, STOP = new Set(), PAL_INTENT = new Set();
+const chave = p => String(p.codigo || p.id || p.nome);
+const temProd = () => (LOJA.produtos || []).length > 0;
+const temServ = () => (LOJA.servicos || []).length > 0;
+const ehServ  = p => p._k === 'servico';
+const podeComprar = () => temProd() && !bloqueado('loja') && !bloqueado('carrinho');
+const comprável = p => !ehServ(p) && p.preco > 0 && p.disponivel !== false && podeComprar();
+
+function T() {                                   // vocabulário do negócio
+  const c = LOJA.bot?.termos; if (c) return { itens: c.itens || 'itens', item: c.item || 'item', ver: c.ver || 'Ver ' + (c.itens || 'itens') };
+  if (temProd() && temServ()) return { itens:'produtos e serviços', item:'item', ver:'Ver o que oferecemos' };
+  if (temServ()) return { itens:'serviços', item:'serviço', ver:'Ver serviços' };
+  return { itens:'produtos', item:'produto', ver:'Ver produtos' };
+}
+const precoTxt = p => p.preco > 0 ? (p.aPartirDe ? 'A partir de ' : '') + preco(p.preco) : 'Sob consulta';
+
+/* =====================================================================
+   1. TEXTO: radical, distância entre palavras (erros de digitação) e sinônimos
+   ===================================================================== */
+const tokens = t => norm(t).split(/[^a-z0-9]+/).filter(Boolean);
+const compacto = s => norm(s).replace(/[^a-z0-9]/g, '');
+function rad(w) {                                // plural simples: bolsas→bolsa, cartões→cartao
+  if (w.length > 4 && (w.endsWith('oes') || w.endsWith('aes'))) return w.slice(0, -3) + 'ao';
+  if (w.length > 3 && w.endsWith('s')) return w.slice(0, -1);
+  return w;
+}
+function dist(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++)
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+/* semelhança entre a palavra digitada (t) e a palavra de referência (w): 1 igual · .85 começo igual · .7 erro de digitação */
+function sim(t, w, fuzzy = true, reverse = true) {
+  if (t === w) return 1;
+  const lt = t.length, lw = w.length;
+  if (lw >= 4 && t.startsWith(w) && lt - lw <= 3) return .85;     // entregamos ≈ entrega
+  if (reverse && lt >= 5 && w.startsWith(t) && lw - lt <= 3) return .85;     // ceram ≈ cerâmica
+  if (!fuzzy) return 0;
+  const L = Math.min(lt, lw); if (L < 5) return 0;
+  const mx = L >= 8 ? 2 : 1;
+  return Math.abs(lt - lw) <= mx && dist(t, w) <= mx ? .7 : 0;
+}
+const alts = r => [r, ...(SIN[r] || [])];
+
+const STOP_LISTA = ('a o as os um uma uns umas de do da dos das em no na nos nas para pra por com sem que e ou eu voce voces vc vcs ' +
+  'tem ter temos tenho tinha existe ha ai quais qual quanto quantos custa custam preco precos valor valores quero queria gostaria ver saber sobre ' +
+  'mais favor me meu minha seu sua isso isto esse essa este esta aqui la mas se ja so tambem muito pouco algum alguma alguns algumas ' +
+  'produto produtos item itens servico servicos vende vendem venda trabalha trabalham fazem faz fazer posso pode podem poderia sao eh ser estou ' +
+  'ola oi bom boa dia tarde noite obrigado obrigada vai vou quer querem como onde quando comprar pedir pedido oferece oferecem ' +
+  'junto juntos mesmo fala falar gostei preciso precisa procuro procurando uso usar fico ficar estao esta tudo bem entao agora hoje amanha por favor sim nao').split(' ');
+const PRON = new Set(['esse','essa','isso','ele','ela','dele','dela','desse','dessa','nesse','nessa','aquele','aquela','deles','delas']);
+const ACAO = new Set(['quero','levar','adicionar','comprar','fechar','reservar','agendar','pedir','levo','vou','pego','pegar']);
+
+/* =====================================================================
+   2. ÍNDICE DOS ITENS (peso maior para palavras raras: "macramê" vale mais que "de")
+   ===================================================================== */
+function prepararDados() {
+  LOJA.produtos = LOJA.produtos || [];                   // comum.js espera esta lista
+  ITENS.length = 0;
+  LOJA.produtos.forEach(p => { p._k = 'produto'; ITENS.push(p); });
+  (LOJA.servicos || []).forEach(s => { s._k = 'servico'; ITENS.push(s); });
+
+  STOP = new Set(STOP_LISTA.map(rad));
+  SIN = {};
+  const grupos = [
+    ['conserto','reparo','manutencao','assistencia','arrumar','consertar'],
+    ['presente','lembranca','lembrancinha','brinde'],
+    ['corte','cortar'], ['remedio','medicamento'], ['aluguel','locacao','alugar'],
+    ['limpeza','higienizacao'], ['pintura','pintar'], ['instalacao','instalar'],
+    ...Object.entries(LOJA.bot?.sinonimos || {}).map(([k, v]) => [k, ...v])
+  ].map(g => g.map(x => rad(norm(x))));
+  grupos.forEach(g => g.forEach(w => { SIN[w] = [...new Set([...(SIN[w] || []), ...g.filter(x => x !== w)])]; }));
+
+  const df = {};
+  const docs = ITENS.map(p => {
+    const campos = [
+      { ws: tokens(p.nome).map(rad),      peso: 3, desc: false },
+      { ws: tokens((p.tags || []).join(' ')).map(rad), peso: 3, desc: false },
+      { ws: tokens(p.categoria).map(rad), peso: 2, desc: false },
+      { ws: tokens(p.descricao).map(rad), peso: 1, desc: true }
+    ];
+    new Set(campos.flatMap(c => c.ws)).forEach(w => df[w] = (df[w] || 0) + 1);
+    return { p, campos, cod: compacto(p.codigo || '') };
+  });
+  IDX = { docs, df, N: Math.max(1, ITENS.length) };
+
+  PAL_INTENT = new Set(INTENTS.flatMap(i => i.termos).filter(t => !t.w.includes(' ')).map(t => rad(t.w)));
+}
+const idf = w => Math.log(1 + IDX.N / (IDX.df[w] || .5));
+
+/* procura itens que combinam com a pergunta */
+function buscarItens(tk, rd) {
+  if (!IDX || !IDX.docs.length) return null;
+  const comp = tk.join('');
+  const porCodigo = IDX.docs.filter(d => d.cod.length >= 3 && comp.includes(d.cod));
+  if (porCodigo.length) {
+    const donos = new Set(); tk.forEach((t, i) => { if (porCodigo.some(d => d.cod.includes(t))) donos.add(i); });
+    return { docs: porCodigo.map(d => ({ p: d.p, s: 10, m: 1 })), donos, faltou: [], cob: 1, pos: Math.min(...donos, 0) };
+  }
+  const ct = [];
+  rd.forEach((r, i) => { if (!STOP.has(r) && tk[i].length >= 2) ct.push({ i, r, alts: alts(r), fuzzy: !PAL_INTENT.has(r) }); });
+  if (!ct.length) return null;
+
+  const donos = new Set(), casou = ct.map(() => false);
+  const pontos = IDX.docs.map(d => {
+    let s = 0, m = 0;
+    ct.forEach((c, k) => {
+      let melhor = 0;
+      for (const a of c.alts) for (const f of d.campos) for (const w of f.ws) {
+        const v = sim(a, w, c.fuzzy);
+        if (!v) continue;
+        melhor = Math.max(melhor, v * f.peso * idf(w));
+        casou[k] = true;
+        if (v >= .85 && !f.desc) donos.add(c.i);
+      }
+      if (melhor > 0) { s += melhor; m++; }
+    });
+    return { p: d.p, s, m };
+  }).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
+  if (!pontos.length) return null;
+
+  const topo = pontos[0], docs = pontos.filter(x => x.s >= topo.s * .5);
+  const faltou = ct.filter((c, k) => !casou[k]).map(c => ({ i: c.i, t: tk[c.i] }));
+  return { docs, donos, faltou, cob: topo.m / ct.length, pos: Math.min(...[...donos], ct[0].i) };
+}
+
+/* =====================================================================
+   3. ASSUNTOS. Cada um tem palavras com peso ("palavra:3"); frases com espaço também valem.
+   tier "esp" = assunto específico (responde junto com os outros) · "ger" = só se nada mais serviu
+   ===================================================================== */
+function def(id, tier, min, rotulo, termos) {
+  return { id, tier, min, rotulo, termos: termos.map(s => {
+    const k = s.lastIndexOf(':'), ok = k > 0 && /^\d$/.test(s.slice(k + 1));
+    return { w: norm(ok ? s.slice(0, k) : s), p: ok ? +s.slice(k + 1) : 2 };
+  }) };
+}
+const INTENTS = [
+  def('horario',  'esp', 2, 'horário de funcionamento', ['horario:3','funcionamento:3','expediente:3','aberto','aberta','abre','abrir','fecha','fechado','fechada','hora','que horas:3','ate que horas:3','esta aberto:3','feriado','atende:1','atendimento:1','sabado:1','domingo:1']),
+  def('endereco', 'esp', 2, 'endereço', ['endereco:3','localizacao:3','localizada:3','onde','fica','chegar','mapa','como chegar:3','loja fisica:3','visitar','rua:1','bairro:1','ponto de referencia:3','estacionamento:1']),
+  def('entrega',  'esp', 2, 'entregas e região atendida', ['entrega:3','frete:3','enviar','envio','correios:3','delivery:3','retirada','retirar','motoboy:3','regiao','cidade','domicilio:3','a domicilio:3','atende em:3','atendem em:3','ate minha casa:3']),
+  def('redes',    'esp', 2, 'redes sociais', ['instagram:3','facebook:3','tiktok:3','youtube:3','redes sociais:3','rede social:3','redes','siga']),
+  def('contato',  'esp', 3, 'contato', ['whatsapp:3','zap:3','zapzap:3','telefone:3','contato:3','atendente:3','humano:3','ligar','ligacao','email:3','mail:2','falar com:3','conversar com:3','falar direto:3']),
+  def('agenda',   'esp', 3, 'agendamento', ['agendar:3','agendamento:3','marcar:3','reservar:3','reserva:3','horario disponivel:3','vaga:2','disponibilidade:3','hora marcada:3','marcar hora:3','marcar horario:3','consulta:2','encaixe:3']),
+  def('orcamento','esp', 3, 'orçamento', ['orcamento:3','orcar:3','cotacao:3','proposta:2','quanto fica:3','sob medida:2','visita tecnica:3']),
+  def('pagamento','esp', 2, 'formas de pagamento', ['pagamento:3','pagar:3','pix:3','cartao:3','dinheiro:2','credito:3','debito:3','parcelar:3','parcelamento:3','boleto:3','formas de pagamento:4','transferencia:2','aceita cartao:3','em ate:1']),
+  def('politica', 'esp', 3, 'trocas, devoluções e garantia', ['troca:3','trocar:3','devolucao:3','devolver:3','garantia:3','reembolso:3','cancelamento:3','cancelar:2','defeito:3','arrependimento:3']),
+  def('prazo',    'esp', 3, 'prazos', ['prazo:3','demora:3','demorar:3','quanto tempo:3','fica pronto:3','quando fica pronto:3','tempo de producao:3','previsao:2']),
+  def('promo',    'esp', 3, 'promoções', ['promocao:3','desconto:3','oferta:2','cupom:3','em promocao:3','liquidacao:3','mais barato:2']),
+  def('sobre',    'esp', 3, 'a nossa história', ['historia:3','quem somos:3','quem sao voces:3','sobre voces:3','sobre a loja:3','sobre a empresa:3','conhecer voces:3','quem e voce:2','quem e a:3','quem e o:3','profissional:1']),
+  def('pedido',   'ger', 2, '', ['como comprar:4','como pedir:4','como contratar:4','como funciona:3','carrinho:3','finalizar:3','pedido:2','comprar:2','contratar:2']),
+  def('lista',    'ger', 2, '', ['catalogo:3','categorias:3','categoria:2','cardapio:3','servicos:2','produtos:2','o que voces tem:3','especialidades:3','especialidade:3','atuacao:3','atuam:3','areas de atuacao:4','o que voces fazem:3','o que voces fazem:3','o que voces vendem:3','o que vende:3','trabalham:2','trabalha com:2','opcoes:2','oferece:2','vendem:1','fazem:1']),
+  def('preco',    'ger', 2, '', ['quanto:2','custa:2','preco:3','valor:2','valores:3','barato:1','tabela de precos:4']),
+  def('saud',     'ger', 2, '', ['oi:3','ola:3','eai:3','opa:2','bom dia:3','boa tarde:3','boa noite:3','tudo bem:2','hello:2']),
+  def('obrigado', 'ger', 2, '', ['obrigado:3','obrigada:3','valeu:3','brigado:3','agradeco:3','tchau:3','ate logo:3','ate mais:3'])
+];
+
+function pontuar(it, tk, rd, ban) {
+  let s = 0; const pos = [];
+  for (const { w, p } of it.termos) {
+    if (w.includes(' ')) {
+      const ws = w.split(' ');
+      for (let i = 0; i + ws.length <= tk.length; i++)
+        if (ws.every((x, j) => tk[i + j] === x && !ban.has(i + j))) { s += p; pos.push(i); break; }
+    } else {
+      const r = rad(w); let b = 0, bi = -1;
+      rd.forEach((t, i) => { if (ban.has(i)) return; const v = sim(t, r, true, false); if (v > b) { b = v; bi = i; } });
+      if (b >= (r.length >= 6 ? .7 : .85)) { s += p; pos.push(bi); }
+    }
+  }
+  return { s, pos: pos.length ? Math.min(...pos) : 99, posAll: pos };
+}
+
+/* perguntas frequentes da própria loja (bot.faq): palavras-chave, frases e exemplos de pergunta */
+function acharFaqs(tk, rd, ban) {
+  const out = [];
+  (LOJA.bot?.faq || []).forEach(f => {
+    let s = 0; const pos = [];
+    for (const raw of (f.palavras || [])) {
+      const w = norm(raw).trim(); if (!w) continue;
+      if (w.includes(' ')) {
+        const ws = w.split(' ');
+        for (let i = 0; i + ws.length <= tk.length; i++) if (ws.every((x, j) => tk[i + j] === x)) { s += 3; pos.push(i); break; }
+      } else {
+        const r = rad(w); let b = 0, bi = -1;
+        rd.forEach((t, i) => { if (ban.has(i)) return; const v = sim(t, r, true, false); if (v > b) { b = v; bi = i; } });
+        if (b >= (r.length >= 6 ? .7 : .85)) { s += 2; pos.push(bi); }
+      }
+    }
+    for (const ex of (f.perguntas || [])) {
+      const et = tokens(ex).map(rad).filter(w => !STOP.has(w)); if (!et.length) continue;
+      const hits = et.filter(w => rd.some((t, i) => !ban.has(i) && sim(t, w, false) >= .85));
+      const qc = rd.filter((t, i) => !STOP.has(t) && !ban.has(i));
+      const qhits = qc.filter(t => et.some(w => sim(t, w, false) >= .85 && Math.min(t.length, w.length) >= 6));
+      if (hits.length / et.length >= .6 || (qc.length && qhits.length / qc.length >= .8)) { s += 3; rd.forEach((t, i) => pos.push(i)); }
+    }
+    if (s >= 2) out.push({ f, s, pos: [...new Set(pos)] });
+  });
+  out.sort((a, b) => b.s - a.s);
+  return out.filter(x => x.s >= out[0].s * .6).slice(0, 2);
+}
+
+/* =====================================================================
+   4. RESPOSTAS (cada uma devolve { html, chips, larga, itens } ou null se não há dado)
+   ===================================================================== */
+const br   = t => esc(t).replace(/\n/g, '<br>');
+const para = t => `<p>${br(t)}</p>`;
+const bb   = (href, ic, txt, cls = '', ext = true) =>
+  `<a class="bb ${cls}" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${I(ic)} ${esc(txt)}</a>`;
+const zap  = (msg, txt = 'Falar com a equipe') => bb(wa(msg), 'whatsapp', txt, 'wa');
+const lista = a => a.length < 2 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1];
+const linkLoja = () => !temProd() ? '' : (!bloqueado('loja')
+  ? bb(LOJA.paginas.loja, 'bag', 'Abrir a loja', '', false)
+  : bb(LOJA.paginas.catalogo, 'list', 'Ver o catálogo', '', false));
+
+let ctx = { itens: [] };                                // lembra do que foi mostrado ("e esse, quanto custa?")
+const itensDoCtx = () => ctx.itens.map(k => ITENS.find(p => chave(p) === k)).filter(Boolean);
+
+/* sugestões de toque, montadas só com o que a loja realmente tem */
+function CH() {
+  const t = T();
+  return {
+    itens:    { t: t.ver, q: `Quais ${t.itens} vocês oferecem?` },
+    horario:  { t:'Horário', q:'Qual o horário de funcionamento?' },
+    onde:     { t:'Onde fica?', q:'Onde vocês ficam?' },
+    entrega:  { t: temServ() && !temProd() ? 'Onde atendem?' : 'Entregas', q:'Vocês fazem entregas?' },
+    agendar:  { t:'Agendar', q:'Quero agendar um horário' },
+    pagamento:{ t:'Pagamento', q:'Quais as formas de pagamento?' },
+    loja:     { t:'Falar com a equipe', q:'Quero falar com a equipe' }
+  };
+}
+const chipsFaq = () => (LOJA.bot?.faq || []).slice(0, 2).map(f => {
+  const rot = f.rotulo || (f.palavras?.[0] ? f.palavras[0][0].toUpperCase() + f.palavras[0].slice(1) : '');
+  return rot ? { t: rot, q: f.palavras?.[0] || rot } : null;
+}).filter(Boolean);
+function chipsBase() {
+  const c = CH(), l = [];
+  if (ITENS.length) l.push(c.itens);
+  if (temServ() || LOJA.agendamento) l.push(c.agendar);
+  if (LOJA.horarios) l.push(c.horario);
+  if (LOJA.endereco) l.push(c.onde);
+  if (LOJA.regiao && !bloqueado('regiao')) l.push(c.entrega);
+  if (LOJA.pagamentos?.length) l.push(c.pagamento);
+  return [...l, ...chipsFaq(), c.loja];
+}
+
+function saudacao() {
+  if (LOJA.bot?.saudacao) return { html: para(LOJA.bot.saudacao), chips: chipsBase() };
+  const m = agora().min, oi = m < 720 ? 'Bom dia' : m < 1080 ? 'Boa tarde' : 'Boa noite', caps = [];
+  if (ITENS.length) caps.push(T().itens + ' e preços');
+  if (temServ() || LOJA.agendamento) caps.push('agendamento');
+  if (LOJA.horarios) caps.push('horário');
+  if (LOJA.endereco) caps.push('endereço');
+  if (LOJA.regiao && !bloqueado('regiao')) caps.push(temProd() ? 'entregas' : 'região atendida');
+  if (LOJA.pagamentos?.length) caps.push('pagamento');
+  (LOJA.bot?.faq || []).forEach(f => { if (f.rotulo) caps.push(f.rotulo.toLowerCase()); });
+  return { html: para(`${oi}! Eu sou o atendente virtual da ${LOJA.nome}.`) +
+    para(caps.length ? `Posso ajudar com ${lista(caps)}. É só escrever ou tocar em uma opção.` : 'Escreva sua dúvida e eu tento ajudar, ou chame a equipe pelo WhatsApp.'),
+    chips: chipsBase() };
+}
+
+/* ---- cartão de item ---- */
+function cartao(p) {
+  const k = chave(p), serv = ehServ(p);
+  const msg = serv ? `Olá! Gostaria de agendar: ${p.nome}${p.preco > 0 ? ' – ' + precoTxt(p) : ''}`
+                   : `Olá! Tenho interesse em: ${p.nome}${p.codigo ? ' (cód. ' + p.codigo + ')' : ''} – ${precoTxt(p)}`;
+  return `<div class="pc" data-c="${esc(k)}">${thumb(p, 64)}
+    <div class="pi"><b>${esc(p.nome)}</b>${p.codigo ? `<span class="cod">Cód. ${esc(p.codigo)}</span>` : ''}
+      <span class="pr">${esc(precoTxt(p))}${p.duracao ? ` <span class="dur">· ${esc(p.duracao)}</span>` : ''}</span>
+      <div class="pa"><span data-ctl="${esc(k)}">${ctl(p)}</span>
+        <a class="wl" target="_blank" rel="noopener" href="${esc(wa(msg))}">${I(serv ? 'calendar' : 'whatsapp')} ${serv ? 'Agendar' : 'Pedir'}</a></div>
+    </div></div>`;
+}
+function ctl(p) {
+  if (p.disponivel === false) return '<span class="indis">Indisponível</span>';
+  if (!comprável(p)) return '';
+  const k = chave(p), n = qtd(p.codigo);
+  return n
+    ? `<div class="step"><button data-act="dec" data-c="${esc(k)}" aria-label="Diminuir">${I('minus')}</button><b>${n}</b><button data-act="inc" data-c="${esc(k)}" aria-label="Aumentar">${I('plus')}</button></div>`
+    : `<button class="add" data-act="inc" data-c="${esc(k)}">${I('plus')} Adicionar</button>`;
+}
+const rotuloItens = l => l.every(ehServ) ? 'serviços' : l.every(p => !ehServ(p)) ? 'produtos' : 'opções';
+
+function respItens(it, quer$, faltou) {
+  const MAX = 4, l = it.docs.slice(0, MAX).map(x => x.p), n = it.docs.length;
+  let intro;
+  if (faltou.length) intro = `Não encontrei "${faltou.join(' ')}" nas informações daqui, mas veja o que achei de mais próximo:`;
+  else if (n === 1) intro = quer$ ? `${l[0].nome}: ${precoTxt(l[0])}${l[0].duracao ? ' · ' + l[0].duracao : ''}.` : `Encontrei ${ehServ(l[0]) ? 'este serviço' : 'este produto'}:`;
+  else intro = quer$ ? 'Aqui estão os valores:' : `Encontrei ${n} ${rotuloItens(l)}:`;
+  if (n > MAX) intro += ` (mostrando ${MAX})`;
+  return { html: para(intro) + l.map(cartao).join('') + (n > MAX ? linkLoja() : ''), larga: true,
+           itens: l.map(chave), chips: [CH().itens, CH().loja] };
+}
+
+function respHorario(txt, tk) {
+  const H = LOJA.horarios; if (!H) return null;
+  const s = status(), hoje = agora().dia;
+  const idx = { segunda:1, terca:2, quarta:3, quinta:4, sexta:5, sabado:6, domingo:0 };
+  const alvo = tk.map(t => idx[t]).find(n => n !== undefined);
+  let topo = '';
+  if (alvo !== undefined) { const h = H[DIAS[alvo]]; topo = para(h ? `${DIAS_NOME[alvo]}: das ${h[0]} às ${h[1]}.` : `${DIAS_NOME[alvo]}: não abrimos.`); }
+  const linhas = [1,2,3,4,5,6,0].map(d => { const h = H[DIAS[d]];
+    return `<tr${d === hoje ? ' class="hoje"' : ''}><td>${DIAS_NOME[d].replace('-feira','')}</td><td>${h ? `${h[0]} às ${h[1]}` : 'Fechado'}</td></tr>`; }).join('');
+  return { html: `${topo}<p><span class="st${s.aberta ? ' on' : ''}">${esc(s.texto)}</span></p><table class="hr">${linhas}</table>`, chips: [CH().loja] };
+}
+function respEndereco() {
+  const e = LOJA.endereco; if (!e) return null;
+  const l1 = `${e.logradouro}${e.numero ? ', ' + e.numero : ''}${e.bairro ? ' – ' + e.bairro : ''}`;
+  const l2 = `${e.cidade}${e.uf ? '/' + e.uf : ''}${e.cep ? ' · CEP ' + e.cep : ''}`;
+  const q = (e.lat && e.lng) ? `${e.lat},${e.lng}` : `${l1}, ${l2}`;
+  return { html: para('Nosso endereço:') + `<p><b>${esc(l1)}</b><br>${esc(l2)}</p>` + (e.referencia ? para(e.referencia) : '') +
+    bb(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`, 'pin', 'Abrir no mapa') };
+}
+function respEntrega() {
+  const r = LOJA.regiao; if (bloqueado('regiao') || !r?.texto) return null;
+  return { html: para(r.texto) + (r.locais?.length ? para('Atendemos: ' + r.locais.join(', ') + '.') : '') +
+    zap('Olá! Gostaria de saber se vocês atendem a minha região.', 'Confirmar minha região') };
+}
+function respRedes() {
+  const rs = (LOJA.redes || []).filter(r => r.url); if (!rs.length) return null;
+  return { html: para('Estamos por aqui também:') + rs.map(r => bb(r.url, r.tipo === 'whatsapp' ? 'whatsapp' : 'globe', r.rotulo || r.tipo, r.tipo === 'whatsapp' ? 'wa' : '')).join('') };
+}
+function respContato() {
+  const extra = [];
+  if (LOJA.telefone) extra.push(`<a class="bb" href="tel:${esc(String(LOJA.telefone).replace(/[^\d+]/g, ''))}">${I('phone')} ${esc(LOJA.telefone)}</a>`);
+  if (LOJA.email) extra.push(`<a class="bb" href="mailto:${esc(LOJA.email)}">${I('globe')} ${esc(LOJA.email)}</a>`);
+  return { html: para('Claro! Nossa equipe atende pelo WhatsApp. Toque abaixo para abrir a conversa.') +
+    zap(`Olá! Vim pelo atendente virtual da ${LOJA.nome} e gostaria de falar com a equipe.`) + extra.join('') +
+    (LOJA.horarios ? `<p style="margin-top:8px"><span class="st${status().aberta ? ' on' : ''}">${esc(status().texto)}</span></p>` : '') };
+}
+function respAgenda() {
+  const s = itensDoCtx().find(ehServ);
+  const msg = `Olá! Gostaria de agendar um horário${s ? ' para: ' + s.nome : ''}. Quais dias e horários vocês têm disponíveis?`;
+  return { html: para(LOJA.agendamento?.texto || 'Para agendar, é só chamar a equipe pelo WhatsApp com o serviço, o dia e o horário que prefere. Confirmamos por lá.') +
+    (s ? para('Serviço: ' + s.nome) : '') + zap(msg, 'Agendar pelo WhatsApp') +
+    (LOJA.horarios ? `<p style="margin-top:8px"><span class="st${status().aberta ? ' on' : ''}">${esc(status().texto)}</span></p>` : '') };
+}
+function respOrcamento() {
+  return { html: para(LOJA.bot?.orcamento || 'Fazemos orçamento sem compromisso. Conte pelo WhatsApp o que você precisa (detalhes, medidas, quantidade, prazo) e retornamos com o valor.') +
+    zap(`Olá! Gostaria de um orçamento na ${LOJA.nome}.`, 'Pedir orçamento') };
+}
+function respPagamento() {
+  const p = LOJA.pagamentos; if (!p?.length) return null;
+  return { html: para('Formas de pagamento: ' + lista(p) + '.') };
+}
+const respPolitica = () => LOJA.bot?.politicas ? { html: para(LOJA.bot.politicas) } : null;
+const respPrazo    = () => LOJA.bot?.prazo ? { html: para(LOJA.bot.prazo) } : null;
+function respPromo() {
+  const a = (LOJA.anuncios || []).filter(x => x.titulo); if (!a.length) return null;
+  return { html: para('Olha o que temos em destaque:') + a.map(x => bb(x.url || wa(x.mensagem || x.titulo), x.url ? 'globe' : 'whatsapp', x.titulo, x.url ? '' : 'wa')).join('') };
+}
+function respSobre() {
+  const t = LOJA.sobre?.frase || LOJA.descricaoCurta || LOJA.descricao; if (!t) return null;
+  return { html: para(t) + (LOJA.paginas?.sobre ? bb(LOJA.paginas.sobre, 'list', 'Ler nossa história', '', false) : '') };
+}
+function respPedido() {
+  let h;
+  if (podeComprar()) h = para('É simples: escolha na loja, monte o carrinho e envie o pedido pronto pelo WhatsApp. Aí combinamos pagamento e entrega.') + linkLoja();
+  else if (temServ() || LOJA.agendamento) h = para('Para contratar, chame a equipe pelo WhatsApp com o serviço e o melhor dia e horário para você. Confirmamos por lá.');
+  else h = para('Chame a equipe pelo WhatsApp dizendo o que você precisa. Combinamos detalhes, pagamento e prazo por lá.') + (temProd() ? linkLoja() : '');
+  return { html: h + zap(`Olá! Quero fazer um pedido na ${LOJA.nome}.`, 'Começar pelo WhatsApp'), chips: [CH().itens] };
+}
+function respLista() {
+  if (!ITENS.length) {
+    const e = LOJA.especialidades;
+    return e?.length ? { html: para('Estas são as nossas áreas de atuação:') + `<p>${e.map(x => '• ' + esc(x)).join('<br>')}</p>`, chips: [CH().loja] } : null;
+  }
+  const cats = [...new Set(ITENS.map(p => p.categoria).filter(Boolean))];
+  const ord = [...(LOJA.categorias || []).filter(c => cats.includes(c)), ...cats.filter(c => !(LOJA.categorias || []).includes(c))];
+  let chips = ord.map(c => ({ t:c, q:c }));
+  let h = para(ord.length ? `Trabalhamos com estas categorias. Toque em uma para ver os itens:` : `Estes são alguns dos nossos ${T().itens}:`);
+  if (!ord.length) chips = ITENS.slice(0, 6).map(p => ({ t:p.nome, q:p.nome }));
+  if (LOJA.principaisProdutos) h += para('Entre os mais procurados: ' + LOJA.principaisProdutos + '.');
+  return { html: h + linkLoja(), chips };
+}
+function respPreco() {
+  const v = ITENS.filter(p => p.preco > 0 && p.disponivel !== false).map(p => p.preco);
+  if (!v.length) return null;
+  const l = respLista();
+  return { html: para(`Nossos valores vão de ${preco(Math.min(...v))} a ${preco(Math.max(...v))}. Diga o nome do que procura (ou uma categoria) e eu mostro o preço certinho.`), chips: l ? l.chips.slice(0, 5) : [] };
+}
+const respFaq = f => ({ html: para(f.resposta) + (f.link?.url ? bb(f.link.url, 'globe', f.link.rotulo || 'Saiba mais') : '') });
+
+const RESP = { horario: respHorario, endereco: respEndereco, entrega: respEntrega, redes: respRedes, contato: respContato, agenda: respAgenda,
+  orcamento: respOrcamento, pagamento: respPagamento, politica: respPolitica, prazo: respPrazo, promo: respPromo, sobre: respSobre,
+  pedido: respPedido, lista: respLista, preco: respPreco };
+
+/* =====================================================================
+   5. DECIDIR O QUE RESPONDER
+   ===================================================================== */
+function respFallback(txt, item) {
+  const base = item
+    ? para(`Sobre "${item.nome}", essa dúvida é melhor com a equipe. Eles respondem pelo WhatsApp:`) + zap(`Olá! Tenho uma dúvida sobre "${item.nome}": ${txt}`, 'Perguntar no WhatsApp')
+    : para('Não tenho certeza se entendi. Escreva de outro jeito ou toque em uma das opções.') +
+      para('Se preferir, a equipe responde pelo WhatsApp.') + zap(`Olá! Estava no atendente virtual da ${LOJA.nome} e tenho uma dúvida: ${txt}`, 'Perguntar no WhatsApp');
+  return { html: base, chips: chipsBase().slice(0, 4) };
+}
+
+function responder(txt) {
+  const tk = tokens(txt), rd = tk.map(rad);
+  const it = buscarItens(tk, rd);
+  const ban = it ? it.donos : new Set();
+  const faqs = acharFaqs(tk, rd, ban);
+  const faqPos = new Set(faqs.flatMap(f => f.pos));
+
+  /* assuntos que a pergunta toca */
+  let ativos = INTENTS.map(i => ({ i, ...pontuar(i, tk, rd, ban) })).filter(x => x.s >= x.i.min);
+  ativos = ativos.filter(x => !(faqs.length && x.posAll.length && x.posAll.every(p => faqPos.has(p))));   // a FAQ da loja já cobriu
+  const esp = ativos.filter(x => x.i.tier === 'esp'), top = Math.max(0, ...esp.map(x => x.s));
+  const espFortes = esp.filter(x => x.s >= top * .5);
+  const ger = Object.fromEntries(ativos.filter(x => x.i.tier === 'ger').map(x => [x.i.id, x]));
+
+  const usados = new Set([...faqPos, ...ban, ...ativos.flatMap(x => x.posAll)]);
+  const faltou = it ? it.faltou.filter(f => !usados.has(f.i) && !PAL_INTENT.has(rad(f.t))).map(f => f.t) : [];
+  const itemOk = it && (it.cob >= .5 || it.docs[0].s >= 3);
+
+  let blocos = [];
+  faqs.forEach(f => blocos.push({ pos: Math.min(...f.pos), ...respFaq(f.f) }));
+  const semDado = [];
+  espFortes.forEach(x => {
+    const r = RESP[x.i.id](txt, tk);
+    if (r) blocos.push({ pos: x.pos, ...r }); else semDado.push(x.i.rotulo);
+  });
+  if (itemOk) blocos.push({ pos: it.pos, ...respItens(it, !!ger.preco, faltou) });
+
+  /* nada específico: conversa de acompanhamento, assuntos gerais, "não achei" */
+  if (!blocos.length && !semDado.length) {
+    const sobra = rd.filter((r, i) => !STOP.has(r) && !usados.has(i));
+    const pron = tk.some(t => PRON.has(t)), acao = tk.some(t => ACAO.has(t)), cx = itensDoCtx();
+    if (cx.length && (pron || (!sobra.length && (ger.preco || acao || ger.pedido)))) {
+      if (ger.preco) blocos.push({ pos: 0, html: para(cx.length === 1 ? `${cx[0].nome}: ${precoTxt(cx[0])}${cx[0].duracao ? ' · ' + cx[0].duracao : ''}.` : 'Os valores:') + cx.map(cartao).join(''), larga: true, itens: cx.map(chave) });
+      else if (acao) blocos.push({ pos: 0, html: para(cx.some(ehServ) ? 'Certo! Toque em Agendar para combinar o dia e o horário:' : 'Certo! É só tocar aqui:') + cx.slice(0, 2).map(cartao).join(''), larga: true, itens: cx.map(chave) });
+      else blocos.push({ pos: 0, ...respFallback(txt, cx[0]) });
+    } else {
+      for (const id of ['pedido','lista','preco','obrigado','saud']) {
+        if (!ger[id]) continue;
+        let r;
+        if (id === 'obrigado') r = { html: para('Por nada! Se precisar de mais alguma coisa, é só chamar.'), chips: [CH().itens, CH().loja].filter(Boolean) };
+        else if (id === 'saud') r = saudacao();
+        else r = RESP[id]() || (id === 'preco' ? respOrcamento() : null);
+        if (r) { blocos.push({ pos: 0, ...r }); break; }
+      }
+      if (!blocos.length && it && ITENS.length) {            // achou só algo fraco: mostra como "parecido"
+        blocos.push({ pos: 0, ...respItens(it, !!ger.preco, faltou.length ? faltou : sobra) });
+      } else if (!blocos.length && sobra.length && ITENS.length && tk.some(t => ['tem','vende','vendem','faz','fazem','trabalha','trabalham','possui','procuro','quero','queria','gostaria','preciso','quanto','custa','preco','valor','existe'].includes(t))) {
+        const l = respLista();
+        blocos.push({ pos: 0, html: para(`Não encontrei "${tk.filter((t, i) => !STOP.has(rd[i])).join(' ')}" por aqui.`) + para('Veja o que temos, ou me diga de outro jeito:'),
+                      chips: l ? l.chips.slice(0, 6) : chipsBase().slice(0, 4) });
+      }
+    }
+  }
+  if (!blocos.length && !semDado.length) return respFallback(txt, null);
+
+  blocos.sort((a, b) => a.pos - b.pos);
+  blocos = blocos.slice(0, 3);
+  let html = blocos.map(b => b.html).join('<hr class="sep">');
+  if (semDado.length) {
+    const t = lista([...new Set(semDado)]);
+    html += (html ? '<hr class="sep">' : '') + para(`Sobre ${t}, não tenho essa informação por aqui. A equipe responde pelo WhatsApp:`) +
+      zap(`Olá! Gostaria de saber sobre ${t}. (${txt})`, 'Perguntar à equipe');
+  }
+  const chips = []; blocos.forEach(b => (b.chips || []).forEach(c => { if (!chips.some(x => x.q === c.q)) chips.push(c); }));
+  if (!chips.length) chips.push(...chipsBase().slice(0, 4));
+  return { html, chips: chips.slice(0, 7), larga: blocos.some(b => b.larga), itens: blocos.flatMap(b => b.itens || []) };
+}
+
+/* =====================================================================
+   6. TELA DA CONVERSA (guardada só enquanto a aba estiver aberta: sessionStorage)
+   ===================================================================== */
+let msgs = [], ocupado = false;
+const chaveConversa = () => 'bot:' + LOJA.slug;
+const salvar = () => { try { sessionStorage.setItem(chaveConversa(), JSON.stringify({ msgs: msgs.slice(-40), ctx })); } catch {} };
+function carregar() {
+  try { const o = JSON.parse(sessionStorage.getItem(chaveConversa()) || '{}'); ctx = o.ctx || { itens: [] }; return Array.isArray(o.msgs) ? o.msgs : []; }
+  catch { return []; }
+}
+const semMov = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rolar = () => window.scrollTo({ top: document.body.scrollHeight, behavior: semMov() ? 'auto' : 'smooth' });
+
+function htmlMsg(m, ultima) {
+  const chips = ultima && m.chips?.length
+    ? `<div class="sug">${m.chips.map(c => `<button class="chip-b" data-q="${esc(c.q)}">${esc(c.t)}</button>`).join('')}</div>` : '';
+  return m.de === 'eu'
+    ? `<div class="row eu"><div class="m"><div class="bub">${esc(m.texto)}</div></div></div>`
+    : `<div class="row bot${m.larga ? ' larga' : ''}"><div class="m"><span class="av">${I('bot')}</span><div class="bub">${m.html}</div></div>${chips}</div>`;
+}
+function acrescentar(m) {
+  msgs.push(m); salvar();
+  $('#msgs').querySelectorAll('.sug').forEach(s => s.remove());
+  $('#msgs').insertAdjacentHTML('beforeend', htmlMsg(m, true));
+  applyBg($('#msgs').lastElementChild);
+  atualizarQtd(); rolar();
+}
+function desenharTudo() {
+  $('#msgs').innerHTML = msgs.map((m, i) => htmlMsg(m, i === msgs.length - 1)).join('');
+  applyBg($('#msgs'));
+  window.scrollTo({ top: document.body.scrollHeight });
+}
+function perguntar(texto) {
+  texto = texto.trim();
+  if (!texto || ocupado) return;
+  ocupado = true;
+  acrescentar({ de:'eu', texto });
+  $('#msgs').insertAdjacentHTML('beforeend', `<div class="row bot" id="dig"><div class="m"><span class="av">${I('bot')}</span><div class="bub"><span class="dig" aria-label="Digitando"><i></i><i></i><i></i></span></div></div></div>`);
+  rolar();
+  setTimeout(() => {
+    $('#dig')?.remove();
+    let r;
+    try { r = responder(texto); } catch (e) { console.error(e); r = respFallback(texto, null); }
+    if (r.itens?.length) ctx = { itens: r.itens.slice(0, 4) };
+    acrescentar({ de:'bot', html:r.html, chips:r.chips, larga:!!r.larga });
+    ocupado = false;
+  }, semMov() ? 0 : 450 + Math.random() * 350);
+}
+function recomecar() {
+  msgs = []; ctx = { itens: [] }; $('#msgs').innerHTML = '';
+  acrescentar({ de:'bot', ...saudacao() });
+}
+function atualizarQtd() {
+  document.querySelectorAll('[data-ctl]').forEach(el => {
+    const p = ITENS.find(x => chave(x) === el.dataset.ctl); if (p) el.innerHTML = ctl(p);
+  });
+  if (!temProd()) return;
+  const t = totais();
+  $('#badge').textContent = t.n; $('#badge').hidden = !t.n;
+}
+
+async function iniciar() {
+  await carregarLoja();
+  prepararDados();
+  document.title = 'Atendente · ' + LOJA.nome;
+  $('#sub').textContent = LOJA.nome;
+  $('#voltar').innerHTML = I('arrowLeft'); $('#voltar').href = LOJA.paginas.estabelecimento;
+
+  if (bloqueado('bot')) {
+    $('#bloqueio').innerHTML = telaBloqueada('O atendente virtual', LOJA.paginas.estabelecimento, 'bot');
+    $('#msgs').hidden = true;
+    return;
+  }
+  $('#icSend').innerHTML = I('send');
+  $('#limpar').innerHTML = I('reset'); $('#limpar').hidden = false;
+  if (podeComprar()) { $('#icCart').innerHTML = I('cart'); $('#irCarrinho').href = LOJA.paginas.carrinho; $('#irCarrinho').hidden = false; }
+  $('#compor').hidden = false;
+  $('#rapidas').innerHTML = chipsBase().slice(0, 4).map(c => `<button class="chip-b" data-q="${esc(c.q)}">${esc(c.t)}</button>`).join('');
+
+  msgs = carregar();
+  if (msgs.length) desenharTudo(); else acrescentar({ de:'bot', ...saudacao() });
+  atualizarQtd();
+
+  $('#form').addEventListener('submit', e => { e.preventDefault(); const v = $('#txt').value; $('#txt').value = ''; perguntar(v); });
+  $('#limpar').addEventListener('click', () => { recomecar(); toast('Conversa reiniciada'); });
+  document.addEventListener('click', e => {
+    const q = e.target.closest('[data-q]');
+    if (q) { perguntar(q.dataset.q); return; }
+    const b = e.target.closest('[data-act]'); if (!b) return;
+    const n = mudar(b.dataset.c, b.dataset.act === 'inc' ? 1 : -1);
+    if (b.dataset.act === 'inc' && n === 1) toast('Adicionado ao carrinho');
+    atualizarQtd();
+  });
+  window.addEventListener('pageshow', ev => { if (ev.persisted) atualizarQtd(); });
+  window.addEventListener('storage', atualizarQtd);
+}
+iniciar();
+</script>
+<script src="js/rastreador-visitas.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/aviso.js"></script>
+</body>
+</html>

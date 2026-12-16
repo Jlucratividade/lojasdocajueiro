@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5f4d">
+<title>Carrinho</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cajueiro">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="img/icone-192.png">
+<link rel="preload" href="fontes/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonte.css?v=2">
+<link rel="stylesheet" href="css/comum.css?v=2">
+<style>
+/* ===== estilos só desta página ===== */
+main{padding-bottom:32px}
+.linha{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #eef1ef}
+.linha:first-of-type{padding-top:6px}
+.linha .inf{flex:1;min-width:0}
+.linha b{font-size:14.5px;line-height:1.3;display:block}
+.linha .cod{font-size:11.5px;color:var(--mut)}
+.linha .un{font-size:13px;color:var(--mut);margin-top:1px}
+.linha .rod{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.linha .sub{font-weight:700;color:var(--verde-txt)}
+.total{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 4px;font-size:19px;font-weight:700}
+.total span:last-child{color:var(--verde-txt)}
+.forma{display:flex;gap:8px;margin-top:2px}
+.forma .chip-b{flex:1;justify-content:center;padding:10px}
+.acoes{margin:14px 12px 0}
+</style>
+<style>:root{--larg-teto:720px}</style>
+<link rel="stylesheet" href="css/responsivo.css?v=2">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="sticky-top">
+    <header class="top">
+      <a class="ib-top" id="voltar" href="#" aria-label="Voltar para a loja"></a>
+      <div class="ttl"><small id="sub"></small><strong>Carrinho</strong></div>
+    </header>
+  </div>
+  <main id="conteudo"></main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="js/contratos.js"></script>
+<script src="js/comum.js"></script>
+<script>
+const dados = { nome:'', forma:'retirar', end:'', obs:'' };   // o que o cliente digitou (sobrevive às atualizações da tela)
+
+const linha = p => `
+  <div class="linha">
+    ${thumb(p, 68)}
+    <div class="inf"><b>${esc(p.nome)}</b><span class="cod">Cód. ${esc(p.codigo)}</span>
+      <div class="un">${preco(p.preco)} cada</div>
+      <div class="rod">
+        <div class="step"><button data-act="dec" data-c="${esc(p.codigo)}" aria-label="Diminuir">${I('minus')}</button><b>${p.qtd}</b><button data-act="inc" data-c="${esc(p.codigo)}" aria-label="Aumentar">${I('plus')}</button></div>
+        <span class="sub">${preco(p.sub)}</span>
+      </div>
+    </div>
+  </div>`;
+
+function render() {
+  const t = totais(), app = $('#conteudo');
+  if (!t.n) {
+    app.innerHTML = `<div class="vazio"><div class="cad">${I('cart')}</div><h2>Seu carrinho está vazio</h2>
+      <p>Escolha produtos na loja e eles aparecem aqui.</p>
+      <a class="btn" href="${esc(LOJA.paginas.loja)}">Ver produtos</a></div>`;
+    return;
+  }
+  app.innerHTML = `
+    <section class="card"><h2>Seus itens</h2>${t.itens.map(linha).join('')}
+      <div class="total"><span>Total</span><span>${preco(t.total)}</span></div>
+      <p class="mut peq" style="margin:0">${t.n} ${t.n === 1 ? 'item' : 'itens'} · o total não inclui frete, se houver.</p>
+    </section>
+
+    <section class="card"><h2>Dados do pedido</h2>
+      <label for="nome">Seu nome</label>
+      <input id="nome" autocomplete="name" placeholder="Como podemos te chamar?" value="${esc(dados.nome)}">
+      <label>Como prefere receber?</label>
+      <div class="forma">
+        <button class="chip-b${dados.forma === 'retirar' ? ' sel' : ''}" data-forma="retirar">Retirar na loja</button>
+        <button class="chip-b${dados.forma === 'entrega' ? ' sel' : ''}" data-forma="entrega">Receber em casa</button>
+      </div>
+      ${dados.forma === 'entrega' ? `<label for="end">Endereço de entrega</label>
+        <textarea id="end" rows="2" placeholder="Rua, número, bairro, cidade e ponto de referência">${esc(dados.end)}</textarea>` : ''}
+      <label for="obs">Observação (opcional)</label>
+      <textarea id="obs" rows="2" placeholder="Ex.: cor preferida, presente, horário...">${esc(dados.obs)}</textarea>
+    </section>
+
+    <div class="acoes">
+      <div class="erro" id="erro" role="alert"></div>
+      <a class="btn wa" id="enviar" href="#" target="_blank" rel="noopener">${I('whatsapp')} Enviar pedido pelo WhatsApp</a>
+      <a class="btn sec" href="${esc(LOJA.paginas.loja)}">${I('plus')} Adicionar mais produtos</a>
+      <button class="lnk" id="limpar">Esvaziar carrinho</button>
+    </div>`;
+  applyBg(app);
+}
+
+/* texto do pedido, com quebras de linha, pronto para o WhatsApp */
+function mensagem(t) {
+  const itens = t.itens.map((p, i) =>
+    `${i + 1}) ${p.nome} (${p.codigo})\n    ${p.qtd} x ${preco(p.preco)} = ${preco(p.sub)}`).join('\n');
+  const receber = dados.forma === 'entrega' ? `Receber em casa\n📍 Endereço: ${dados.end.trim()}` : 'Retirar na loja';
+  return `🛒 *NOVO PEDIDO – ${LOJA.nome}*\n\n` +
+    `👤 Cliente: ${dados.nome.trim()}\n` +
+    `🚚 Receber: ${receber}\n\n` +
+    `*Itens:*\n${itens}\n\n` +
+    `💰 *TOTAL: ${preco(t.total)}*` +
+    (dados.forma === 'entrega' ? '\n(frete, se houver, a combinar)' : '') +
+    (dados.obs.trim() ? `\n\n📝 Obs.: ${dados.obs.trim()}` : '') +
+    `\n\nAguardo a confirmação. Obrigado!`;
+}
+
+async function iniciar() {
+  await carregarLoja();
+  document.title = 'Carrinho · ' + LOJA.nome;
+  $('#sub').textContent = LOJA.nome;
+  $('#voltar').innerHTML = I('arrowLeft'); $('#voltar').href = LOJA.paginas.loja;
+  if (bloqueado('carrinho')) { $('#conteudo').innerHTML = telaBloqueada('O carrinho', LOJA.paginas.estabelecimento, 'carrinho'); return; }
+  render();
+
+  const c = $('#conteudo');
+  c.addEventListener('input', e => {
+    if (e.target.id === 'nome') dados.nome = e.target.value;
+    if (e.target.id === 'end')  dados.end  = e.target.value;
+    if (e.target.id === 'obs')  dados.obs  = e.target.value;
+  });
+  c.addEventListener('click', e => {
+    const f = e.target.closest('[data-forma]');
+    if (f) { dados.forma = f.dataset.forma; return render(); }
+    const b = e.target.closest('[data-act]');
+    if (b) { mudar(b.dataset.c, b.dataset.act === 'inc' ? 1 : -1); return render(); }
+    if (e.target.closest('#limpar') && confirm('Esvaziar o carrinho?')) { salvarCarrinho({}); return render(); }
+  });
+  $('#conteudo').addEventListener('click', e => {
+    const a = e.target.closest('#enviar'); if (!a) return;
+    const t = totais(), erro = m => { $('#erro').textContent = m; e.preventDefault(); };
+    if (!t.n) return erro('Seu carrinho está vazio.');
+    if (!dados.nome.trim()) return erro('Informe seu nome.');
+    if (dados.forma === 'entrega' && !dados.end.trim()) return erro('Informe o endereço de entrega.');
+    $('#erro').textContent = '';
+    a.href = wa(mensagem(t));
+  });
+  window.addEventListener('pageshow', ev => { if (ev.persisted) render(); });
+  window.addEventListener('storage', render);
+}
+iniciar();
+</script>
+<script src="js/rastreador-visitas.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/aviso.js"></script>
+</body>
+</html>

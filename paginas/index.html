@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5f4d">
+<title>Estabelecimento · Lojas do Cajueiro</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cajueiro">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="img/icone-192.png">
+<link rel="preload" href="fontes/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonte.css?v=2">
+
+<style>
+/* =====================================================================
+   ESTILO  ·  cores no :root para trocar o tema inteiro de uma vez
+   ===================================================================== */
+:root{
+  --verde:#0f5f4d; --verde-esc:#0b4a3c; --verde-claro:#e4f5ea; --verde-txt:#1b7a43;
+  --bg:#eceff0; --card:#fff; --txt:#1c2421; --mut:#66716c; --linha:#dfe5e2;
+  --erro:#b3382f; --erro-bg:#fdeceb; --wa:#1fa855;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#d9dedc;color:var(--txt);font-size:15px;line-height:1.45}
+body.lock-scroll{overflow:hidden}
+svg{width:24px;height:24px;display:block;flex:none}
+a{color:inherit}
+button{font-family:inherit}
+
+.app{max-width:var(--larg,430px);min-height:100vh;margin:0 auto;background:var(--bg);box-shadow:0 0 40px rgba(0,0,0,.15);padding-bottom:24px}
+
+/* topo */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;background:var(--verde);color:#fff;padding:10px 8px 10px 10px}
+.top .ttl{flex:1;min-width:0}
+.top small{display:block;font-size:12px;opacity:.85}
+.top strong{display:block;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib-top{background:none;border:0;color:#fff;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer}
+.ib-top:active{background:rgba(255,255,255,.15)}
+
+/* fachada + perfil */
+.cover{height:136px;background-size:cover;background-position:center;background-color:#cdbf9f}
+.perfil{background:#fff;padding:0 16px 6px}
+.linha1{display:flex;gap:14px;align-items:flex-start}
+.avatar{flex:none;width:84px;height:84px;margin-top:-40px;border-radius:50%;border:4px solid #fff;background-size:cover;background-position:center;background-color:#efe3cc;display:grid;place-items:center;font-weight:700;font-size:26px;color:var(--verde);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.id{padding-top:10px;min-width:0}
+.id h1{margin:0;font-size:19px;line-height:1.2}
+.slogan{margin:2px 0 6px;color:var(--mut);font-size:13.5px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--verde-claro);color:var(--verde-txt);font-size:12px;font-weight:500;padding:3px 10px;border-radius:999px}
+.chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chip.off{background:var(--erro-bg);color:var(--erro)}
+.curta{margin:12px 0 4px;font-size:14px;color:#2c3531}
+
+/* grade de ícones */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 4px;padding:14px 0 10px}
+.ib{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:12px;font-weight:500;color:#2c3531;cursor:pointer;text-align:center}
+.ic{position:relative;width:54px;height:54px;border-radius:50%;border:1px solid var(--linha);background:#fff;color:var(--verde);display:grid;place-items:center;transition:transform .12s,background .12s}
+.ib:active .ic{transform:scale(.92);background:var(--verde-claro)}
+.ib.pg .ic{background:var(--verde-claro);border-color:transparent}
+.ib.lk{color:#8a948f}.ib.lk .ic{color:#9aa49f}
+.lock{position:absolute;right:-3px;top:-3px;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid var(--linha);display:grid;place-items:center;color:#7d8883}
+.lock svg{width:11px;height:11px}
+
+/* cartões */
+.card{background:var(--card);border-radius:18px;margin:12px 12px 0;padding:14px 14px 12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card h2{margin:0 0 10px;font-size:16px}
+.card .grid{padding-top:4px}
+.slider{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -14px;padding:0 14px 4px;scrollbar-width:none}
+.slider::-webkit-scrollbar{display:none}
+
+/* anúncios */
+.ad{flex:0 0 88%;scroll-snap-align:start;display:flex;gap:12px;align-items:center;border:1px solid var(--linha);border-radius:12px;padding:8px;text-decoration:none}
+.ad .th{flex:none;width:76px;height:66px;border-radius:8px;background-size:cover;background-position:center}
+.ad .tag{display:inline-block;font-size:11px;color:var(--mut);background:#f1f3f2;padding:2px 8px;border-radius:999px;margin-bottom:4px}
+.ad b{display:block;font-size:14px;line-height:1.3}
+
+/* destaques: slideshow */
+.show{position:relative;border-radius:14px;overflow:hidden}
+.trilho{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.trilho::-webkit-scrollbar{display:none}
+.sl{position:relative;flex:0 0 100%;scroll-snap-align:start;display:block;aspect-ratio:4/3;text-decoration:none;color:#fff}
+.sl .im{position:absolute;inset:0;background-size:cover;background-position:center}
+.sl .cap{position:absolute;left:0;right:0;bottom:0;padding:34px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.72));display:flex;flex-direction:column;gap:2px}
+.sl .cap b{font-size:16px;line-height:1.25}
+.sl .cap span{font-size:15px;font-weight:600;color:#bdf2cf}
+.sl .cap em{font-style:normal;font-size:12.5px;opacity:.9;margin-top:2px}
+.seta{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:var(--verde-esc);display:grid;place-items:center;cursor:pointer;z-index:2}
+.seta svg{width:20px;height:20px}
+.seta.e{left:8px}.seta.d{right:8px}
+.pontos{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:2}
+.pontos button{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.55);cursor:pointer;transition:.2s}
+.pontos button.on{width:20px;border-radius:4px;background:#fff}
+
+.rodape{text-align:center;color:var(--mut);font-size:12px;padding:18px 16px 0}
+.rodape a{margin:0 6px;text-decoration:none;color:var(--verde)}
+
+/* painel (bottom sheet) */
+.backdrop{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
+.backdrop.on{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:var(--larg-folha,430px);max-height:86vh;max-height:86dvh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform .25s ease;padding-bottom:env(safe-area-inset-bottom)}
+.backdrop.on .sheet{transform:none}
+.sh-head{position:sticky;top:0;background:#fff;z-index:1;padding:8px 14px 10px 18px;border-bottom:1px solid var(--linha)}
+.sh-head::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:#d3d9d6;margin:0 auto 8px}
+.sh-row{display:flex;align-items:center;gap:10px}
+.sh-row #sh-titulo{flex:1;display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:var(--verde-esc)}
+#sh-close{background:#f1f3f2;border:0;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:#444}
+#sh-corpo{padding:16px 18px 22px}
+#sh-corpo p{margin:0 0 10px}
+.mut{color:var(--mut)}.big{font-size:17px;font-weight:600}
+.ref{display:flex;gap:8px;align-items:flex-start;background:#f5f7f6;border-radius:12px;padding:10px 12px;color:#43504a;font-size:14px}
+.ref svg{width:18px;height:18px;margin-top:1px}
+
+.btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;margin-top:12px;padding:13px 14px;border:0;border-radius:12px;background:var(--verde);color:#fff;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer}
+.btn svg{width:20px;height:20px}
+.btn.sec{background:var(--verde-claro);color:var(--verde-esc)}
+.btn.wa{background:var(--wa)}
+.btn:active{filter:brightness(.92)}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.chip-b{border:1px solid var(--linha);background:#fff;color:var(--txt);border-radius:999px;padding:7px 13px;font-size:13.5px;cursor:pointer}
+.chip-b:active,.chip-b.sel{background:var(--verde-claro);border-color:var(--verde)}
+.tagx{background:var(--verde-claro);color:var(--verde-esc);border-radius:999px;padding:6px 13px;font-size:13.5px;font-weight:500}
+
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+input,textarea,select{width:100%;font:inherit;font-size:15px;padding:11px 12px;border:1px solid #cdd5d1;border-radius:11px;background:#fff;color:var(--txt)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--verde);outline-offset:-1px;border-color:transparent}
+.duas{display:grid;grid-template-columns:1.3fr 1fr;gap:10px}
+.erro{color:var(--erro);font-size:13px;margin-top:8px;min-height:0}
+
+table.hr{width:100%;border-collapse:collapse}
+table.hr td{padding:10px 8px;border-bottom:1px solid #eef1ef}
+table.hr td:last-child{text-align:right}
+table.hr tr.hoje{background:var(--verde-claro);font-weight:700}
+table.hr .fe{color:var(--mut)}
+
+ul.lista{list-style:none;margin:0;padding:0}
+ul.lista li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #eef1ef}
+ul.lista svg{width:20px;height:20px;color:var(--verde);margin-top:1px}
+a.li,button.li{display:flex;align-items:center;gap:12px;width:100%;padding:13px 4px;background:none;border:0;border-bottom:1px solid #eef1ef;text-decoration:none;color:var(--txt);font-size:15px;text-align:left;cursor:pointer}
+a.li svg,button.li svg{color:var(--verde);width:22px;height:22px}
+
+.vid{aspect-ratio:9/16;max-height:62vh;margin:0 auto;border-radius:14px;overflow:hidden;background:#000}
+.vid iframe{width:100%;height:100%;border:0}
+.vazio{text-align:center;color:var(--mut);padding:26px 10px}
+.cad{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:var(--verde-claro);color:var(--verde);margin:4px auto 12px}
+.cad svg{width:30px;height:30px}
+.centro{text-align:center}
+.dest{margin:14px 0 6px}
+.dest h2{font-size:16px;margin:0 0 10px}
+.chip-b{display:inline-flex;align-items:center;gap:6px}
+.chip-b svg{width:16px;height:16px}
+.ctr{margin:12px 0}.ctr ul{list-style:none;margin:6px 0 0;padding:0}
+.ctr li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #e6e9e7;font-size:13.5px}
+.st{text-align:right}.st.ok{color:#2f6b57}.st.av{color:#9a6a00;font-weight:600}.st.ex{color:#b3261e;font-weight:600}.st.nc{color:#777}
+.ref.av{background:#fff6e0;color:#6b4a00;margin:12px 0 0}
+label.ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:14px}
+label.ck input{width:auto;margin-top:3px}
+.rodape .lnk{background:none;border:0;padding:0;margin:0 6px;font-size:12px;color:var(--verde);cursor:pointer}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#1c2421;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<style>:root{--larg-teto:860px}</style>
+<link rel="stylesheet" href="css/selos.css?v=1">
+<link rel="stylesheet" href="css/responsivo.css?v=2">
+</head>
+
+<body>
+<div class="app" id="app"></div>
+
+<div class="backdrop" id="backdrop">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-titulo">
+    <div class="sh-head"><div class="sh-row"><div id="sh-titulo"></div><button id="sh-close" aria-label="Fechar"></button></div></div>
+    <div id="sh-corpo"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="js/contratos.js"></script>
+<script>
+/* =====================================================================
+   1. DADOS E AJUDANTES
+   ===================================================================== */
+/* QUAL LOJA (PARCEIRO) E DE ONDE VEM O JSON (mesma regra de js/comum.js).
+   URL: parceiro.html?parceiro=mm-artesanato&pagina=index → parceiros/mm-artesanato/loja.json */
+const PARCEIRO = (new URLSearchParams(location.search).get('parceiro') || '').trim().toLowerCase();
+const LOJA_JSON_URL = `parceiros/${PARCEIRO}/loja.json`;
+const urlPagina = (pagina, parceiro = PARCEIRO) =>
+  `parceiro.html?parceiro=${encodeURIComponent(parceiro)}&pagina=${encodeURIComponent(pagina)}`;
+let LOJA, SITE, E;
+
+/* WhatsApp mascarado (idêntico ao de js/comum.js e cadastro.html: se mudar um, mude os três) */
+const _CHAVE_ZAP = 'cajueiro';
+const _so = s => String(s ?? '').replace(/\D/g, '');
+function mascararZap(num) {
+  const d = _so(num); if (!d) return '';
+  const L = i => String.fromCharCode(97 + i);
+  const corpo = [...d].map((c, i) => L((+c + _CHAVE_ZAP.charCodeAt(i % _CHAVE_ZAP.length) + i) % 26)).join('');
+  const conf = [...d].reduce((s, c, i) => s + (+c) * (i + 1), 0) % 26;
+  return corpo + L(conf);
+}
+function desmascararZap(txt) {                    // devolve só dígitos, ou '' se o texto for inválido
+  const t = String(txt ?? '').trim().toLowerCase();
+  if (!/^[a-z]{11,}$/.test(t)) return '';
+  const corpo = t.slice(0, -1); let d = '';
+  for (let i = 0; i < corpo.length; i++) {
+    const x = ((corpo.charCodeAt(i) - 97 - _CHAVE_ZAP.charCodeAt(i % _CHAVE_ZAP.length) - i) % 26 + 26) % 26;
+    if (x > 9) return '';
+    d += x;
+  }
+  const conf = [...d].reduce((s, c, i) => s + (+c) * (i + 1), 0) % 26;
+  return conf === t.charCodeAt(t.length - 1) - 97 ? d : '';
+}
+
+async function carregarLoja() {
+  try {
+    const r = await fetch(LOJA_JSON_URL, { cache:'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    LOJA = await r.json();
+  } catch (err) {
+    const local = location.protocol === 'file:';
+    document.body.innerHTML = `<div style="max-width:430px;margin:0 auto;padding:32px 22px;font-family:system-ui,sans-serif;line-height:1.5">
+      <h2 style="margin:0 0 8px">Não foi possível carregar a loja</h2>
+      <p>${local ? 'O navegador não deixa ler o <b>loja.json</b> ao abrir o arquivo com duplo clique. Abra por um servidor: no GitHub Pages, ou no computador com <code>python3 -m http.server</code> na pasta e depois <code>http://localhost:8000</code>.'
+                 : 'Confira se o endereço do JSON está certo (<code>LOJA_JSON_URL</code>), se o parceiro existe em <code>parceiros/</code> e se o arquivo é um JSON válido.'}</p>
+      <p style="color:#777;font-size:13px">Detalhe: ${String(err.message).replace(/[<>&]/g, '')}</p></div>`;
+    throw err;
+  }
+  LOJA.site = LOJA.site || {};
+  LOJA.paginas = {
+    estabelecimento: urlPagina('index'), loja: urlPagina('loja'), carrinho: urlPagina('carrinho'),
+    catalogo: urlPagina('catalogo'), bot: urlPagina('bot'), webradio: urlPagina('webradio'),
+    sobre: urlPagina('sobre'), links: urlPagina('links')
+  };
+  LOJA.whatsapp = desmascararZap(LOJA.whatsapp);   // no JSON o número vem mascarado
+  LOJA.site.whatsapp = desmascararZap(LOJA.site.whatsapp);
+  if (!LOJA.whatsapp) console.error('WhatsApp da loja ausente ou inválido no JSON (campo "whatsapp" mascarado).');
+  LOJA.redes = (LOJA.redes || []).filter(r => r.tipo !== 'whatsapp');   // o link do WhatsApp nasce do número mascarado
+  if (LOJA.whatsapp) LOJA.redes.push({ tipo:'whatsapp', rotulo:'WhatsApp da loja', url:'https://wa.me/' + LOJA.whatsapp });
+  SITE = LOJA.site; E = LOJA.endereco;
+  document.title = LOJA.nome + ' · ' + SITE.nome;
+}
+
+const DIAS = ['dom','seg','ter','qua','qui','sex','sab'];
+const DIAS_NOME = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* bloqueado(k), contratoDe(k), situacaoTexto(k)... vêm de js/contratos.js */
+const wa = msg => `https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(msg)}`;
+const waSite = msg => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(msg)}`;   // WhatsApp da equipe do site (não da loja)
+const preco = v => Number(v).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+const endTxt = () => `${E.logradouro}${E.numero ? ', ' + E.numero : ''} – ${E.bairro}, ${E.cidade} – ${E.uf}`;
+const urlRota = () => `https://www.google.com/maps/dir/?api=1&destination=${E.lat},${E.lng}&travelmode=driving`;
+const urlMapa = () => `https://www.google.com/maps/search/?api=1&query=${E.lat},${E.lng}`;
+
+/* ---- ícones (SVG de traço; para trocar um ícone, edite o desenho aqui) ---- */
+const P = {
+  arrowLeft:'<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
+  more:'<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',
+  x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  whatsapp:'<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
+  pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+  nav:'<polygon points="3 11 22 2 13 21 11 13 3 11"/>',
+  clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  star:'<polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/>',
+  box:'<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/>',
+  doc:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>',
+  play:'<circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/>',
+  truck:'<rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20z"/>',
+  bag:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+  cart:'<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/>',
+  bot:'<rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8.01" y2="16"/><line x1="16" y1="16" x2="16.01" y2="16"/>',
+  radio:'<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.5m-8.5-.1a6 6 0 0 1 0-8.5m11.3-2.8a10 10 0 0 1 0 14.1m-14.1 0a10 10 0 0 1 0-14.1"/>',
+  book:'<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  list:'<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>',
+  info:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  instagram:'<rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.4A4 4 0 1 1 12.6 8 4 4 0 0 1 16 11.4z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>',
+  facebook:'<path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>',
+  file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+  shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  power:'<path d="M18.4 6.6a9 9 0 1 1-12.8 0"/><line x1="12" y1="2" x2="12" y2="12"/>'
+};
+const I = n => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n] || P.link}</svg>`;
+
+/* ---- imagens: se o JSON não trouxer imagem, gera um padrão geométrico ---- */
+const PALETAS = [['#2f6b57','#efe3cc','#c46a3b'],['#b5643c','#f3e6d0','#2f6b57'],['#7a8f4e','#f1ead6','#8c5a3c'],['#3d5a6c','#efe6d6','#d09a4a']];
+function placeholder(n) {
+  const [a,b,c] = PALETAS[n % PALETAS.length];
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><defs><pattern id="p" width="44" height="44" patternUnits="userSpaceOnUse"><rect width="44" height="44" fill="${b}"/><path d="M22 4 40 22 22 40 4 22Z" fill="${a}"/><path d="M22 13 31 22 22 31 13 22Z" fill="${c}"/></pattern></defs><rect width="400" height="300" fill="url(#p)"/></svg>`;
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")';
+}
+const bg = (src, n = 0) => src ? `url("${src}")` : placeholder(n);
+const applyBg = root => root.querySelectorAll('[data-bg]').forEach(el => el.style.backgroundImage = el.dataset.bg);
+
+/* ---- horário de funcionamento (usa o fuso da loja, não o do aparelho) ---- */
+function agora() {
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: LOJA.fusoHorario, weekday:'short', hour:'2-digit', minute:'2-digit', hour12:false }).formatToParts(new Date());
+  const g = t => parts.find(p => p.type === t).value;
+  const mapa = { Sun:0, Mon:1, Tue:2, Wed:3, Thu:4, Fri:5, Sat:6 };
+  let h = +g('hour'); if (h === 24) h = 0;
+  return { dia: mapa[g('weekday')], min: h * 60 + +g('minute') };
+}
+const toMin = t => { const [h, m] = t.split(':'); return +h * 60 + +m; };
+function status() {
+  const { dia, min } = agora(), H = LOJA.horarios || {}, hoje = H[DIAS[dia]];
+  if (hoje) {
+    if (min >= toMin(hoje[0]) && min < toMin(hoje[1])) return { aberta:true, texto:`Aberta agora · fecha às ${hoje[1]}` };
+    if (min < toMin(hoje[0])) return { aberta:false, texto:`Fechada · abre hoje às ${hoje[0]}` };
+  }
+  for (let n = 1; n <= 7; n++) {
+    const d = (dia + n) % 7, x = H[DIAS[d]];
+    if (x) return { aberta:false, texto:`Fechada · abre ${n === 1 ? 'amanhã' : DIAS_NOME[d].split('-')[0].toLowerCase()} às ${x[0]}` };
+  }
+  return { aberta:false, texto:'Fechada' };
+}
+function atualizaChip() {
+  const s = status(), c = $('#chip');
+  if (c) { c.textContent = s.texto; c.classList.toggle('off', !s.aberta); }
+}
+
+/* ---- utilitários de interface ---- */
+let _toastT;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(_toastT); _toastT = setTimeout(() => t.classList.remove('on'), 2200);
+}
+async function copiar(txt) {
+  try { await navigator.clipboard.writeText(txt); }
+  catch { const a = document.createElement('textarea'); a.value = txt; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove(); }
+  toast('Copiado!');
+}
+async function compartilhar() {
+  const dados = { title: LOJA.nome, text: `${LOJA.nome} – ${LOJA.slogan}`, url: location.href };
+  if (navigator.share) { try { await navigator.share(dados); } catch {} }
+  else copiar(location.href);
+}
+
+/* =====================================================================
+   2. ÍCONES DA PÁGINA  (k = chave · l = rótulo · i = ícone)
+      Para adicionar/remover/reordenar um ícone, mexa só nestas listas.
+   ===================================================================== */
+const INFO = [
+  { k:'mensagem',       l:'Atendimento',    i:'whatsapp' },
+  { k:'localizacao',    l:'Endereço',       i:'pin' },
+  { k:'rota',           l:'Como chegar',    i:'nav' },
+  { k:'horarios',       l:'Horários',       i:'clock' },
+  { k:'agendamento',    l:'Agendar',        i:'calendar' },
+  { k:'especialidades', l:'Especialidades', i:'star' },
+  { k:'produtos',       l:'Produtos',       i:'box' },
+  { k:'descricao',      l:'Descrição',      i:'doc' },
+  { k:'video',          l:'Vídeo',          i:'play' },
+  { k:'regiao',         l:'Entregas',       i:'truck' },
+  { k:'compartilhar',   l:'Compartilhar',   i:'share' },
+  { k:'redes',          l:'Redes sociais',  i:'globe' }
+];
+/* Ícones que levam a OUTRA página. d = explicação curta · cta = texto do botão */
+const PAGINAS = [
+  { k:'loja',     l:'Loja',      i:'bag',   d:'Produtos e serviços por categoria, com busca. Marque o que quiser e monte seu carrinho.', cta:'Abrir a loja' },
+  { k:'carrinho', l:'Carrinho',  i:'cart',  d:'Veja os itens escolhidos, quantidades e total. No final, o pedido segue pronto para o WhatsApp.', cta:'Abrir o carrinho' },
+  { k:'catalogo', l:'Catálogo',  i:'list',  d:'Lista simples com código, nome e preço dos produtos e o valor dos serviços.', cta:'Ver o catálogo' },
+  { k:'bot',      l:'Atendente', i:'bot',   d:'Um assistente que conhece os produtos desta loja e responde suas dúvidas na hora.', cta:'Conversar agora' },
+  { k:'webradio', l:'Webrádio',  i:'radio', d:'Ouça música enquanto os produtos passam na tela. Toque em um para pedir pelo WhatsApp.', cta:'Ligar a rádio' },
+  { k:'sobre',    l:'Nossa história', i:'book', d:'Conheça a história da loja, o que ela faz e o que a inspira.', cta:'Ler a história' }
+];
+
+/* =====================================================================
+   3. PÁGINA PRINCIPAL
+   ===================================================================== */
+const btnIcone = (it, pg) => `<button class="ib${pg ? ' pg' : ''}${bloqueado(it.k) ? ' lk' : ''}" data-k="${it.k}">
+  <span class="ic">${I(it.i)}${bloqueado(it.k) ? `<span class="lock">${I('lock')}</span>` : ''}</span><span>${esc(it.l)}</span></button>`;
+
+function renderApp() {
+  const sigla = LOJA.nome.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  const perfil = LOJA.imagens?.perfil;
+  const anuncios = (LOJA.anuncios || []).map((a, n) => `
+    <a class="ad" href="${esc(a.url || wa(a.mensagem || a.titulo))}" target="_blank" rel="noopener">
+      <div class="th" data-bg="${esc(bg(a.imagem, n + 1))}"></div>
+      <div><span class="tag">Publicidade · ${esc(LOJA.nome)}</span><b>${esc(a.titulo)}</b></div>
+    </a>`).join('');
+  const destaques = (LOJA.produtos || []).filter(p => p.destaque).map((p, n) => `
+    <a class="sl" target="_blank" rel="noopener" href="${esc(wa(`Olá! Tenho interesse em: ${p.nome} (cód. ${p.codigo}) – ${preco(p.preco)}`))}">
+      <div class="im" data-bg="${esc(bg(p.imagem, n))}"></div>
+      <div class="cap"><b>${esc(p.nome)}</b><span>${preco(p.preco)}</span><em>Toque para pedir no WhatsApp →</em></div>
+    </a>`).join('');
+
+  $('#app').innerHTML = `
+  <header class="top">
+    <a class="ib-top" href="${esc(SITE.home)}" aria-label="Voltar">${I('arrowLeft')}</a>
+    <div class="ttl"><small>${esc(LOJA.galeria)}</small><strong>${esc(LOJA.nome)}</strong></div>
+    <button class="ib-top" data-k="menu" aria-label="Mais opções">${I('more')}</button>
+  </header>
+
+  <div class="cover" data-bg="${esc(bg(LOJA.imagens?.fachada, 0))}" role="img" aria-label="Fachada de ${esc(LOJA.nome)}"></div>
+
+  <section class="perfil">
+    <div class="linha1">
+      <div class="avatar" ${perfil ? `data-bg="${esc(bg(perfil))}"` : ''}>${perfil ? '' : esc(sigla)}</div>
+      <div class="id">
+        <h1>${esc(LOJA.nome)}</h1>
+        <p class="slogan">${esc(LOJA.slogan)}</p>
+        <span class="chip" id="chip"></span>
+        <div class="selos">${selosHtml(LOJA)}</div>
+      </div>
+    </div>
+    <p class="curta">${esc(LOJA.descricaoCurta)}</p>
+    ${destaques ? `<div class="dest"><h2>Destaques</h2>
+      <div class="show" id="show">
+        <div class="trilho" id="trilho">${destaques}</div>
+        <button class="seta e" aria-label="Anterior">${I('arrowLeft')}</button>
+        <button class="seta d" aria-label="Próximo" style="transform:translateY(-50%) scaleX(-1)">${I('arrowLeft')}</button>
+        <div class="pontos" id="pontos"></div>
+      </div></div>` : ''}
+    <div class="grid">${INFO.map(i => btnIcone(i, false)).join('')}</div>
+  </section>
+
+  ${anuncios ? `<section class="card"><h2>Publicidades</h2><div class="slider">${anuncios}</div></section>` : ''}
+
+  <section class="card"><h2>Explorar</h2><div class="grid">${PAGINAS.map(i => btnIcone(i, true)).join('')}</div></section>
+
+  <footer class="rodape">
+    <a href="${esc(SITE.termos)}">Termos</a>·<a href="${esc(SITE.politica)}">Privacidade</a>·<a href="${esc(SITE.cadastro)}">Cadastre sua loja</a>·<button class="lnk" data-k="dono">Sou o dono</button>
+    <div style="margin-top:8px">${esc(SITE.nome)} · ${esc(SITE.dominio)}</div>
+  </footer>`;
+  applyBg($('#app'));
+  atualizaChip();
+  initShow();
+}
+
+/* slideshow de Destaques: arrasta/desliza, setas, pontos e troca automática */
+function initShow() {
+  const t = $('#trilho'); if (!t) return;
+  const box = $('#show'), pts = $('#pontos'), n = t.children.length;
+  pts.innerHTML = [...t.children].map((_, i) => `<button aria-label="Slide ${i + 1}" data-i="${i}"></button>`).join('');
+  const atual = () => Math.round(t.scrollLeft / t.clientWidth);
+  const ir = i => t.scrollTo({ left: ((i % n) + n) % n * t.clientWidth, behavior:'smooth' });
+  const marca = () => [...pts.children].forEach((d, i) => d.classList.toggle('on', i === atual()));
+  t.addEventListener('scroll', marca); marca();
+  pts.onclick = e => { const b = e.target.closest('[data-i]'); if (b) ir(+b.dataset.i); };
+  $('.seta.e', box).onclick = () => ir(atual() - 1);
+  $('.seta.d', box).onclick = () => ir(atual() + 1);
+  if (n < 2) { box.querySelectorAll('.seta,.pontos').forEach(x => x.hidden = true); return; }
+  let pausa = false;
+  ['pointerdown','mouseenter','focusin'].forEach(ev => box.addEventListener(ev, () => pausa = true));
+  ['pointerup','pointercancel','mouseleave','focusout'].forEach(ev => box.addEventListener(ev, () => pausa = false));
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    setInterval(() => { if (!pausa && !document.hidden) ir(atual() + 1); }, 4500);   // 4500 = tempo de cada slide (ms)
+}
+
+/* =====================================================================
+   4. PAINÉIS (o que aparece ao tocar em cada ícone)
+      Cada função devolve { titulo, icone, corpo (HTML), init (opcional) }
+   ===================================================================== */
+/* textos da área do dono, por tipo de pedido */
+const TEXTOS_DONO = {
+  editar:  { rotulo:'O que você quer mudar?', dica:'Ex.: trocar horários, fotos, preços, telefone...', acao:'*EDITAR* a página', campo:'O que mudar' },
+  renovar: { rotulo:'Quais recursos quer renovar?', dica:'Ex.: Atendente virtual, Webrádio', acao:'*RENOVAR RECURSOS* contratados', campo:'Recursos a renovar' },
+  retirar: { rotulo:'Motivo (opcional)', dica:'Se quiser, conte o motivo', acao:'*RETIRAR A LOJA DO AR*', campo:'Motivo' }
+};
+const recursosParaRenovar = () => recursosPagosDaLoja().map(contratoDe).filter(c => c.expirou || c.venceEmBreve);
+/* lista "Seus recursos" com a situação de cada contrato */
+function painelContratos() {
+  const linhas = recursosPagosDaLoja().map(k => { const s = situacaoTexto(k);
+    return `<li><span>${esc(contratoDe(k).rotulo)}</span><span class="st ${s.cls}">${esc(s.texto)}</span></li>`; }).join('');
+  return linhas ? `<div class="ctr"><b>Seus recursos</b><ul>${linhas}</ul></div>` : '';
+}
+
+const SHEETS = {
+
+  mensagem: () => ({ titulo:'Atendimento', icone:'whatsapp',
+    corpo: `<p class="mut">Escolha uma mensagem rápida ou escreva a sua. Ela abre direto no WhatsApp.</p>
+      <div class="chips">${['Quero fazer um orçamento','Vocês entregam na minha região?','Quero ver o catálogo','Aceitam encomendas personalizadas?']
+        .map(q => `<button class="chip-b" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+      <textarea id="msg" rows="3" placeholder="Digite sua mensagem..."></textarea>
+      <a class="btn wa" id="go" href="#" target="_blank" rel="noopener">${I('whatsapp')} Abrir WhatsApp</a>`,
+    init(b) {
+      const t = $('#msg', b);
+      b.querySelectorAll('[data-q]').forEach(c => c.onclick = () => { t.value = c.dataset.q; });
+      $('#go', b).addEventListener('click', ev => { ev.currentTarget.href = wa(t.value.trim() || `Olá, ${LOJA.nome}!`); });
+    } }),
+
+  localizacao: () => ({ titulo:'Endereço', icone:'pin',
+    corpo: `<p class="big">${esc(E.logradouro)}${E.numero ? ', ' + esc(E.numero) : ''}</p>
+      <p class="mut">${esc(E.bairro)} · ${esc(E.cidade)} – ${esc(E.uf)}${E.cep ? ' · CEP ' + esc(E.cep) : ''}</p>
+      ${contratoDe('enderecoVerificado').vigente ? `<p class="ref" style="background:#e1f1ff;color:#0b4f8a">${I('info')}<span>Endereço verificado (conferência válida até ${fmtData(contratoDe('enderecoVerificado').ate)}).</span></p>` : ''}
+      ${E.referencia ? `<p class="ref">${I('info')}<span>${esc(E.referencia)}</span></p>` : ''}
+      <a class="btn" href="${esc(urlMapa())}" target="_blank" rel="noopener">${I('pin')} Ver no mapa</a>
+      <button class="btn sec" id="cp">${I('copy')} Copiar endereço</button>`,
+    init(b) { $('#cp', b).onclick = () => copiar(endTxt()); } }),
+
+  rota: () => ({ titulo:'Como chegar', icone:'nav',
+    corpo: `<p>Abra o Google Maps com a rota até <b>${esc(LOJA.nome)}</b>, saindo de onde você está agora.</p>
+      <p class="mut">${esc(endTxt())}</p>
+      <a class="btn" href="${esc(urlRota())}" target="_blank" rel="noopener">${I('nav')} Traçar rota</a>` }),
+
+  horarios: () => {
+    const ordem = [1,2,3,4,5,6,0], hoje = agora().dia, s = status();
+    return { titulo:'Horário de funcionamento', icone:'clock',
+      corpo: `<p><span class="chip${s.aberta ? '' : ' off'}">${esc(s.texto)}</span></p>
+        <table class="hr">${ordem.map(d => { const h = LOJA.horarios[DIAS[d]];
+          return `<tr class="${d === hoje ? 'hoje' : ''}"><td>${DIAS_NOME[d]}</td><td>${h ? `${h[0]} – ${h[1]}` : '<span class="fe">Fechado</span>'}</td></tr>`; }).join('')}</table>` };
+  },
+
+  agendamento: () => {
+    const d = new Date(), min = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return { titulo:'Agendar horário', icone:'calendar',
+      corpo: `<p class="mut">Escolha o dia e a hora. Enviamos o pedido de agendamento pelo WhatsApp e a loja confirma.</p>
+        <label for="ag-nome">Seu nome</label><input id="ag-nome" autocomplete="name" placeholder="Como podemos te chamar?">
+        <div class="duas"><div><label for="ag-data">Dia</label><input id="ag-data" type="date" min="${min}"></div>
+        <div><label for="ag-hora">Hora</label><input id="ag-hora" type="time"></div></div>
+        <label for="ag-obs">Observação (opcional)</label><textarea id="ag-obs" rows="2" placeholder="Ex.: quero ver peças de cerâmica"></textarea>
+        <div class="erro" id="ag-erro" role="alert"></div>
+        <a class="btn wa" id="ag-go" href="#" target="_blank" rel="noopener">${I('whatsapp')} Enviar pelo WhatsApp</a>`,
+      init(b) {
+        $('#ag-go', b).addEventListener('click', ev => {
+          const nome = $('#ag-nome', b).value.trim(), data = $('#ag-data', b).value, hora = $('#ag-hora', b).value, obs = $('#ag-obs', b).value.trim();
+          const erro = m => { $('#ag-erro', b).textContent = m; ev.preventDefault(); };
+          if (!nome || !data || !hora) return erro('Preencha nome, dia e hora.');
+          const dt = new Date(data + 'T12:00'), h = LOJA.horarios[DIAS[dt.getDay()]];
+          if (!h) return erro(`A loja não abre ${DIAS_NOME[dt.getDay()].toLowerCase()}.`);
+          if (toMin(hora) < toMin(h[0]) || toMin(hora) >= toMin(h[1])) return erro(`Nesse dia atendemos das ${h[0]} às ${h[1]}.`);
+          $('#ag-erro', b).textContent = '';
+          const dia = dt.toLocaleDateString('pt-BR', { weekday:'long', day:'2-digit', month:'2-digit', year:'numeric' });
+          ev.currentTarget.href = wa(`Olá, *${LOJA.nome}*! Gostaria de agendar um horário:\n\n👤 Nome: ${nome}\n📅 Dia: ${dia}\n🕒 Hora: ${hora}${obs ? `\n📝 Obs.: ${obs}` : ''}\n\nPode confirmar?`);
+        });
+      } };
+  },
+
+  especialidades: () => ({ titulo:'Especialidades', icone:'star',
+    corpo: `<ul class="lista">${(LOJA.especialidades || []).map(t => `<li>${I('check')}<span>${esc(t)}</span></li>`).join('')}</ul>` }),
+
+  produtos: () => ({ titulo:'Principais produtos', icone:'box',
+    corpo: `<p class="mut">O que você encontra por aqui:</p>
+      <div class="chips">${String(LOJA.principaisProdutos).split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="tagx">${esc(t)}</span>`).join('')}</div>
+      ${LOJA.paginas?.catalogo ? `<a class="btn sec" href="${esc(LOJA.paginas.catalogo)}">${I('list')} Ver catálogo completo</a>` : ''}` }),
+
+  descricao: () => ({ titulo:'Sobre a loja', icone:'doc',
+    corpo: String(LOJA.descricao).split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join('') }),
+
+  video: () => ({ titulo:'Vídeo', icone:'play',
+    corpo: LOJA.video?.youtubeId
+      ? `<div class="vid"><iframe src="https://www.youtube.com/embed/${encodeURIComponent(LOJA.video.youtubeId)}?rel=0&playsinline=1" title="Vídeo de ${esc(LOJA.nome)}" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>`
+      : `<div class="vazio">${I('play')}<p>Esta loja ainda não cadastrou um vídeo.<br><small>(Preencha <b>video.youtubeId</b> no JSON com o ID do Short.)</small></p></div>` }),
+
+  regiao: () => ({ titulo:'Região atendida', icone:'truck',
+    corpo: `<p>${esc(LOJA.regiao?.texto || '')}</p>
+      <div class="chips">${(LOJA.regiao?.locais || []).map(l => `<span class="tagx">${esc(l)}</span>`).join('')}</div>
+      <a class="btn wa" href="${esc(wa('Olá! Vocês entregam no meu endereço? Meu bairro/cidade é: '))}" target="_blank" rel="noopener">${I('whatsapp')} Perguntar se entrega no meu endereço</a>` }),
+
+  redes: () => ({ titulo:'Redes sociais', icone:'globe',
+    corpo: `${(LOJA.redes || []).map(r => `<a class="li" href="${esc(r.url)}" target="_blank" rel="noopener">${I(r.tipo === 'site' ? 'globe' : r.tipo)}<span>${esc(r.rotulo)}</span></a>`).join('')}
+      ${LOJA.paginas?.links ? `<a class="btn sec" href="${esc(LOJA.paginas.links)}">${I('link')} Ver todos os links e contatos</a>` : ''}` }),
+
+  /* Área do dono: pede edição ou retirada do ar, via WhatsApp da equipe do site */
+  dono: () => ({ titulo:'Sou o dono da loja', icone:'edit',
+    corpo: `<p class="mut">Peça uma alteração ou a retirada da página. O pedido segue pronto para o WhatsApp da equipe do ${esc(SITE.nome)}.</p>
+      ${painelContratos()}
+      <div class="chips" id="dn-tipo">
+        <button class="chip-b sel" data-t="editar">${I('edit')} Editar a loja</button>
+        <button class="chip-b" data-t="renovar">${I('clock')} Renovar recursos</button>
+        <button class="chip-b" data-t="retirar">${I('power')} Tirar do ar</button>
+      </div>
+      <p class="ref av">${I('info')}<span>${esc(SITE.avisoCustos)}</span></p>
+      <label for="dn-nome">Seu nome</label><input id="dn-nome" autocomplete="name" placeholder="Nome do responsável pela loja">
+      <label for="dn-txt" id="dn-lbl">O que você quer mudar?</label>
+      <textarea id="dn-txt" rows="3" placeholder="Ex.: trocar horários, fotos, preços, telefone..."></textarea>
+      <label class="ck"><input type="checkbox" id="dn-ok"><span>Estou ciente de que pode haver custos.</span></label>
+      <div class="erro" id="dn-erro" role="alert"></div>
+      <a class="btn wa" id="dn-go" href="#" target="_blank" rel="noopener">${I('whatsapp')} Enviar pelo WhatsApp</a>`,
+    init(b) {
+      let tipo = 'editar'; const lbl = $('#dn-lbl', b), txt = $('#dn-txt', b);
+      b.querySelectorAll('[data-t]').forEach(c => c.onclick = () => {
+        tipo = c.dataset.t;
+        b.querySelectorAll('[data-t]').forEach(x => x.classList.toggle('sel', x === c));
+        const T = TEXTOS_DONO[tipo];
+        lbl.textContent = T.rotulo; txt.placeholder = T.dica;
+        if (tipo === 'renovar' && !txt.value.trim()) txt.value = recursosParaRenovar().map(c => c.rotulo).join(', ');
+      });
+      $('#dn-go', b).addEventListener('click', ev => {
+        const nome = $('#dn-nome', b).value.trim(), t = txt.value.trim(), ok = $('#dn-ok', b).checked;
+        const erro = m => { $('#dn-erro', b).textContent = m; ev.preventDefault(); };
+        if (!nome) return erro('Informe seu nome.');
+        if (tipo !== 'retirar' && !t) return erro(tipo === 'renovar' ? 'Diga quais recursos quer renovar.' : 'Descreva o que deseja mudar.');
+        if (!ok) return erro('Marque que está ciente da possibilidade de custos.');
+        $('#dn-erro', b).textContent = '';
+        const acao = TEXTOS_DONO[tipo].acao;
+        ev.currentTarget.href = waSite(`Olá, equipe *${SITE.nome}*! Sou responsável pela loja *${LOJA.nome}* (${LOJA.slug}) e quero ${acao}.\n\n🔗 Página: ${location.href}\n👤 Nome: ${nome}\n📝 ${TEXTOS_DONO[tipo].campo}: ${t || '—'}\n\nEstou ciente de que pode haver custos. Aguardo retorno para confirmar.`);
+      });
+    } }),
+
+  menu: () => ({ titulo:'Mais opções', icone:'more',
+    corpo: `<button class="li" data-k="compartilhar">${I('share')}<span>Compartilhar esta página</span></button>
+      <button class="li" data-k="dono">${I('edit')}<span>Sou o dono: editar ou tirar do ar</span></button>
+      <a class="li" href="${esc(SITE.cadastro)}">${I('plus')}<span>Cadastrar minha loja</span></a>
+      <a class="li" href="${esc(SITE.termos)}">${I('file')}<span>Termos de uso</span></a>
+      <a class="li" href="${esc(SITE.politica)}">${I('shield')}<span>Política de privacidade</span></a>` })
+};
+
+/* painel de um ícone que leva a outra página */
+function sheetPagina(p) {
+  return { titulo:p.l, icone:p.i,
+    corpo: `<div class="cad">${I(p.i)}</div><p class="centro">${esc(p.d)}</p>
+      <a class="btn" href="${esc(LOJA.paginas?.[p.k] || '#')}">${esc(p.cta)} →</a>` };
+}
+/* painel de recurso exclusivo para contas pagantes */
+function sheetBloqueado(item) {
+  return { titulo:item.l, icone:'lock',
+    corpo: `<div class="cad">${I('lock')}</div>
+      ${contratoDe(item.k).expirou
+        ? `<p class="centro"><b>Recurso temporariamente indisponível.</b></p>
+      <p class="centro mut">O contrato de "${esc(item.l)}" terminou em ${fmtData(contratoDe(item.k).ate)}. Quando o lojista renovar, ele volta a funcionar.</p>`
+        : `<p class="centro"><b>Recurso para contas pagantes.</b></p>
+      <p class="centro mut">A loja ainda não ativou "${esc(item.l)}". Quer ter este e outros recursos na sua página?</p>`}
+      <a class="btn" href="${esc(SITE.cadastro)}#planos">Conhecer os planos</a>` };
+}
+
+/* =====================================================================
+   5. CONTROLE DO PAINEL E CLIQUES
+   ===================================================================== */
+const backdrop = $('#backdrop'); let _limpaT;
+$('#sh-close').innerHTML = I('x');
+
+function abrirSheet({ titulo, icone, corpo, init }) {
+  clearTimeout(_limpaT);
+  $('#sh-titulo').innerHTML = `${I(icone)}<span>${esc(titulo)}</span>`;
+  const b = $('#sh-corpo'); b.innerHTML = corpo; applyBg(b); if (init) init(b);
+  $('#sheet').scrollTop = 0;
+  backdrop.classList.add('on'); document.body.classList.add('lock-scroll');
+  $('#sh-close').focus();
+}
+function fecharSheet() {
+  backdrop.classList.remove('on'); document.body.classList.remove('lock-scroll');
+  _limpaT = setTimeout(() => { $('#sh-corpo').innerHTML = ''; }, 260);   // também para o vídeo
+}
+function abrir(k) {
+  const item = [...INFO, ...PAGINAS].find(x => x.k === k);
+  if (item && bloqueado(k)) return abrirSheet(sheetBloqueado(item));
+  if (k === 'compartilhar') { fecharSheet(); return compartilhar(); }
+  if (SHEETS[k]) return abrirSheet(SHEETS[k]());
+  const p = PAGINAS.find(x => x.k === k);
+  if (p) return abrirSheet(sheetPagina(p));
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-k]'); if (t) abrir(t.dataset.k);
+});
+backdrop.addEventListener('click', e => { if (e.target === backdrop) fecharSheet(); });
+$('#sh-close').addEventListener('click', fecharSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharSheet(); });
+
+/* =====================================================================
+   6. INÍCIO
+   ===================================================================== */
+carregarLoja().then(() => { renderApp(); setInterval(atualizaChip, 60000); });
+</script>
+<script src="js/rastreador-visitas.js"></script>
+<script src="js/pwa.js"></script>
+<script src="js/aviso.js"></script>
+</body>
+</html>

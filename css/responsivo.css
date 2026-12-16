@@ -1,0 +1,120 @@
+/* =====================================================================
+   responsivo.css · adapta o site (feito para celular) a tablet e computador
+   Carregado por último em cada página, para poder ajustar as regras delas.
+
+   COMO FUNCIONA
+   • Celular (até 719px): nada muda. Coluna de até 430px, como sempre foi.
+   • Tablet (720px ou mais): a coluna cresce (até 704px) e as listas passam a 2 colunas.
+   • Computador (1100px ou mais): a coluna chega a 1040px e as listas a 3 colunas.
+   Cada página pode limitar o crescimento com  :root{--larg-teto:560px}  (ex.: links, webrádio),
+   porque tela de "link na bio" ou de rádio fica melhor estreita.
+   ===================================================================== */
+:root{--larg:430px;--larg-folha:430px}
+/* a largura da coluna é definida aqui (arquivo novo, nunca fica velho no cache) e vale mesmo que o comum.css antigo esteja guardado no navegador */
+.app{max-width:var(--larg)}
+@media (min-width:720px){
+  :root{--larg:min(704px,var(--larg-teto,704px));--larg-folha:560px}
+  body{font-size:16px}
+}
+@media (min-width:1100px){
+  :root{--larg:min(1040px,var(--larg-teto,1040px))}
+}
+
+/* ---------- toda largura: toque e teclado ---------- */
+:focus-visible{outline:2px solid var(--verde,#0f5f4d);outline-offset:2px}
+img{max-width:100%}
+
+/* ---------- mouse (não afeta telas de toque) ---------- */
+@media (hover:hover){
+  .btn:hover,.bb:hover{filter:brightness(.94)}
+  .chip-b:hover,.chip:hover,.add:hover,.aba:hover{border-color:var(--verde,#0f5f4d)}
+  .ib:hover .ic{background:var(--verde-claro,#e4f5ea)}
+  .ib-top:hover{background:rgba(255,255,255,.15)}
+  .loja:hover,.lk:hover,.cat-b:hover{background:#f6f8f7}
+  .item:hover,.card.cat:hover{box-shadow:0 2px 8px rgba(0,0,0,.10)}
+  .seta:hover{background:#fff}
+}
+
+/* =====================================================================
+   TABLET E COMPUTADOR
+   ===================================================================== */
+@media (min-width:720px){
+  .app{margin-top:0;box-shadow:0 0 40px rgba(0,0,0,.15)}
+  .card{margin-left:20px;margin-right:20px}
+  .card{padding:18px}
+
+  /* ----- Home da galeria (index.html) ----- */
+  .ads{margin-left:20px;margin-right:20px}
+  .slide{height:168px;padding:0 28px}
+  .slide .tx{max-width:58%}
+  .slide .tx b{font-size:32px}
+  .slide .tx span{font-size:16px}
+  .slide .fruta img{width:84px;height:84px}
+  .stories{padding-left:20px;padding-right:20px;gap:18px}
+  .busca{margin-left:20px;margin-right:20px}
+  .chips{padding-left:20px;padding-right:20px}
+  .sec-t{margin-left:20px;margin-right:20px}
+  .lista{display:grid;grid-template-columns:repeat(2,1fr)}
+  .lista .loja,.lista .loja + .loja,.lista .loja:first-child{margin:0;padding:16px 20px;border-top:0;border-bottom:1px solid var(--linha)}
+  .lista .loja:nth-child(odd){border-right:1px solid var(--linha)}
+  .lista .vazio{grid-column:1/-1}
+  .folha{border-radius:22px;bottom:16px}
+
+  /* ----- página da loja (paginas/index.html) ----- */
+  .cover{height:210px}
+  .perfil{padding:0 24px 8px}
+  .avatar{width:104px;height:104px;margin-top:-52px;font-size:32px}
+  .id{padding-top:14px}
+  .id h1{font-size:24px}
+  .slogan{font-size:15px}
+  .curta{font-size:15px}
+  .grid{grid-template-columns:repeat(6,1fr)}
+  .sl{aspect-ratio:16/9}
+  .ad{flex:0 0 48%}
+  .sheet{border-radius:22px;margin-bottom:24px;max-height:80vh}
+
+  /* ----- Loja e Catálogo: itens em 2 colunas ----- */
+  #lista section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;padding:0 20px}
+  #lista section > h2{grid-column:1/-1;margin-left:4px;margin-right:4px}
+  #lista section > .item{margin:0 0 12px}
+  main h3.tt{margin-left:20px;margin-right:20px}
+  .filtros{padding-left:20px;padding-right:20px}
+  .item{padding:12px}
+
+  /* Catálogo: cartões das categorias lado a lado */
+  main.catalogo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 0;align-items:start;padding:0 8px 28px}
+  main.catalogo > .intro,main.catalogo > .aviso,main.catalogo > h3.tt,main.catalogo > .acoes,main.catalogo > .vazio{grid-column:1/-1}
+  main.catalogo > .intro{margin-left:12px;margin-right:12px}
+  main.catalogo > .aviso{margin:12px 12px 0}
+  main.catalogo > .card.cat{margin:12px 12px 0}
+  main.catalogo > .acoes{display:flex;gap:12px;margin-left:12px;margin-right:12px}
+  main.catalogo > .acoes .btn{flex:1}
+
+  /* Carrinho, sobre, links */
+  .acoes{margin-left:20px;margin-right:20px}
+  .grupo{margin-left:20px;margin-right:20px}
+  .hero{height:300px}
+  .hero q{font-size:24px;left:28px;right:28px}
+  .capa{height:190px}
+
+  /* Webrádio */
+  .radio{margin-left:20px;margin-right:20px;padding:26px 28px 28px}
+
+  /* Atendente virtual */
+  .msgs{padding-left:20px;padding-right:20px}
+  .msgs .row{max-width:75%}
+  .msgs .row.larga{width:80%;max-width:80%}
+
+  /* Cadastro */
+  .intro{margin-left:20px;margin-right:20px}
+  .abas{padding-left:20px;padding-right:20px}
+}
+
+@media (min-width:1100px){
+  .lista{grid-template-columns:repeat(3,1fr)}
+  .lista .loja:nth-child(odd){border-right:0}
+  .lista .loja:not(:nth-child(3n)){border-right:1px solid var(--linha)}
+  #lista section{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .slide{height:200px}
+  .slide .tx b{font-size:38px}
+}

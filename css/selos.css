@@ -1,0 +1,7 @@
+/* Selos da loja (js/contratos.js → SELOS). Só aparecem com contrato vigente. */
+.selos{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.selos:empty{display:none}
+.selo{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;line-height:1;border-radius:999px;padding:5px 10px 5px 8px;white-space:nowrap}
+.selo svg{width:14px;height:14px}
+.selo.prox{background:#fff1d6;color:#7a4a00}
+.selo.ver{background:#e1f1ff;color:#0b4f8a}

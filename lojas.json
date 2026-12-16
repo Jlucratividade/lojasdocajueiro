@@ -1,0 +1,58 @@
+{
+  "galeria": {
+    "nome": "Galeria do Cajueiro",
+    "local": "Pirangi do Norte - Parnamirim, RN",
+    "fusoHorario": "America/Recife",
+    "whatsapp": "azmukowujisepw",
+    "sobre": "Reunimos em um só lugar as lojas, o artesanato e os sabores ao redor do Maior Cajueiro do Mundo. Escolha uma loja, veja o catálogo e fale direto pelo WhatsApp.",
+    "horarioPadrao": {
+      "seg": [
+        "08:00",
+        "17:00"
+      ],
+      "ter": [
+        "08:00",
+        "17:00"
+      ],
+      "qua": [
+        "08:00",
+        "17:00"
+      ],
+      "qui": [
+        "08:00",
+        "17:00"
+      ],
+      "sex": [
+        "08:00",
+        "17:00"
+      ],
+      "sab": [
+        "08:00",
+        "17:00"
+      ],
+      "dom": [
+        "08:00",
+        "17:00"
+      ]
+    },
+    "cadastro": "cadastro.html",
+    "termos": "termos.html",
+    "politica": "politica.html"
+  },
+  "categorias": [
+    "Artesanato"
+  ],
+  "lojas": [
+    {
+      "slug": "mm-artesanato",
+      "nome": "MM Artesanato",
+      "slogan": "Feito à Mão com Amor",
+      "categoria": "Artesanato",
+      "detalhe": "Bolsas e cestaria",
+      "local": "Ao redor do Maior Cajueiro do Mundo",
+      "imagem": "",
+      "pagina": "parceiro.html?parceiro=mm-artesanato&pagina=index",
+      "whatsapp": "azmukpzthltbnc"
+    }
+  ]
+}

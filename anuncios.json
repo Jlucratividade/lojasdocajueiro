@@ -1,0 +1,35 @@
+{
+  "intervaloMs": 5000,
+  "anuncios": [
+    {
+      "titulo": "Natal no Cajueiro",
+      "subtitulo": "Presentes artesanais feitos à mão",
+      "cores": [
+        "#0f5f4d",
+        "#136b57",
+        "#7a4a2c"
+      ],
+      "mensagem": "Olá! Vi o anúncio de Natal e quero saber sobre os presentes artesanais."
+    },
+    {
+      "titulo": "Kits de presente",
+      "subtitulo": "Monte o seu com 15% off até o fim do mês",
+      "cores": [
+        "#14587a",
+        "#1d78a3",
+        "#43a6c4"
+      ],
+      "mensagem": "Olá! Quero montar um kit de presente com o desconto."
+    },
+    {
+      "titulo": "Seu banner aqui",
+      "imagem": "img/anuncios/exemplo-1.jpg",
+      "mensagem": "Olá! Quero anunciar na Galeria do Cajueiro."
+    },
+    {
+      "titulo": "Anuncie na Galeria",
+      "imagem": "img/anuncios/exemplo-2.jpg",
+      "mensagem": "Olá! Quero anunciar na Galeria do Cajueiro."
+    }
+  ]
+}

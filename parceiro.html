@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Carregando…</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cajueiro">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="img/icone-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Galeria do Cajueiro">
+<meta property="og:title" content="Galeria do Cajueiro">
+<meta property="og:description" content="As lojas do Maior Cajueiro do Mundo, agora também online.">
+<meta property="og:image" content="https://lojasdocajueiro.com.br/img/compartilhar/galeria.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fontes/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonte.css?v=2">
+<style>
+  body{margin:0;font-family:Inter,system-ui,sans-serif;color:#444;background:#fbf7ef}
+  .msg{max-width:430px;margin:0 auto;padding:40px 22px;line-height:1.5}
+  .msg h2{margin:0 0 8px}
+  .msg a{color:#2f6b57;font-weight:600}
+</style>
+</head>
+<body>
+<div class="msg" id="msg">Carregando…</div>
+
+<script>
+/* =====================================================================
+   parceiro.html · página única para TODAS as lojas (parceiros)
+
+   Endereço:  parceiro.html?parceiro=<loja>&pagina=<página>
+
+     ?parceiro=mm-artesanato&pagina=index      → Página inicial
+     ?parceiro=mm-artesanato&pagina=catalogo   → Catálogo
+     ?parceiro=mm-artesanato&pagina=carrinho   → Carrinho
+     ?parceiro=mm-artesanato&pagina=sobre      → Sobre
+     ?parceiro=mm-artesanato&pagina=webradio   → Web rádio
+     (extras: pagina=loja, pagina=links, pagina=bot)
+
+   Sem "pagina", abre a página inicial (index).
+
+   Como funciona:
+     • o modelo da página fica em  paginas/<página>.html   (igual para todas as lojas)
+     • os dados da loja ficam em    parceiros/<parceiro>/loja.json
+   Para incluir uma loja nova basta criar a pasta parceiros/<nome>/ com o loja.json:
+   nenhuma página precisa ser copiada.
+   ===================================================================== */
+(async () => {
+  /* página da URL → arquivo em paginas/ */
+  const ARQUIVOS = {
+    index: 'index', catalogo: 'catalogo', carrinho: 'carrinho', sobre: 'sobre',
+    webradio: 'webradio', loja: 'loja', links: 'links', bot: 'botAtendimento'
+  };
+
+  const q = new URLSearchParams(location.search);
+  const parceiro = (q.get('parceiro') || '').trim().toLowerCase();
+  const pagina = (q.get('pagina') || 'index').trim().toLowerCase();
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const erro = (titulo, texto) => {
+    document.title = titulo;
+    document.getElementById('msg').innerHTML =
+      `<h2>${esc(titulo)}</h2><p>${texto}</p><p><a href="index.html">← Voltar para a galeria</a></p>`;
+  };
+
+  /* só letras minúsculas, números e hífen: impede caminhos como ../ */
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(parceiro))
+    return erro('Loja não informada', 'Use um endereço como <code>parceiro.html?parceiro=mm-artesanato&amp;pagina=index</code>.');
+  if (!Object.prototype.hasOwnProperty.call(ARQUIVOS, pagina))
+    return erro('Página não encontrada', `A página <b>${esc(pagina)}</b> não existe. Páginas disponíveis: ${Object.keys(ARQUIVOS).map(esc).join(', ')}.`);
+
+  try {
+    const r = await fetch(`paginas/${ARQUIVOS[pagina]}.html`, { cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const html = await r.text();
+    /* troca este documento pela página escolhida; os scripts dela rodam normalmente
+       e o endereço continua sendo parceiro.html?parceiro=...&pagina=... */
+    document.open();
+    document.write(html);
+    document.close();
+  } catch (e) {
+    const local = location.protocol === 'file:';
+    erro('Não foi possível abrir a página',
+      (local ? 'O navegador não deixa ler arquivos ao abrir com duplo clique. Abra por um servidor: GitHub Pages, ou <code>python3 -m http.server</code> na pasta e depois <code>http://localhost:8000</code>.'
+             : 'Confira se a pasta <code>paginas/</code> está publicada junto com este arquivo.') +
+      `<br><small>Detalhe: ${esc(e.message)}</small>`);
+  }
+})();
+</script>
+</body>
+</html>
