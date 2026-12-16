@@ -60,21 +60,21 @@
   "descricaoCurta": "Peças artesanais inspiradas na cultura potiguar: cerâmica, macramê, cestaria, crochê e muito mais, feitas à mão com carinho.",
   "descricao": "A MM Artesanato nasceu na mesa da cozinha e hoje reúne peças feitas à mão por artesãs da região.\n\nTrabalhamos com cerâmica, macramê, cestaria, crochê e bolsas de palha, sempre com grafismos e cores que lembram a cultura potiguar.\n\nAceitamos encomendas personalizadas, kits para presente e lembrancinhas para eventos.",
   "imagens": {
-    "fachada": "",
-    "perfil": ""
+    "fachada": "https://res.cloudinary.com/db4i3tch0/image/upload/v1797448013/loja_mm_artesanato_ebnocc.jpg",
+    "perfil": "https://res.cloudinary.com/db4i3tch0/image/upload/v1796223098/mm-artesanato/WhatsApp_Image_2026-12-02_at_11.32.11_n2rgnc.jpg"
   },
   "whatsapp": "azmukpzthltbnc",
   "fusoHorario": "America/Recife",
   "endereco": {
-    "logradouro": "Rua Exemplo",
-    "numero": "123",
-    "bairro": "Centro",
-    "cidade": "João Câmara",
+    "logradouro": "Av. Dep. Márcio Marinho",
+    "numero": "2271",
+    "bairro": "Pirangi do Norte",
+    "cidade": "Parnamirim",
     "uf": "RN",
-    "cep": "59550-000",
-    "referencia": "Dentro da Galeria do Cajueiro, loja 07",
-    "lat": -5.5386,
-    "lng": -35.8211
+    "cep": "59161-250",
+    "referencia": "Terceira loja a direita da entrada da Galeria do Cajueiro",
+    "lat": -5.979342,
+    "lng": -35.122920
   },
   "horarios": {
     "seg": [
@@ -104,20 +104,24 @@
     "dom": null
   },
   "especialidades": [
-    "Peças em cerâmica com grafismos potiguares",
-    "Macramê decorativo",
-    "Bolsas e cestos de palha",
-    "Crochê sob encomenda",
-    "Kits de presente e lembrancinhas"
+    "Canecas",
+    "Chaveiros",
+    "Ímãs",
+    "Licores",
+    "Viseiras de tricô",
+    "Bolsas de juta palha",
+    "Jogos americanos"
   ],
   "principaisProdutos": "canecas, chaveiros, ímãs, jogos americanos, porta-copos, bolsas de juta, viseiras de tricô, licores",
   "regiao": {
-    "texto": "Entregamos em João Câmara e cidades vizinhas. Para outras regiões, enviamos pelos Correios.",
+    "texto": "Entregamos em Pirangi do Norte e do Sul, Cotovelo, Pium, Alcaçuz, Natal e região, etc. Obs.: aplicamos taxa de entrega cobrada por nossos parceiros!",
     "locais": [
-      "João Câmara",
-      "Poço Branco",
-      "Parazinho",
-      "Touros",
+      "Pirangi do Norte",
+      "Pirangi do Sul",
+      "Cotovelo",
+      "Pium",
+      "Alcaçuz",
+      "Búzios",
       "Natal (sob consulta)"
     ]
   },
