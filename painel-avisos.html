@@ -32,6 +32,9 @@ button:disabled{opacity:.55;cursor:wait}
 .notif{display:flex;gap:10px;background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .notif img{width:40px;height:40px;border-radius:10px;flex:none}
 .notif b{display:block;font-size:14px;overflow-wrap:anywhere}.notif span{display:block;font-size:13.5px;opacity:.85;overflow-wrap:anywhere}
+.notif img.pimg[hidden]{display:none}
+.notif img.pimg{display:block;flex:0 0 100%;width:100%;height:auto;max-height:200px;object-fit:cover;border-radius:10px;margin-top:10px}
+.notif{flex-wrap:wrap}.notif>div{flex:1;min-width:0}
 .notif small{display:block;font-size:12px;opacity:.55;margin-top:2px}
 </style>
 </head>
@@ -57,10 +60,15 @@ button:disabled{opacity:.55;cursor:wait}
     <input id="url" placeholder="Deixe vazio para abrir o início do app">
     <div class="dica"><span>Pode ser <code>/</code> ou o endereço de uma página do site.</span></div>
 
+    <label for="imagem">Imagem (opcional)</label>
+    <input id="imagem" type="url" inputmode="url" placeholder="https://res.cloudinary.com/...">
+    <div class="dica"><span>Cole o endereço de uma imagem já hospedada (começa com https://). Aparece no Android e no computador; no iPhone, só o texto. Ideal: formato 2:1, como 1024×512.</span></div>
+
     <div class="previa">
       <h2>Como vai aparecer</h2>
       <div class="notif"><img src="img/icone-192.png" alt="">
         <div><b id="pTitulo">Galeria do Cajueiro</b><span id="pTexto">Sua mensagem aparece aqui.</span><small>lojasdocajueiro.com.br</small></div>
+        <img id="pImg" class="pimg" alt="" hidden>
       </div>
     </div>
 
@@ -81,15 +89,19 @@ button:disabled{opacity:.55;cursor:wait}
     $('cTexto').textContent = $('texto').value.length;
     $('pTitulo').textContent = $('titulo').value || 'Galeria do Cajueiro';
     $('pTexto').textContent = $('texto').value || 'Sua mensagem aparece aqui.';
+    const img = $('imagem').value.trim();
+    if (/^https:\/\/\S+$/i.test(img)) { if ($('pImg').src !== img) $('pImg').src = img; $('pImg').hidden = false; }
+    else { $('pImg').hidden = true; $('pImg').removeAttribute('src'); }
   };
-  ['titulo', 'texto'].forEach(i => $(i).addEventListener('input', espelhar));
+  ['titulo', 'texto', 'imagem'].forEach(i => $(i).addEventListener('input', espelhar));
   try { $('senha').value = sessionStorage.getItem('cajueiro-painel') || ''; } catch (e) {}   // lembra só até fechar a aba
 
   f.addEventListener('submit', async e => {
     e.preventDefault();
     if (!confirm('Enviar este aviso agora para TODOS os inscritos?')) return;
     const senha = $('senha').value;
-    const dados = { titulo: $('titulo').value.trim(), texto: $('texto').value.trim(), url: $('url').value.trim() };
+    const dados = { titulo: $('titulo').value.trim(), texto: $('texto').value.trim(), url: $('url').value.trim(), imagem: $('imagem').value.trim() };
+    if (dados.imagem && !/^https:\/\/\S+$/i.test(dados.imagem)) { mostrar('erro', 'O endereço da imagem precisa começar com https://'); return; }
     bt.disabled = true; msg.className = '';
     const total = { enviados: 0, removidos: 0, falhas: 0 };
     let cursor = null, lotes = 0;
@@ -101,7 +113,11 @@ button:disabled{opacity:.55;cursor:wait}
           body: JSON.stringify({ ...dados, cursor })
         });
         if (r.status === 401) { mostrar('erro', 'Senha incorreta.'); return; }
-        if (!r.ok) { mostrar('erro', 'O Worker recusou o envio (código ' + r.status + ').' + (lotes ? ' Parte dos avisos já foi enviada.' : '')); return; }
+        if (!r.ok) {
+          let motivo = ''; try { motivo = (await r.json()).erro || ''; } catch (e3) {}
+          mostrar('erro', 'O Worker recusou o envio' + (motivo ? ': ' + motivo : ' (código ' + r.status + ')') + '.' + (lotes ? ' Parte dos avisos já foi enviada.' : ''));
+          return;
+        }
         const j = await r.json();
         total.enviados += j.enviados; total.removidos += j.removidos; total.falhas += j.falhas;
         cursor = j.cursor; lotes++;

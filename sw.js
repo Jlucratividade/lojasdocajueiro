@@ -6,7 +6,7 @@
    Imagens do Cloudinary: depois da primeira vez, ficam guardadas no aparelho por IMG_HORAS e não
    são pedidas de novo ao Cloudinary (economiza a cota dele). O endereço de cada imagem leva a versão
    (/v123.../), então foto trocada = endereço novo = baixa de novo na hora. */
-const CACHE = 'cajueiro-v6';
+const CACHE = 'cajueiro-v7';
 const IMG = 'imagens-cajueiro-v1';      // fora do prefixo "cajueiro-": o "activate" não apaga ao subir o CACHE
 const IMG_HOSTS = ['res.cloudinary.com'];
 const IMG_HORAS = 24 * 7;               // por quanto tempo a cópia vale sem perguntar ao Cloudinary (mínimo desejado: 24)
@@ -126,7 +126,8 @@ self.addEventListener('push', e => e.waitUntil((async () => {
     icon: 'img/icone-192.png',
     badge: 'img/icone-192.png',
     tag: 'cajueiro-aviso',
-    data: { url: aviso.url || './' }
+    data: { url: aviso.url || './' },
+    ...(aviso.imagem ? { image: aviso.imagem } : {})   // imagem grande: Chrome/Edge mostram; o iPhone ignora
   });
 })()));
 
