@@ -7,6 +7,11 @@
      iPhone  não há aviso automático                                      → botão "Como instalar"
      manual  o aviso não veio em ~3 s (app já instalado neste aparelho, Safari do Mac, etc.)
              → a faixa mostra o caminho certo no navegador. Firefox do computador não instala sites: sem faixa.
+   App já instalado neste aparelho (mesmo com o site aberto numa aba comum): o Chrome/Edge informam por
+   getInstalledRelatedApps (precisa de "related_applications" no manifest). Aí nenhum convite aparece.
+   Ícone de instalar no cabeçalho [data-instalar-icone]: no PRIMEIRO acesso ele toma o lugar do elemento
+   [data-whats] (o ícone do WhatsApp). Quando o visitante aceita ou recusa, o WhatsApp volta. Se ele
+   ignorar, o WhatsApp volta no próximo acesso (nunca fica escondido de quem não respondeu).
    Depois de montar a tela, chame PWA.atualizar() para a faixa aparecer. */
 (function () {
   const seguro = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -14,12 +19,23 @@
     navigator.serviceWorker.register('sw.js').catch(() => {});
 
   const ua = navigator.userAgent;
-  const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const noApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone;   // aberto dentro do app
+  let instalado = noApp;                       // também vira true se o app está instalado e o site foi aberto numa aba comum
   const ios = /iphone|ipad|ipod/i.test(ua) ||
               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // iPad novo se apresenta como Mac
   const CHAVE = 'cajueiro-faixa-instalar', DIAS = 7, ESPERA = window.PWA_ESPERA_MS || 3000;
   let convite = window.__convitePWA || null;   // Android / computador (Chrome, Edge); parceiro.html guarda o evento cedo
   let manual = '';                             // texto do caminho manual, quando o aviso nativo não veio
+
+  /* primeiro acesso: o ícone de instalar toma o lugar do WhatsApp até a pessoa responder */
+  const ler = (k, sessao) => { try { return (sessao ? sessionStorage : localStorage).getItem(k); } catch (e) { return null; } };
+  const gravar = (k, v, sessao) => { try { (sessao ? sessionStorage : localStorage).setItem(k, v); } catch (e) {} };
+  if (!ler('cajueiro-ja-visitou')) { gravar('cajueiro-ja-visitou', String(Date.now())); gravar('cajueiro-troca-icone', '1', true); }
+  let trocaAtiva = ler('cajueiro-troca-icone', true) === '1';
+  const responder = () => {                    // aceitou, recusou ou fechou: o WhatsApp volta
+    if (trocaAtiva) { trocaAtiva = false; gravar('cajueiro-troca-icone', '0', true); }
+    atualizar();
+  };
 
   const TXT_IOS = 'No iPhone: Compartilhar › Adicionar à Tela de Início.';
   function caminhoManual() {
@@ -40,7 +56,8 @@
 .pwa-bt{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:var(--verde,#0f5f4d);color:#fff;font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
 .pwa-x{flex:none;width:36px;height:40px;border:0;background:none;color:inherit;font-size:22px;line-height:1;cursor:pointer;opacity:.7}
 .pwa-bt:focus-visible,.pwa-x:focus-visible{outline:3px solid #2ee66b;outline-offset:2px}
-[data-instalar][hidden],[data-instalar-faixa][hidden]{display:none!important}`;   /* sem isto, ".menu a{display:block}" ignora o hidden */
+[data-instalar][hidden],[data-instalar-faixa][hidden],[data-instalar-icone][hidden]{display:none!important}
+.pwa-oculto{display:none!important}`;   /* sem isto, ".menu a{display:block}" ignora o hidden */
   document.head.appendChild(estilo);
 
   const ICONE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>';
@@ -57,6 +74,9 @@
   const atualizar = () => {
     const modo = convite ? 'n' : ios ? 'i' : manual ? 'm' : '';
     const pode = !instalado && !!modo;
+    const trocar = !instalado && trocaAtiva && (modo === 'n' || modo === 'i');   // no caminho "manual" só há texto: o WhatsApp fica
+    document.querySelectorAll('[data-instalar-icone]').forEach(el => el.hidden = !trocar);
+    document.querySelectorAll('[data-whats]').forEach(el => el.classList.toggle('pwa-oculto', trocar));
     document.querySelectorAll('[data-instalar]').forEach(el => el.hidden = !pode);
     document.querySelectorAll('[data-instalar-faixa]').forEach(f => {
       if (pode && f.dataset.modo !== modo) { f.innerHTML = faixaHtml(modo); f.dataset.modo = modo; }
@@ -64,21 +84,25 @@
     });
   };
 
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; window.__convitePWA = e; atualizar(); });
-  addEventListener('appinstalled', () => { convite = null; manual = ''; window.__convitePWA = null; atualizar(); });
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; window.__convitePWA = e; if (!noApp) instalado = false; atualizar(); });   // se o navegador oferece instalar, não está instalado
+  addEventListener('appinstalled', () => { convite = null; manual = ''; window.__convitePWA = null; instalado = true; responder(); });
   document.addEventListener('click', async e => {
     if (e.target.closest('[data-fechar-faixa]')) {
       try { localStorage.setItem(CHAVE, String(Date.now())); } catch (err) {}
-      return atualizar();
+      return responder();
     }
-    if (!e.target.closest('[data-instalar]')) return;
+    if (!e.target.closest('[data-instalar], [data-instalar-icone]')) return;
     e.preventDefault();
-    if (convite) { convite.prompt(); await convite.userChoice; convite = null; window.__convitePWA = null; atualizar(); }
-    else alert(ios ? 'Para instalar: toque em Compartilhar no Safari e escolha "Adicionar à Tela de Início".' : manual);
+    if (convite) { convite.prompt(); await convite.userChoice; convite = null; window.__convitePWA = null; responder(); }
+    else { alert(ios ? 'Para instalar: toque em Compartilhar no Safari e escolha "Adicionar à Tela de Início".' : manual); responder(); }
   });
 
   /* o aviso nativo não veio: mostra o caminho manual (só em endereço seguro e com navegador que instala) */
   setTimeout(() => { if (!convite && !ios && seguro) { manual = caminhoManual(); atualizar(); } }, ESPERA);
+
+  /* app já instalado (Chrome/Edge): não mostra convite nenhum */
+  if (!noApp && navigator.getInstalledRelatedApps)
+    navigator.getInstalledRelatedApps().then(apps => { if (apps.length && !convite) { instalado = true; atualizar(); } }).catch(() => {});
 
   window.PWA = { atualizar };
   atualizar();                                  // faixas que já estão na página

@@ -10,6 +10,12 @@
   "orientation": "portrait-primary",
   "background_color": "#f4efe6",
   "theme_color": "#0f5f4d",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://lojasdocajueiro.com.br/manifest.webmanifest"
+    }
+  ],
   "categories": [
     "shopping",
     "lifestyle"
