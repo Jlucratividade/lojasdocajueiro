@@ -1,17 +1,36 @@
 /* PWA: registra o service worker e controla o "Instalar app".
    Dois pontos de entrada, os dois só aparecem quando a instalação é possível:
-     [data-instalar-faixa]  faixa à vista, com botão e "×" (some por 7 dias se o visitante fechar)
+     [data-instalar-faixa]  faixa à vista, com "×" (some por 7 dias se o visitante fechar)
      [data-instalar]        item de menu / botão avulso
+   Três situações:
+     nativo  o navegador ofereceu a instalação (Android, Chrome e Edge)  → botão "Instalar"
+     iPhone  não há aviso automático                                      → botão "Como instalar"
+     manual  o aviso não veio em ~3 s (app já instalado neste aparelho, Safari do Mac, etc.)
+             → a faixa mostra o caminho certo no navegador. Firefox do computador não instala sites: sem faixa.
    Depois de montar a tela, chame PWA.atualizar() para a faixa aparecer. */
 (function () {
-  if ('serviceWorker' in navigator && window.isSecureContext)
+  const seguro = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if ('serviceWorker' in navigator && seguro)
     navigator.serviceWorker.register('sw.js').catch(() => {});
 
+  const ua = navigator.userAgent;
   const instalado = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+  const ios = /iphone|ipad|ipod/i.test(ua) ||
               (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);   // iPad novo se apresenta como Mac
-  const CHAVE = 'cajueiro-faixa-instalar', DIAS = 7;
+  const CHAVE = 'cajueiro-faixa-instalar', DIAS = 7, ESPERA = window.PWA_ESPERA_MS || 3000;
   let convite = window.__convitePWA || null;   // Android / computador (Chrome, Edge); parceiro.html guarda o evento cedo
+  let manual = '';                             // texto do caminho manual, quando o aviso nativo não veio
+
+  const TXT_IOS = 'No iPhone: Compartilhar › Adicionar à Tela de Início.';
+  function caminhoManual() {
+    const movel = /android|mobile/i.test(ua);
+    if (/firefox/i.test(ua) && !movel) return '';                                   // Firefox do PC não instala sites
+    if (/edg\//i.test(ua) || /chrome|chromium|crios/i.test(ua))
+      return movel ? 'Toque em ⋮ e escolha Instalar app (ou Adicionar à tela inicial).'
+                   : 'Clique no ícone de instalar, no fim da barra de endereço, ou procure “Instalar” no menu do navegador.';
+    if (/safari/i.test(ua) && /Macintosh/.test(ua)) return 'No Safari: Arquivo › Adicionar ao Dock.';
+    return movel ? 'Abra o menu do navegador e escolha Instalar app ou Adicionar à tela inicial.' : '';
+  }
 
   const estilo = document.createElement('style');
   estilo.textContent = `
@@ -25,28 +44,28 @@
   document.head.appendChild(estilo);
 
   const ICONE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>';
-  const faixaHtml = nativo => `
+  const faixaHtml = modo => `
     <div class="pwa-faixa" role="region" aria-label="Instalar o app">
       <span class="pwa-ic">${ICONE}</span>
-      <span class="pwa-tx"><b>Instale o app da Galeria</b><small>${nativo ? 'Abre mais rápido e funciona sem internet.' : 'No iPhone: Compartilhar › Adicionar à Tela de Início.'}</small></span>
-      <button type="button" class="pwa-bt" data-instalar>${nativo ? 'Instalar' : 'Como instalar'}</button>
+      <span class="pwa-tx"><b>Instale o app da Galeria</b><small>${modo === 'n' ? 'Abre mais rápido e funciona sem internet.' : modo === 'i' ? TXT_IOS : manual}</small></span>
+      ${modo === 'm' ? '' : `<button type="button" class="pwa-bt" data-instalar>${modo === 'n' ? 'Instalar' : 'Como instalar'}</button>`}
       <button type="button" class="pwa-x" data-fechar-faixa aria-label="Fechar aviso">×</button>
     </div>`;
 
   const fechada = () => { try { const t = +localStorage.getItem(CHAVE); return !!t && Date.now() - t < DIAS * 864e5; } catch (e) { return false; } };
 
   const atualizar = () => {
-    const pode = !instalado && !!(convite || ios);
+    const modo = convite ? 'n' : ios ? 'i' : manual ? 'm' : '';
+    const pode = !instalado && !!modo;
     document.querySelectorAll('[data-instalar]').forEach(el => el.hidden = !pode);
     document.querySelectorAll('[data-instalar-faixa]').forEach(f => {
-      const modo = convite ? 'n' : 'i';
-      if (f.dataset.modo !== modo) { f.innerHTML = faixaHtml(!!convite); f.dataset.modo = modo; }
+      if (pode && f.dataset.modo !== modo) { f.innerHTML = faixaHtml(modo); f.dataset.modo = modo; }
       f.hidden = !pode || fechada();
     });
   };
 
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); convite = e; window.__convitePWA = e; atualizar(); });
-  addEventListener('appinstalled', () => { convite = null; window.__convitePWA = null; atualizar(); });
+  addEventListener('appinstalled', () => { convite = null; manual = ''; window.__convitePWA = null; atualizar(); });
   document.addEventListener('click', async e => {
     if (e.target.closest('[data-fechar-faixa]')) {
       try { localStorage.setItem(CHAVE, String(Date.now())); } catch (err) {}
@@ -55,8 +74,12 @@
     if (!e.target.closest('[data-instalar]')) return;
     e.preventDefault();
     if (convite) { convite.prompt(); await convite.userChoice; convite = null; window.__convitePWA = null; atualizar(); }
-    else alert('Para instalar: toque em Compartilhar no Safari e escolha "Adicionar à Tela de Início".');
+    else alert(ios ? 'Para instalar: toque em Compartilhar no Safari e escolha "Adicionar à Tela de Início".' : manual);
   });
+
+  /* o aviso nativo não veio: mostra o caminho manual (só em endereço seguro e com navegador que instala) */
+  setTimeout(() => { if (!convite && !ios && seguro) { manual = caminhoManual(); atualizar(); } }, ESPERA);
+
   window.PWA = { atualizar };
   atualizar();                                  // faixas que já estão na página
 })();
