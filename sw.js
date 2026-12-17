@@ -2,7 +2,7 @@
    Com internet, busca sempre na rede (preços e contratos nunca ficam velhos) e guarda uma cópia.
    Sem internet, usa a cópia. Rádio e sites de fora não são interceptados.
    Arquivo novo em ESQUELETO? Aumente o número de CACHE. */
-const CACHE = 'cajueiro-v3';
+const CACHE = 'cajueiro-v4';
 const ESQUELETO = [
   "./",
   "index.html",

@@ -1747,36 +1747,36 @@
   "sobre": {
     "frase": "Cada peça carrega um pouco da nossa terra e do carinho de quem fez.",
     "foto": "",
-    "historia": "A MM Artesanato nasceu de uma trajetória de muito trabalho, dedicação e amor pelo comércio. No início, trabalhávamos com produtos como camisetas e redes, mas, com o passar do tempo, sentimos a vontade de mudar e renovar, buscando sempre oferecer o melhor aos nossos clientes.\n\nDepois de muitos anos de experiência trabalhando para outra pessoa, surgiu o desejo de construir algo próprio. Foi assim que nasceu a MM Artesanato: um sonho que ganhou forma com coragem, esforço e muita dedicação.",
+    "historia": "A MM Artesanato começou na mesa da cozinha, com um novelo de barbante e muita vontade de criar. As primeiras peças foram presentes para amigos e familiares, e logo vieram os pedidos.\n\nCom o tempo, outras artesãs da região se juntaram ao trabalho. Hoje cada peça passa por várias mãos, sempre feita com calma e cuidado.",
     "dedicacao": [
       {
-        "titulo": "Camisas",
-        "texto": "Opções para diferentes gostos e estilos."
+        "titulo": "Peças feitas à mão",
+        "texto": "Nada de produção em série: cada item é único e leva o tempo que precisar."
       },
       {
-        "titulo": "Licores e cachaças",
-        "texto": "Peças especiais, feitas com carinho e que representam uma das nossas maiores paixões."
+        "titulo": "Cultura potiguar",
+        "texto": "Grafismos, cores e materiais que contam a história do nosso povo e do nosso sertão."
       },
       {
-        "titulo": "Artesanato",
-        "texto": "Produtos de diferentes artesãos que compartilham o amor pelo trabalho manual."
+        "titulo": "Encomendas com a sua cara",
+        "texto": "Cores, tamanhos e kits de presente sob medida para você."
       }
     ],
-    "inspiracao": "Ao longo dessa caminhada, tivemos a alegria de conhecer muitos artesãos e seus trabalhos. Essas conexões nos permitiram ampliar nossa variedade de produtos e valorizar ainda mais a arte de quem transforma talento e dedicação em peças especiais.\n\nAcreditamos que cada produto tem sua história e que valorizar o artesanato é também valorizar as pessoas e a cultura por trás de cada criação.",
+    "inspiracao": "Nos inspiramos nos desenhos da cerâmica e da palha, nas cores da caatinga e nas mulheres que passaram o ofício de geração em geração.",
     "marcos": [
       {
-        "ano": "1996",
-        "texto": "Começamos nossa trajetória conhecendo o ramo e adquirindo experiência trabalhando em outras lojas."
+        "ano": "2018",
+        "texto": "As primeiras peças de crochê e macramê."
       },
       {
-        "ano": "2011",
-        "texto": "Nasce a MM Artesanato, um sonho que se transforma em negócio próprio, construído com muito trabalho e dedicação."
+        "ano": "2021",
+        "texto": "Participamos da nossa primeira feira de artesanato."
       },
       {
-        "ano": "2026",
-        "texto": "Seguimos crescendo, renovando nossos produtos e valorizando o artesanato, sempre buscando oferecer o melhor aos nossos clientes."
+        "ano": "2024",
+        "texto": "Abrimos a loja na Galeria do Cajueiro."
       }
     ],
-    "assinatura": "Equipe MM Artesanato — uma história de trabalho, transformação e amor pelo que fazemos."
+    "assinatura": "Equipe MM Artesanato"
   }
 }

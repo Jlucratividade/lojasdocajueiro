@@ -400,6 +400,7 @@ function renderApp() {
     <div class="ttl"><small>${esc(LOJA.galeria)}</small><strong>${esc(LOJA.nome)}</strong></div>
     <button class="ib-top" data-k="menu" aria-label="Mais opções">${I('more')}</button>
   </header>
+  <div data-instalar-faixa hidden></div>
 
   <div class="cover" data-bg="${esc(bg(LOJA.imagens?.fachada, 0))}" role="img" aria-label="Fachada de ${esc(LOJA.nome)}"></div>
 
@@ -433,6 +434,7 @@ function renderApp() {
     <div style="margin-top:8px">${esc(SITE.nome)} · ${esc(SITE.dominio)}</div>
   </footer>`;
   applyBg($('#app'));
+  if (window.PWA) PWA.atualizar();
   atualizaChip();
   initShow();
 }
