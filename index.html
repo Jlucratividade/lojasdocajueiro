@@ -485,6 +485,7 @@ async function iniciar() {
       const r = await fetch(`parceiros/${slug}/loja.json`, { cache:'no-cache' });
       if (!r.ok) return;
       const lj = await r.json();
+      if (!l.imagem && lj.imagens && lj.imagens.perfil) l.imagem = lj.imagens.perfil;   // foto de perfil: se o lojas.json não tiver, usa a do loja.json (a mesma da página da loja)
       l._destaque = destaqueVigente(lj) || (previaPlano() === 'pago');
       l._catalogo = contratoEm(lj, 'catalogo').vigente;      // selo "Catálogo disponível": só com o contrato do catálogo vigente
       l._selos = selosHtml(lj);                               // "Junto ao Cajueiro" e "Endereço verificado", se vigentes

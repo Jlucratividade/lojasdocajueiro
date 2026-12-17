@@ -1,8 +1,16 @@
 /* Service worker da Galeria do Cajueiro.
    Com internet, busca sempre na rede (preços e contratos nunca ficam velhos) e guarda uma cópia.
    Sem internet, usa a cópia. Rádio e sites de fora não são interceptados.
-   Arquivo novo em ESQUELETO? Aumente o número de CACHE. */
+   Arquivo novo em ESQUELETO? Aumente o número de CACHE.
+
+   Imagens do Cloudinary: depois da primeira vez, ficam guardadas no aparelho por IMG_HORAS e não
+   são pedidas de novo ao Cloudinary (economiza a cota dele). O endereço de cada imagem leva a versão
+   (/v123.../), então foto trocada = endereço novo = baixa de novo na hora. */
 const CACHE = 'cajueiro-v4';
+const IMG = 'imagens-cajueiro-v1';      // fora do prefixo "cajueiro-": o "activate" não apaga ao subir o CACHE
+const IMG_HOSTS = ['res.cloudinary.com'];
+const IMG_HORAS = 24 * 7;               // por quanto tempo a cópia vale sem perguntar ao Cloudinary (mínimo desejado: 24)
+const IMG_MAX = 200;                    // máximo de imagens guardadas; as mais antigas saem primeiro
 const ESQUELETO = [
   "./",
   "index.html",
@@ -54,9 +62,40 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
   await self.clients.claim();
 })()));
 
+async function guardarImagem(cache, chave, resp) {
+  await cache.put(chave, resp);
+  const todas = await cache.keys();
+  for (const k of todas.slice(0, Math.max(0, todas.length - IMG_MAX))) await cache.delete(k);
+}
+
+/* cópia fresca → usa sem ir à rede; vencida ou ausente → busca e renova; sem internet → usa a vencida */
+async function imagem(e, req) {
+  const cache = await caches.open(IMG);
+  const chave = req.url;
+  const guardada = await cache.match(chave);
+  const idade = guardada ? Date.now() - Number(guardada.headers.get('x-guardado-em') || 0) : Infinity;
+  if (guardada && idade < IMG_HORAS * 36e5) return guardada;
+  try {
+    /* mode "cors": a resposta pode ser lida e guardada sem o peso de uma resposta "opaca" na cota */
+    const resp = await fetch(chave, { mode: 'cors', credentials: 'omit' });
+    if (resp.ok) {
+      const copia = resp.clone();
+      e.waitUntil(copia.blob().then(b => guardarImagem(cache, chave, new Response(b, {
+        status: 200,
+        headers: { 'content-type': resp.headers.get('content-type') || 'image/jpeg', 'x-guardado-em': String(Date.now()) }
+      }))));
+    }
+    return resp;
+  } catch (_) {
+    if (guardada) return guardada;
+    try { return await fetch(req); } catch (__) { return Response.error(); }   // sem CORS ou sem rede: pedido original
+  }
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || req.headers.has('range') || ['audio', 'video'].includes(req.destination)) return;
+  if (req.destination === 'image' && IMG_HOSTS.includes(new URL(req.url).hostname)) { e.respondWith(imagem(e, req)); return; }
   if (new URL(req.url).origin !== location.origin) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
