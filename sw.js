@@ -6,7 +6,7 @@
    Imagens do Cloudinary: depois da primeira vez, ficam guardadas no aparelho por IMG_HORAS e não
    são pedidas de novo ao Cloudinary (economiza a cota dele). O endereço de cada imagem leva a versão
    (/v123.../), então foto trocada = endereço novo = baixa de novo na hora. */
-const CACHE = 'cajueiro-v4';
+const CACHE = 'cajueiro-v5';
 const IMG = 'imagens-cajueiro-v1';      // fora do prefixo "cajueiro-": o "activate" não apaga ao subir o CACHE
 const IMG_HOSTS = ['res.cloudinary.com'];
 const IMG_HORAS = 24 * 7;               // por quanto tempo a cópia vale sem perguntar ao Cloudinary (mínimo desejado: 24)

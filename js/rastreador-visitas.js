@@ -4,11 +4,8 @@
     // 1. CONFIGURAÇÕES
     // ==========================================
 
-    const TOKEN = "9236468581:AAFkAIbmwcH0OoZC-p8PktFywgeTWDx9q94";
-    const CHAT_ID = "-5144197682";
-
-    const TELEGRAM_API =
-        `https://api.telegram.org/bot${TOKEN}/sendMessage`;
+    // O token do Telegram fica guardado no Worker da Cloudflare, nunca aqui.
+    const WORKER_URL = "https://cajueiro-telegram.jlucratividade.workers.dev/";
 
     const CACHE_KEY = "visita_geo_cache";
     const VISITOR_KEY = "visita_historico";
@@ -256,7 +253,7 @@ ${data}`;
     try {
 
         const resposta = await fetch(
-            TELEGRAM_API,
+            WORKER_URL,
             {
 
                 method: "POST",
@@ -267,11 +264,14 @@ ${data}`;
 
                 body: JSON.stringify({
 
-                    chat_id: CHAT_ID,
-
-                    text: mensagem,
-
-                    disable_web_page_preview: true
+                    url: url,
+                    id: visitanteID,
+                    contador: contador,
+                    anterior: visitanteAnterior,
+                    dispositivo: dispositivo,
+                    localizacao: localizacao,
+                    fuso: geo.fuso,
+                    data: data
 
                 })
 
@@ -296,8 +296,8 @@ ${data}`;
         } else {
 
             console.error(
-                "Erro Telegram:",
-                resultado.description
+                "Erro no envio da visita (Worker):",
+                resposta.status
             );
 
         }
