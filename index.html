@@ -196,6 +196,7 @@ button,input{font-family:inherit}
 <div class="toast" id="toast"></div>
 
 <script src="js/pwa.js"></script>
+<script src="js/avisos.js"></script>
 <script src="js/contratos.js"></script>
 <script>
 /* =====================================================================
@@ -506,8 +507,10 @@ async function iniciar() {
     (G._zap ? `<a href="${esc(waLink(G._zap, 'Olá! Quero anunciar na Galeria do Cajueiro.'))}" target="_blank" rel="noopener">Anuncie aqui</a>` : '') +
     (G.termos ? `<a href="${esc(G.termos)}">Termos de uso</a>` : '') +
     (G.politica ? `<a href="${esc(G.politica)}">Política de privacidade</a>` : '') +
-    '<a href="#" data-instalar hidden>Instalar app</a>';
+    '<a href="#" data-instalar hidden>Instalar app</a>' +
+    '<a href="#" data-avisos hidden>Ativar avisos</a>';
   PWA.atualizar();
+  if (window.AVISOS) AVISOS.atualizar();
   $('#nInicio').innerHTML = I('home') + 'Início';
   $('#nCats').innerHTML = I('grid') + 'Categorias';
   $('#nDest').innerHTML = I('star') + 'Destaques';

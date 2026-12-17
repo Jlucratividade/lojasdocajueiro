@@ -6,7 +6,7 @@
    Imagens do Cloudinary: depois da primeira vez, ficam guardadas no aparelho por IMG_HORAS e não
    são pedidas de novo ao Cloudinary (economiza a cota dele). O endereço de cada imagem leva a versão
    (/v123.../), então foto trocada = endereço novo = baixa de novo na hora. */
-const CACHE = 'cajueiro-v5';
+const CACHE = 'cajueiro-v6';
 const IMG = 'imagens-cajueiro-v1';      // fora do prefixo "cajueiro-": o "activate" não apaga ao subir o CACHE
 const IMG_HOSTS = ['res.cloudinary.com'];
 const IMG_HORAS = 24 * 7;               // por quanto tempo a cópia vale sem perguntar ao Cloudinary (mínimo desejado: 24)
@@ -36,6 +36,7 @@ const ESQUELETO = [
   "css/responsivo.css",
   "css/selos.css",
   "js/aviso.js",
+  "js/avisos.js",
   "js/comum.js",
   "js/contratos.js",
   "js/dados-legais.js",
@@ -107,5 +108,40 @@ self.addEventListener('fetch', e => {
       return (await cache.match(req)) || (await cache.match(req, { ignoreSearch: true })) ||
              (req.mode === 'navigate' && await cache.match('./')) || Response.error();
     }
+  })());
+});
+
+/* ===== Avisos (push) =====
+   O Worker só "toca a campainha" (push sem texto). Aqui o app pergunta qual é o aviso atual e mostra. */
+const URL_AVISO = 'https://cajueiro-push.jlucratividade.workers.dev/aviso';
+
+self.addEventListener('push', e => e.waitUntil((async () => {
+  let aviso = {};
+  try {
+    const r = await fetch(URL_AVISO, { cache: 'no-store' });
+    if (r.ok) aviso = await r.json();
+  } catch (_) {}
+  await self.registration.showNotification(aviso.titulo || 'Galeria do Cajueiro', {
+    body: aviso.texto || 'Tem novidade na Galeria. Toque para ver.',
+    icon: 'img/icone-192.png',
+    badge: 'img/icone-192.png',
+    tag: 'cajueiro-aviso',
+    data: { url: aviso.url || './' }
+  });
+})()));
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    let alvo = new URL('./', self.registration.scope).href;
+    try {
+      const u = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope);
+      if (u.origin === location.origin) alvo = u.href;      // só abre páginas do próprio site
+    } catch (_) {}
+    const janelas = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const j of janelas) {
+      if ('focus' in j) { await j.focus(); if ('navigate' in j) { try { await j.navigate(alvo); } catch (_) {} } return; }
+    }
+    await self.clients.openWindow(alvo);
   })());
 });
