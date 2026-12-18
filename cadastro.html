@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f5f4d">
-<title>Cadastre sua loja · Lojas do Cajueiro</title>
+<title>Cadastre seu negócio · Lojas do Cajueiro</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Cajueiro">
@@ -40,58 +40,41 @@ button,input,select,textarea{font-family:inherit}
 .top strong{display:block;font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib-top{background:none;border:0;color:#fff;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;cursor:pointer;text-decoration:none}
 .ib-top:active{background:rgba(255,255,255,.15)}
-.abas{display:flex;gap:8px;background:var(--bg);padding:8px 12px;border-bottom:1px solid var(--linha)}
-.aba{flex:1;text-align:center;padding:8px;border-radius:999px;background:#fff;border:1px solid var(--linha);font-size:13.5px;font-weight:600;text-decoration:none;color:var(--txt)}
-.aba.sel{background:var(--verde);border-color:var(--verde);color:#fff}
 
 .intro{margin:14px 12px 0;padding:14px;border-radius:18px;background:var(--verde-claro);color:var(--verde-esc)}
 .intro h1{margin:0 0 4px;font-size:19px;line-height:1.25}
 .intro p{margin:0;font-size:14px}
+.intro .gratis{display:inline-block;margin-top:10px;padding:5px 12px;border-radius:999px;background:#fff;font-size:13px;font-weight:600}
 
 .card{background:var(--card);border-radius:18px;margin:12px 12px 0;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .card h2{margin:0 0 2px;font-size:16px}
 .card .sub{margin:0 0 4px;font-size:13px;color:var(--mut)}
 .mut{color:var(--mut)}.peq{font-size:13px}
 
-label{display:block;font-size:13px;font-weight:600;margin:13px 0 5px}
-label .op{font-weight:400;color:var(--mut)}
+label,.lb{display:block;font-size:13px;font-weight:600;margin:13px 0 5px}
+label .op,.lb .op{font-weight:400;color:var(--mut)}
 input,textarea,select{width:100%;font:inherit;font-size:15px;padding:12px;border:1px solid #cdd5d1;border-radius:11px;background:#fff;color:var(--txt);min-height:46px}
 textarea{resize:vertical;min-height:84px}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--verde);outline-offset:-1px;border-color:transparent}
 input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="true"]{border-color:var(--erro);background:var(--erro-bg)}
+.chips[aria-invalid="true"]{outline:2px solid var(--erro);outline-offset:4px;border-radius:12px}
 .erro{color:var(--erro);font-size:13px;margin-top:5px;min-height:0}
 .erro:empty{display:none}
 .dica{font-size:12.5px;color:var(--mut);margin-top:4px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.trio{display:grid;grid-template-columns:90px 1fr;gap:10px}
+.rua{display:grid;grid-template-columns:1fr 92px;gap:10px}
 .cont{font-size:12px;color:var(--mut);text-align:right;margin-top:3px}
 
 /* opções em "chips" */
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.opc{position:relative}
+.opc{position:relative;margin:0}
 .opc input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
 .opc span{display:inline-flex;align-items:center;border:1px solid var(--linha);background:#fff;border-radius:999px;padding:9px 15px;font-size:14px;font-weight:500;cursor:pointer}
 .opc input:checked+span{background:var(--verde);border-color:var(--verde);color:#fff}
 .opc input:focus-visible+span{outline:2px solid var(--verde);outline-offset:2px}
-.opc{margin:0}
 
-/* horários */
-.dia{display:grid;grid-template-columns:1fr 104px 18px 104px;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid #eef1ef}
-.dia:last-of-type{border-bottom:0}
-.dia .nm{display:flex;align-items:center;gap:9px;margin:0;font-size:14.5px;font-weight:600;cursor:pointer}
-.dia .nm input{width:22px;height:22px;min-height:0;accent-color:var(--verde)}
-.dia input[type=time]{padding:8px 6px;min-height:42px;font-size:14px}
-.dia input[type=time]:disabled{opacity:.4}
-.dia .ate-l{text-align:center;color:var(--mut);font-size:13px}
 .fechado{display:flex;align-items:center;gap:9px;margin:12px 0 0;font-weight:500;font-size:14px;cursor:pointer}
 .fechado input{width:22px;height:22px;min-height:0;accent-color:var(--verde)}
-
-/* itens */
-.it{padding:12px 0;border-top:1px solid #eef1ef}
-.it:first-of-type{border-top:0}
-.it .n{display:block;font-size:12.5px;color:var(--mut);font-weight:600;margin-bottom:6px}
-.it input,.it select{margin-bottom:8px}
-.it .duo input{margin-bottom:0}
 
 /* botões */
 .btn{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;margin-top:14px;padding:14px;border:0;border-radius:14px;background:var(--verde);color:#fff;font-weight:600;font-size:15px;text-decoration:none;cursor:pointer;min-height:50px}
@@ -99,31 +82,20 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 .btn.sec{background:var(--verde-claro);color:var(--verde-esc)}
 .btn.wa{background:var(--wa)}
 .btn:active{filter:brightness(.92)}
-.btn:focus-visible,.aba:focus-visible,.ib-top:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+.btn:focus-visible,.ib-top:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
 .lnk{display:block;width:100%;text-align:center;background:none;border:0;padding:12px 0 0;font-size:14px;color:var(--verde);text-decoration:underline;cursor:pointer}
-.mini{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--verde);background:#fff;color:var(--verde);border-radius:999px;padding:7px 13px;font-weight:600;font-size:13px;cursor:pointer;margin-top:10px}
+.mini{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--verde);background:#fff;color:var(--verde);border-radius:999px;padding:7px 13px;font-weight:600;font-size:13px;cursor:pointer;margin-top:12px}
+.mini svg{width:16px;height:16px}
+.pin-st{display:inline-block;margin-left:8px;font-size:13px;color:var(--verde-txt);font-weight:600}
 
 .aceite{display:flex;gap:10px;align-items:flex-start;margin:6px 0 0;font-weight:400;font-size:14px;cursor:pointer}
 .aceite input{width:22px;height:22px;min-height:0;margin-top:1px;accent-color:var(--verde);flex:none}
 .aviso{font-size:12.5px;color:var(--mut);margin:12px 0 0}
 
-/* revisão */
-.rev dl{margin:8px 0 0}
-.rev dt{font-size:12px;font-weight:600;color:var(--mut);margin-top:10px}
-.rev dd{margin:1px 0 0;font-size:14.5px;overflow-wrap:anywhere}
+/* tela final */
 details{margin-top:12px;border:1px solid var(--linha);border-radius:12px;padding:10px 12px}
 summary{cursor:pointer;font-weight:600;font-size:14px}
-pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6;border-radius:10px;padding:10px;margin:8px 0 0;max-height:240px;overflow:auto}
-.alerta{margin-top:12px;padding:10px 12px;border-radius:12px;background:#fff6e0;color:#6b4a00;font-size:13.5px}
-
-/* planos */
-.plano{border:1px solid var(--linha);border-radius:16px;padding:14px;margin-top:12px}
-.plano.pago{border-color:var(--verde);background:#f5fbf7}
-.plano h3{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.plano h3 small{font-weight:500;color:var(--mut);font-size:12.5px}
-.plano ul{margin:0;padding:0;list-style:none}
-.plano li{display:flex;gap:9px;padding:4px 0;font-size:14px}
-.plano li svg{width:18px;height:18px;color:var(--verde-txt);margin-top:2px}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6;border-radius:10px;padding:10px;margin:8px 0 0;max-height:260px;overflow:auto}
 
 .toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:#1c2421;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -137,138 +109,118 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
   <div class="sticky-top">
     <header class="top">
       <a class="ib-top" href="index.html" aria-label="Voltar para o início" id="voltar"></a>
-      <div class="ttl"><small>Lojas do Cajueiro</small><strong>Cadastre sua loja</strong></div>
+      <div class="ttl"><small>Lojas do Cajueiro</small><strong>Cadastre seu negócio</strong></div>
     </header>
-    <nav class="abas" aria-label="Seções">
-      <a class="aba sel" href="#cadastro" id="abaCad">Cadastro grátis</a>
-      <a class="aba" href="#planos" id="abaPla">Planos</a>
-    </nav>
   </div>
 
   <main>
     <section id="cadastro" aria-labelledby="tCad">
-      <div class="intro">
-        <h1 id="tCad">Sua loja na internet, de graça</h1>
-        <p>Preencha os dados abaixo. No final, o texto já sai pronto para você enviar à nossa equipe pelo WhatsApp. Leva uns 5 minutos.</p>
+      <div class="intro" id="intro">
+        <h1 id="tCad">Cadastre seu negócio em 1 minuto</h1>
+        <p>Preencha o essencial e envie pelo WhatsApp. O resto, a nossa equipe organiza.</p>
+        <p class="gratis">Por enquanto, estamos aceitando apenas cadastros gratuitos.</p>
       </div>
 
       <form id="form" novalidate autocomplete="off">
 
-        <!-- 1 -->
+        <!-- Seu negócio -->
         <div class="card">
-          <h2>1. Sobre a sua loja</h2>
-          <label for="nome">Nome da loja *</label>
-          <input id="nome" name="nome" maxlength="60" placeholder="Ex.: MM Artesanato" autocomplete="organization">
+          <h2>Seu negócio</h2>
+          <label for="nome">Nome do estabelecimento *</label>
+          <input id="nome" name="nome" maxlength="50" placeholder="Ex.: Lanchonete do Zé" autocomplete="organization">
           <div class="erro" id="e-nome" role="alert"></div>
 
-          <label for="slogan">Frase de efeito <span class="op">(opcional)</span></label>
-          <input id="slogan" name="slogan" maxlength="60" placeholder="Ex.: Feito à mão com amor">
+          <label for="categoria">Categoria *</label>
+          <select id="categoria" name="categoria"><option value="">Escolha…</option></select>
+          <div class="erro" id="e-categoria" role="alert"></div>
 
-          <label for="descricao">Conte em poucas palavras o que a sua loja faz <span class="op">(opcional)</span></label>
-          <textarea id="descricao" name="descricao" maxlength="300" placeholder="Ex.: Peças artesanais de cerâmica, macramê e crochê, feitas à mão aqui na região."></textarea>
-          <div class="cont"><span id="cDesc">0</span>/300</div>
-        </div>
-
-        <!-- 2 -->
-        <div class="card">
-          <h2>2. Contato e endereço</h2>
-          <label for="whatsapp">WhatsApp da loja *</label>
-          <input id="whatsapp" name="whatsapp" inputmode="tel" maxlength="16" placeholder="(84) 90000-0000" autocomplete="tel">
-          <div class="dica">É o número que os clientes vão usar para falar com você.</div>
-          <div class="erro" id="e-whatsapp" role="alert"></div>
-
-          <label for="logradouro">Rua / avenida <span class="op">(opcional)</span></label>
-          <input id="logradouro" name="logradouro" maxlength="80" placeholder="Ex.: Rua das Flores" autocomplete="address-line1">
-          <div class="trio">
-            <div><label for="numero">Número</label><input id="numero" name="numero" maxlength="10" placeholder="123"></div>
-            <div><label for="bairro">Bairro</label><input id="bairro" name="bairro" maxlength="50" placeholder="Centro"></div>
+          <div id="subBox" hidden>
+            <label for="sub">Subcategoria <span class="op">(opcional)</span></label>
+            <select id="sub" name="sub"></select>
           </div>
-          <div class="trio">
-            <div><label for="uf">UF *</label>
-              <select id="uf" name="uf"><option value="">—</option></select></div>
-            <div><label for="cidade">Cidade *</label><input id="cidade" name="cidade" maxlength="50" placeholder="Ex.: João Câmara" autocomplete="address-level2"></div>
+        </div>
+
+        <!-- Onde fica -->
+        <div class="card">
+          <h2>Onde fica</h2>
+          <div class="lb" id="lbBairro">Bairro *</div>
+          <div class="chips" id="bairro" role="radiogroup" aria-labelledby="lbBairro"></div>
+          <div class="erro" id="e-bairro" role="alert"></div>
+
+          <div class="rua">
+            <div>
+              <label for="rua">Rua ou avenida *</label>
+              <input id="rua" name="rua" list="ruas" maxlength="50" placeholder="Comece a digitar…" autocomplete="off">
+            </div>
+            <div>
+              <label for="numero">Número</label>
+              <input id="numero" name="numero" maxlength="8" placeholder="S/N" inputmode="text">
+            </div>
           </div>
-          <div class="erro" id="e-cidade" role="alert"></div>
-          <label for="cep">CEP <span class="op">(opcional)</span></label>
-          <input id="cep" name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code">
-          <label for="referencia">Ponto de referência <span class="op">(opcional)</span></label>
-          <input id="referencia" name="referencia" maxlength="90" placeholder="Ex.: Em frente à praça, dentro da galeria, loja 07">
+          <datalist id="ruas"></datalist>
+          <div class="erro" id="e-rua" role="alert"></div>
+          <div class="dica">Parnamirim, RN. Não achou sua rua na lista? É só digitar.</div>
+
+          <button type="button" class="mini" id="pin"></button><span class="pin-st" id="pinSt" role="status"></span>
         </div>
 
-        <!-- 3 -->
+        <!-- Contato e horário -->
         <div class="card">
-          <h2>3. Horário de funcionamento</h2>
-          <p class="sub">Marque os dias em que a loja abre. A página mostra "aberta agora" ou "fechada" automaticamente.</p>
-          <div id="dias"></div>
-          <div class="erro" id="e-horarios" role="alert"></div>
-          <button type="button" class="mini" id="copiarSeg">Copiar o horário de segunda para os outros dias abertos</button>
-          <label class="fechado"><input type="checkbox" id="semHorario" name="semHorario"> Prefiro não informar horários</label>
+          <h2>Contato e horário</h2>
+          <label for="tel">Telefone ou WhatsApp *</label>
+          <input id="tel" name="tel" inputmode="tel" maxlength="16" placeholder="(84) 90000-0000" autocomplete="tel">
+          <label class="fechado"><input type="checkbox" id="temZap" checked> Este número tem WhatsApp</label>
+          <div class="erro" id="e-tel" role="alert"></div>
+
+          <div class="lb" id="lbHor">Horário de funcionamento <span class="op">(opcional)</span></div>
+          <div class="chips" id="horario" role="radiogroup" aria-labelledby="lbHor">
+            <label class="opc"><input type="radio" name="hor" value="nao" checked><span>Prefiro não informar</span></label>
+            <label class="opc"><input type="radio" name="hor" value="segsex"><span>Seg a Sex</span></label>
+            <label class="opc"><input type="radio" name="hor" value="segsab"><span>Seg a Sáb</span></label>
+            <label class="opc"><input type="radio" name="hor" value="todos"><span>Todos os dias</span></label>
+            <label class="opc"><input type="radio" name="hor" value="outro"><span>Outro</span></label>
+          </div>
+          <div class="duo" id="horHoras" hidden>
+            <div><label for="abre">Abre às</label><input type="time" id="abre" value="08:00"></div>
+            <div><label for="fecha">Fecha às</label><input type="time" id="fecha" value="18:00"></div>
+          </div>
+          <div id="horTexto" hidden>
+            <label for="horOutro">Escreva o horário</label>
+            <input id="horOutro" maxlength="80" placeholder="Ex.: Seg a Sex 8h às 18h, Sáb 8h às 12h">
+          </div>
+          <div class="erro" id="e-horario" role="alert"></div>
         </div>
 
-        <!-- 4 -->
+        <!-- Opcional -->
         <div class="card">
-          <h2>4. Redes sociais <span class="mut peq">(opcional)</span></h2>
+          <h2>Quer contar mais? <span class="mut peq">(opcional)</span></h2>
+          <label for="descricao">Descrição do estabelecimento</label>
+          <textarea id="descricao" name="descricao" maxlength="160" placeholder="Ex.: Lanches, sucos e açaí, a poucos passos da praia."></textarea>
+          <div class="cont"><span id="cDesc">0</span>/160</div>
+
           <label for="instagram">Instagram</label>
-          <input id="instagram" name="instagram" maxlength="80" placeholder="@suaLoja" autocapitalize="none">
-          <label for="facebook">Facebook <span class="op">(cole o link completo da página)</span></label>
-          <input id="facebook" name="facebook" maxlength="200" placeholder="Link da página (se já tiver uma)" autocapitalize="none" inputmode="url">
-          <div class="dica">Só preencha se a página já existir. Copie o endereço direto do Facebook.</div>
-          <div class="erro" id="e-facebook" role="alert"></div>
-        </div>
-
-        <!-- 5 -->
-        <div class="card">
-          <h2>5. O que você oferece</h2>
-          <p class="sub">No plano grátis a lista tem até 5 itens, só com texto (sem fotos). Pode deixar em branco o que não usar.</p>
-          <div class="chips" role="radiogroup" aria-label="Tipo de oferta">
-            <label class="opc"><input type="radio" name="tipo" value="produto" checked><span>Produtos</span></label>
-            <label class="opc"><input type="radio" name="tipo" value="servico"><span>Serviços</span></label>
-            <label class="opc"><input type="radio" name="tipo" value="ambos"><span>Os dois</span></label>
-          </div>
-          <div id="itens"></div>
-          <datalist id="cats"></datalist>
-          <div class="erro" id="e-itens" role="alert"></div>
+          <input id="instagram" name="instagram" maxlength="30" placeholder="@seunegocio" autocapitalize="none" autocorrect="off">
+          <div class="erro" id="e-instagram" role="alert"></div>
         </div>
 
         <!-- envio -->
         <div class="card">
           <label class="aceite"><input type="checkbox" id="aceite" name="aceite">
-            <span>Li e concordo com os <a href="/termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="/politica.html" target="_blank" rel="noopener">Política de privacidade</a>. Autorizo usar estes dados para montar a página da minha loja.</span></label>
+            <span>Li e concordo com os <a href="/termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="/politica.html" target="_blank" rel="noopener">Política de privacidade</a>. Autorizo usar estes dados para montar a página do meu negócio.</span></label>
           <div class="erro" id="e-aceite" role="alert"></div>
-          <p class="aviso" id="avisoCustos">Alterações na página ou a retirada do ar podem ter custos. O valor, se houver, será combinado com você pelo WhatsApp antes de qualquer serviço.</p>
-          <button type="submit" class="btn">Revisar e enviar</button>
-          <button type="button" class="lnk" id="limpar">Limpar tudo e começar de novo</button>
+          <p class="aviso">Alterações na página ou a retirada do ar podem ter custos. O valor, se houver, será combinado com você pelo WhatsApp antes de qualquer serviço.</p>
+          <button type="submit" class="btn wa" id="btnEnviar"></button>
         </div>
       </form>
 
-      <!-- revisão (aparece depois de "Revisar e enviar") -->
-      <div class="card rev" id="revisao" hidden aria-labelledby="tRev">
-        <h2 id="tRev">Confira antes de enviar</h2>
-        <p class="sub">Se estiver tudo certo, toque em enviar. O WhatsApp abre com a mensagem pronta; é só confirmar o envio lá.</p>
-        <dl id="resumo"></dl>
-        <details><summary>Ver o texto que será enviado</summary><pre id="texto"></pre></details>
-        <div class="alerta" id="longo" hidden>A mensagem ficou grande. Ao tocar em enviar, ela será copiada e o WhatsApp abrirá vazio: <b>cole a mensagem</b> na conversa e envie.</div>
+      <!-- tela final (aparece depois de enviar) -->
+      <div class="card" id="pronto" hidden aria-labelledby="tPronto">
+        <h2 id="tPronto">Quase lá! Falta só enviar</h2>
+        <p class="sub">Abrimos o WhatsApp com a mensagem pronta. É só tocar em enviar lá. Se ele não abriu, use o botão abaixo.</p>
         <a class="btn wa" id="enviar" target="_blank" rel="noopener"></a>
         <button type="button" class="btn sec" id="copiar"></button>
+        <details><summary>Ver a mensagem (<span id="nChar">0</span> de 1000 caracteres)</summary><pre id="texto"></pre></details>
         <button type="button" class="lnk" id="editar">Voltar e editar</button>
-      </div>
-    </section>
-
-    <!-- planos -->
-    <section id="planos" aria-labelledby="tPla">
-      <div class="card">
-        <h2 id="tPla">Planos</h2>
-        <p class="sub">Comece grátis e, se quiser mais recursos, passe para o plano completo quando quiser.</p>
-
-        <div class="plano">
-          <h3>Grátis <small>só texto</small></h3>
-          <ul id="listaGratis"></ul>
-        </div>
-        <div class="plano pago">
-          <h3>Completo <small>valor combinado pelo WhatsApp</small></h3>
-          <ul id="listaPago"></ul>
-          <a class="btn wa" id="querPago" target="_blank" rel="noopener"></a>
-        </div>
       </div>
     </section>
   </main>
@@ -278,16 +230,8 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
 
 <script>
 /* WhatsApp mascarado (idêntico ao de js/comum.js e paginas/index.html: se mudar um, mude os três).
-   O JSON gerado aqui leva o número do lojista mascarado, nunca em claro. */
+   Aqui só é usado para ler o número da equipe. */
 const _CHAVE_ZAP = 'cajueiro';
-const _so = s => String(s ?? '').replace(/\D/g, '');
-function mascararZap(num) {
-  const d = _so(num); if (!d) return '';
-  const L = i => String.fromCharCode(97 + i);
-  const corpo = [...d].map((c, i) => L((+c + _CHAVE_ZAP.charCodeAt(i % _CHAVE_ZAP.length) + i) % 26)).join('');
-  const conf = [...d].reduce((s, c, i) => s + (+c) * (i + 1), 0) % 26;
-  return corpo + L(conf);
-}
 function desmascararZap(txt) {                    // devolve só dígitos, ou '' se o texto for inválido
   const t = String(txt ?? '').trim().toLowerCase();
   if (!/^[a-z]{11,}$/.test(t)) return '';
@@ -306,14 +250,29 @@ function desmascararZap(txt) {                    // devolve só dígitos, ou ''
    ===================================================================== */
 const WHATSAPP_EQUIPE_MASCARADO = 'azmukowujisepw';   // número que recebe os cadastros, mascarado (mesmo valor de "site.whatsapp" no loja.json)
 const WHATSAPP_EQUIPE = desmascararZap(WHATSAPP_EQUIPE_MASCARADO);
-const MAX_ITENS = 5;                       // limite do plano grátis
-const LIMITE_LINK = 5500;                  // acima disso o link do WhatsApp pode falhar: a mensagem vai pela área de transferência
+const LIMITE_MSG = 1000;                   // limite de caracteres da mensagem enviada pelo WhatsApp
 
-const GRATIS = ['Página da loja com nome, endereço e mapa', 'Horário de funcionamento (aberta agora / fechada)', 'Botão de WhatsApp e redes sociais',
-  `Catálogo com até ${MAX_ITENS} itens (nome, preço e categoria)`, 'Página "Nossa história" e página de links para divulgar'];
-const PAGO = ['Tudo do plano grátis', 'Fotos da fachada, do perfil e dos produtos', 'Até 100 produtos',
-  'Loja virtual com carrinho e pedido pelo WhatsApp', 'Atendente virtual que responde dúvidas dos clientes', 'Webrádio com os produtos passando na tela',
-  'Agendamento de horário, vídeo e região de entrega'];
+const BAIRROS = ['Pirangi do Norte', 'Pirangi do Sul'];
+
+/* Categorias e subcategorias. Edite à vontade: a primeira linha de cada item é a categoria,
+   a lista é a subcategoria (pode ficar vazia). */
+const CATEGORIAS = {
+  'Alimentação': ['Restaurante', 'Lanchonete', 'Pizzaria', 'Padaria e confeitaria', 'Açaí e sorvetes', 'Bar e petiscaria', 'Outro'],
+  'Mercado e conveniência': ['Mercadinho', 'Hortifruti', 'Açougue e peixaria', 'Distribuidora de bebidas', 'Outro'],
+  'Hospedagem': ['Pousada', 'Hotel', 'Casa de temporada', 'Outro'],
+  'Praia e passeios': ['Passeio de buggy', 'Passeio de barco', 'Escola de surf', 'Aluguel de equipamentos', 'Outro'],
+  'Moda e artesanato': ['Roupas e calçados', 'Moda praia', 'Artesanato', 'Presentes e lembranças', 'Outro'],
+  'Beleza e saúde': ['Salão de beleza', 'Barbearia', 'Clínica e consultório', 'Farmácia', 'Academia e esportes', 'Outro'],
+  'Automotivo': ['Oficina', 'Posto', 'Lava-jato', 'Outro'],
+  'Serviços': ['Reparos e obras', 'Limpeza', 'Transporte', 'Imobiliária', 'Outro'],
+  'Outros': []
+};
+
+/* Lista de ruas para o autocompletar (Pirangi do Norte e do Sul).
+   Cole aqui os nomes, entre aspas e separados por vírgula. Vazia, o campo funciona como texto livre. */
+const RUAS = [
+  // 'Avenida Exemplo',
+];
 
 /* =====================================================================
    UTILITÁRIOS
@@ -321,58 +280,16 @@ const PAGO = ['Tudo do plano grátis', 'Fotos da fachada, do perfil e dos produt
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const so = s => String(s ?? '').replace(/\D/g, '');
 const ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const IC = {
   seta: '<line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>',
-  check: '<polyline points="20 6 9 17 4 12"/>',
   wa: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/>',
-  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  pin: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>'
 };
 let _t; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(_t); _t = setTimeout(() => t.classList.remove('on'), 2400); }
 
-const DIAS = [['seg','Segunda-feira'],['ter','Terça-feira'],['qua','Quarta-feira'],['qui','Quinta-feira'],['sex','Sexta-feira'],['sab','Sábado'],['dom','Domingo']];
-const UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
-const FUSO = { AC:'America/Rio_Branco', AM:'America/Manaus', RO:'America/Porto_Velho', RR:'America/Boa_Vista', MT:'America/Cuiaba', MS:'America/Campo_Grande',
-  PA:'America/Belem', AP:'America/Belem', MA:'America/Fortaleza', PI:'America/Fortaleza', CE:'America/Fortaleza', RN:'America/Fortaleza', PB:'America/Fortaleza',
-  PE:'America/Recife', AL:'America/Maceio', SE:'America/Maceio', BA:'America/Bahia', TO:'America/Araguaina' };   // os demais estados: America/Sao_Paulo
-
-/* =====================================================================
-   MONTAR A TELA
-   ===================================================================== */
-function montar() {
-  $('#voltar').innerHTML = ic(IC.seta);
-  $('#uf').innerHTML += UFS.map(u => `<option>${u}</option>`).join('');
-  $('#uf').value = 'RN';
-  $('#dias').innerHTML = DIAS.map(([k, nome], i) => `
-    <div class="dia" data-d="${k}">
-      <label class="nm"><input type="checkbox" name="${k}_ab" ${i < 5 ? 'checked' : ''}> ${nome}</label>
-      <input type="time" name="${k}_de" value="08:00" aria-label="${nome}: abre às">
-      <span class="ate-l">às</span>
-      <input type="time" name="${k}_ate" value="17:00" aria-label="${nome}: fecha às">
-    </div>`).join('');
-  $('#itens').innerHTML = Array.from({ length: MAX_ITENS }, (_, i) => `
-    <div class="it">
-      <span class="n">Item ${i + 1}</span>
-      <input name="i${i}_nome" maxlength="60" placeholder="Nome (ex.: Bolsa de palha)" aria-label="Item ${i + 1}: nome">
-      <select name="i${i}_tipo" class="tipo" aria-label="Item ${i + 1}: é produto ou serviço?" hidden>
-        <option value="produto">Produto</option><option value="servico">Serviço</option></select>
-      <div class="duo">
-        <input name="i${i}_preco" inputmode="decimal" maxlength="12" placeholder="Preço (ex.: 129,90)" aria-label="Item ${i + 1}: preço">
-        <input name="i${i}_cat" list="cats" maxlength="30" placeholder="Categoria" aria-label="Item ${i + 1}: categoria">
-      </div>
-      <div class="erro" id="e-i${i}" role="alert"></div>
-    </div>`).join('');
-  $('#listaGratis').innerHTML = GRATIS.map(t => `<li>${ic(IC.check)}<span>${esc(t)}</span></li>`).join('');
-  $('#listaPago').innerHTML = PAGO.map(t => `<li>${ic(IC.check)}<span>${esc(t)}</span></li>`).join('');
-  $('#querPago').innerHTML = ic(IC.wa) + ' Quero conhecer o plano completo';
-  $('#querPago').href = `https://wa.me/${WHATSAPP_EQUIPE}?text=${encodeURIComponent('Olá! Gostaria de conhecer o plano completo das Lojas do Cajueiro.')}`;
-  $('#copiar').innerHTML = ic(IC.copy) + ' Copiar a mensagem';
-  tiposVisiveis(); atualizarSemHorario(); atualizarDias();
-}
-
-/* ---- máscaras ---- */
 function mascaraTel(v) {
   const d = so(v).slice(0, 11);
   if (d.length <= 2) return d ? `(${d}` : '';
@@ -380,175 +297,113 @@ function mascaraTel(v) {
   if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
-const mascaraCep = v => { const d = so(v).slice(0, 8); return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d; };
+const handleInsta = s => { const h = s.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').replace(/^@/, ''); return /^[A-Za-z0-9._]{1,30}$/.test(h) ? h : ''; };
+const fmtHora = t => { const [h, m] = t.split(':'); return (+h) + 'h' + (m === '00' ? '' : m); };
+const DIAS_TXT = { segsex: 'Seg a Sex', segsab: 'Seg a Sáb', todos: 'Todos os dias' };
 
-/* ---- comportamento dos campos ---- */
-function atualizarDias() {
-  $$('.dia').forEach(l => { const on = $('[name$="_ab"]', l).checked; $$('input[type=time]', l).forEach(t => t.disabled = !on || $('#semHorario').checked); });
+/* =====================================================================
+   MONTAR A TELA
+   ===================================================================== */
+function montar() {
+  $('#voltar').innerHTML = ic(IC.seta);
+  $('#categoria').innerHTML += Object.keys(CATEGORIAS).map(c => `<option>${esc(c)}</option>`).join('');
+  $('#bairro').innerHTML = BAIRROS.map(b => `<label class="opc"><input type="radio" name="bairro" value="${esc(b)}"><span>${esc(b)}</span></label>`).join('');
+  $('#ruas').innerHTML = RUAS.map(r => `<option value="${esc(r)}">`).join('');
+  $('#pin').innerHTML = ic(IC.pin) + ' Marcar minha localização';
+  $('#btnEnviar').innerHTML = ic(IC.wa) + ' Enviar pelo WhatsApp';
+  $('#copiar').innerHTML = ic(IC.copy) + ' Copiar a mensagem';
 }
-function atualizarSemHorario() {
-  const sem = $('#semHorario').checked;
-  $$('.dia').forEach(l => { $('[name$="_ab"]', l).disabled = sem; });
-  $('#copiarSeg').disabled = sem; atualizarDias();
+
+function atualizarSub() {
+  const subs = CATEGORIAS[$('#categoria').value] || [];
+  $('#subBox').hidden = !subs.length;
+  $('#sub').innerHTML = subs.length ? '<option value="">Escolher depois</option>' + subs.map(s => `<option>${esc(s)}</option>`).join('') : '';
 }
-function tiposVisiveis() {
-  const t = $('[name=tipo]:checked').value;
-  $$('.tipo').forEach(s => { s.hidden = t !== 'ambos'; if (t !== 'ambos') s.value = t; });
+function atualizarHorario() {
+  const h = $('[name=hor]:checked').value;
+  $('#horHoras').hidden = !DIAS_TXT[h];
+  $('#horTexto').hidden = h !== 'outro';
 }
-function atualizarCats() {
-  const cs = [...new Set($$('[name$="_cat"]').map(i => i.value.trim()).filter(Boolean))];
-  $('#cats').innerHTML = cs.map(c => `<option value="${esc(c)}">`).join('');
+
+/* localização opcional (um toque, para quem está no local) */
+let LOC = null;
+function marcarLocalizacao() {
+  if (!navigator.geolocation) { toast('Este aparelho não permite marcar a localização'); return; }
+  $('#pinSt').textContent = 'Buscando…';
+  navigator.geolocation.getCurrentPosition(p => {
+    LOC = { lat: p.coords.latitude.toFixed(5), lon: p.coords.longitude.toFixed(5) };
+    $('#pinSt').textContent = '✓ Localização marcada';
+  }, () => {
+    $('#pinSt').textContent = '';
+    toast('Não consegui pegar a localização. Pode seguir sem ela.');
+  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
 }
 
 /* =====================================================================
-   LER O FORMULÁRIO → rascunho do loja.json
+   LER O FORMULÁRIO
    ===================================================================== */
-const slugDe = n => norm(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'loja';
-function prefixoCodigo(nome) {
-  const ws = nome.trim().split(/\s+/);
-  if (/^[A-Z0-9]{2,3}$/.test(ws[0])) return ws[0];                       // "MM Artesanato" → MM
-  const sig = norm(nome).split(/\s+/).filter(w => w.length > 2 && !['dos','das','para'].includes(w.toLowerCase()));
-  const l = (sig.length > 1 ? sig.slice(0, 2).map(w => w[0]).join('') : (sig[0] || 'LJ').slice(0, 2));
-  return l.toUpperCase().replace(/[^A-Z0-9]/g, '') || 'LJ';
-}
-function lerPreco(s) {
-  let t = String(s).replace(/[^\d.,]/g, ''); if (!t) return null;
-  if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.');
-  else if ((t.match(/\./g) || []).length > 1) t = t.replace(/\./g, '');
-  else if (/^\d{1,3}\.\d{3}$/.test(t)) t = t.replace('.', '');          // 1.500 → 1500
-  const n = parseFloat(t); return isFinite(n) && n > 0 ? Math.round(n * 100) / 100 : null;
-}
-const handleInsta = s => { let h = s.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').replace(/^@/, ''); return /^[A-Za-z0-9._]{1,30}$/.test(h) ? h : ''; };
-/* Facebook: só aceita o link COMPLETO que o lojista colou. Nunca monta endereço a partir de nome ou usuário,
-   porque um palpite pode apontar para uma página que não existe (ou que é de outra pessoa). */
-function urlFace(s) {
-  s = s.trim(); if (!s) return '';
-  const t = /^https?:\/\//i.test(s) ? s : (/^(www\.|m\.)?(facebook\.com|fb\.com|fb\.me)\//i.test(s) ? 'https://' + s : '');
-  try {
-    const u = new URL(t);
-    return /^([a-z0-9-]+\.)*(facebook\.com|fb\.com|fb\.me)$/i.test(u.hostname) && u.pathname.length > 1 ? u.href : '';
-  } catch { return ''; }
-}
-
 function coletar() {
   const v = id => ($('#' + id).value || '').trim().replace(/\s+/g, ' ');
-  const erros = {}; const marca = (id, msg) => { erros[id] = msg; };
+  const erros = {}; const marca = (id, msg) => { if (!erros[id]) erros[id] = msg; };
+  const d = {};
 
-  const nome = v('nome'); if (!nome) marca('nome', 'Informe o nome da loja.');
-  const zap = so($('#whatsapp').value).replace(/^0+/, '');
-  const zapLocal = zap.startsWith('55') && zap.length >= 12 ? zap.slice(2) : zap;
-  if (zapLocal.length < 10 || zapLocal.length > 11) marca('whatsapp', 'Informe o WhatsApp com DDD, por exemplo (84) 90000-0000.');
-  const cidade = v('cidade'), uf = $('#uf').value;
-  if (!cidade || !uf) marca('cidade', 'Informe a cidade e o estado (UF).');
+  d.nome = v('nome'); if (!d.nome) marca('nome', 'Informe o nome do estabelecimento.');
+  d.categoria = $('#categoria').value; if (!d.categoria) marca('categoria', 'Escolha a categoria.');
+  d.sub = $('#subBox').hidden ? '' : $('#sub').value;
+
+  const b = $('[name=bairro]:checked'); d.bairro = b ? b.value : '';
+  if (!d.bairro) marca('bairro', 'Escolha o bairro.');
+  d.rua = v('rua'); if (!d.rua) marca('rua', 'Informe a rua ou avenida.');
+  d.numero = v('numero');
+
+  const dig = so($('#tel').value).replace(/^0+/, '');
+  const local = dig.startsWith('55') && dig.length >= 12 ? dig.slice(2) : dig;
+  if (local.length < 10 || local.length > 11) marca('tel', 'Informe o telefone com DDD, por exemplo (84) 90000-0000.');
+  d.tel = mascaraTel(local); d.zap = $('#temZap').checked;
+
+  const h = $('[name=hor]:checked').value; d.horario = '';
+  if (h === 'outro') {
+    d.horario = v('horOutro');
+    if (!d.horario) marca('horario', 'Escreva o horário ou escolha "Prefiro não informar".');
+  } else if (DIAS_TXT[h]) {
+    const a = $('#abre').value, f = $('#fecha').value;
+    if (!a || !f) marca('horario', 'Informe a hora de abrir e a de fechar.');
+    else if (f <= a) marca('horario', 'A hora de fechar precisa ser depois da de abrir. Se passa da meia-noite, escolha "Outro".');
+    else d.horario = `${DIAS_TXT[h]}, ${fmtHora(a)} às ${fmtHora(f)}`;
+  }
+
+  d.desc = v('descricao');
+  d.insta = '';
+  if (v('instagram')) { d.insta = handleInsta(v('instagram')); if (!d.insta) marca('instagram', 'Digite só o @ do perfil, por exemplo @seunegocio.'); }
+  d.loc = LOC ? `https://maps.google.com/?q=${LOC.lat},${LOC.lon}` : '';
+
   if (!$('#aceite').checked) marca('aceite', 'Para enviar, é preciso concordar com os termos.');
-
-  /* horários */
-  let horarios;
-  if (!$('#semHorario').checked) {
-    horarios = {}; let abertos = 0;
-    for (const [k, nomeDia] of DIAS) {
-      const l = $(`.dia[data-d="${k}"]`);
-      if (!$('[name$="_ab"]', l).checked) { horarios[k] = null; continue; }
-      const de = $('[name$="_de"]', l).value, ate = $('[name$="_ate"]', l).value;
-      if (!de || !ate || de >= ate) { marca('horarios', `${nomeDia}: o horário de fechar precisa ser depois do de abrir.`); break; }
-      horarios[k] = [de, ate]; abertos++;
-    }
-    if (!abertos && !erros.horarios) marca('horarios', 'Marque pelo menos um dia de funcionamento ou escolha "Prefiro não informar horários".');
-  }
-
-  /* itens */
-  const tipoGeral = $('[name=tipo]:checked').value;
-  const itens = [];
-  for (let i = 0; i < MAX_ITENS; i++) {
-    const n = v(`itens`) && '' || ($(`[name="i${i}_nome"]`).value || '').trim().replace(/\s+/g, ' ');
-    const p = $(`[name="i${i}_preco"]`).value, c = ($(`[name="i${i}_cat"]`).value || '').trim();
-    const t = tipoGeral === 'ambos' ? $(`[name="i${i}_tipo"]`).value : tipoGeral;
-    if (!n && !p.trim() && !c) continue;
-    if (!n) { marca(`i${i}`, 'Falta o nome deste item.'); continue; }
-    const preco = lerPreco(p);
-    if (p.trim() && preco === null) { marca(`i${i}`, 'Não entendi o preço. Use números, por exemplo 129,90.'); continue; }
-    if (t === 'produto' && preco === null) { marca(`i${i}`, 'Informe o preço. Se varia, coloque o valor inicial.'); continue; }
-    itens.push({ n, preco, c: c || 'Outros', t });
-  }
-
-  /* monta o rascunho no formato do loja.json */
-  const pre = prefixoCodigo(nome), o = { slug: slugDe(nome), nome, contratos: {} };   // sem contratos = plano grátis; o dono do site preenche "contratos" quando a loja pagar
-  if (v('slogan')) o.slogan = v('slogan');
-  if (v('descricao')) { o.descricaoCurta = v('descricao'); o.descricao = v('descricao'); }
-  o.whatsapp = '55' + zapLocal;
-  o.fusoHorario = FUSO[uf] || 'America/Sao_Paulo';
-  const e = { logradouro: v('logradouro'), numero: v('numero'), bairro: v('bairro'), cidade, uf, cep: v('cep'), referencia: v('referencia') };
-  o.endereco = Object.fromEntries(Object.entries(e).filter(([, x]) => x));
-  if (horarios) o.horarios = horarios;
-  const redes = [];
-  const ig = handleInsta($('#instagram').value); if (ig) redes.push({ tipo: 'instagram', rotulo: '@' + ig, url: 'https://instagram.com/' + ig });
-  const fb = urlFace($('#facebook').value);
-  if (fb) redes.push({ tipo: 'facebook', rotulo: nome, url: fb });
-  else if (v('facebook')) marca('facebook', 'Não reconheci o link. Cole o endereço completo da sua página do Facebook ou deixe o campo em branco.');
-  o.redes = redes;                         // o WhatsApp não entra aqui: a página monta o link a partir do número mascarado
-  const prods = itens.filter(x => x.t === 'produto'), servs = itens.filter(x => x.t === 'servico');
-  const cats = [...new Set(itens.map(x => x.c))];
-  if (cats.length) o.categorias = cats;
-  if (prods.length) o.produtos = prods.map((x, i) => ({ codigo: `${pre}-${String(i + 1).padStart(3, '0')}`, nome: x.n, preco: x.preco, categoria: x.c, descricao: '', imagem: '' }));
-  if (servs.length) o.servicos = servs.map(x => ({ nome: x.n, ...(x.preco ? { preco: x.preco } : {}), categoria: x.c }));
-  o.imagens = { fachada: '', perfil: '' };
-  return { dados: o, erros, itens };
+  return { d, erros };
 }
 
 /* =====================================================================
-   MENSAGEM PARA O WHATSAPP
+   MENSAGEM PARA O WHATSAPP (no máximo LIMITE_MSG caracteres)
    ===================================================================== */
-function montarMensagem(o) {
-  const n = (o.produtos?.length || 0) + (o.servicos?.length || 0);
-  return `*Novo cadastro · plano grátis*\n` +
-    `Loja: ${o.nome}\n` +
-    `Cidade: ${o.endereco.cidade}/${o.endereco.uf}\n` +
-    `Itens: ${n}\n\n` +
-    `Dados para a página (copie o bloco abaixo):\n` +
-    '```' + JSON.stringify({ ...o, whatsapp: mascararZap(o.whatsapp) }) + '```';   // número mascarado no JSON
+function montarMensagem(d) {
+  const monta = desc => [
+    '*Novo cadastro grátis · Lojas do Cajueiro*',
+    `Estabelecimento: ${d.nome}`,
+    `Categoria: ${d.categoria}${d.sub ? ' › ' + d.sub : ''}`,
+    `Endereço: ${d.rua}, ${d.numero || 's/n'} – ${d.bairro}, Parnamirim/RN`,
+    `Contato: ${d.tel}${d.zap ? ' (WhatsApp)' : ''}`,
+    d.horario && `Horário: ${d.horario}`,
+    d.insta && `Instagram: @${d.insta}`,
+    desc && `Sobre: ${desc}`,
+    d.loc && `Localização: ${d.loc}`
+  ].filter(Boolean).join('\n');
+  let m = monta(d.desc);
+  if (m.length > LIMITE_MSG && d.desc) {               // não deve acontecer com os limites dos campos; é só segurança
+    const sobra = m.length - LIMITE_MSG;
+    m = monta(d.desc.slice(0, Math.max(0, d.desc.length - sobra - 1)).trim() + '…');
+  }
+  return m.slice(0, LIMITE_MSG);
 }
 const linkWa = txt => `https://wa.me/${WHATSAPP_EQUIPE}` + (txt ? `?text=${encodeURIComponent(txt)}` : '');
-
-function resumo(o) {
-  const R = [];
-  const linha = (t, d) => d && R.push(`<dt>${esc(t)}</dt><dd>${d}</dd>`);
-  linha('Loja', esc(o.nome) + (o.slogan ? ` · ${esc(o.slogan)}` : ''));
-  linha('Sobre', esc(o.descricaoCurta));
-  linha('WhatsApp', esc(mascaraTel(o.whatsapp.slice(2))));
-  const e = o.endereco;
-  linha('Endereço', esc([[e.logradouro, e.numero].filter(Boolean).join(', '), e.bairro, `${e.cidade}/${e.uf}`, e.cep && 'CEP ' + e.cep].filter(Boolean).join(' · ')) + (e.referencia ? `<br>${esc(e.referencia)}` : ''));
-  if (o.horarios) linha('Horários', DIAS.map(([k, nm]) => `${nm.replace('-feira', '')}: ${o.horarios[k] ? o.horarios[k][0] + ' às ' + o.horarios[k][1] : 'fechado'}`).map(esc).join('<br>'));
-  else linha('Horários', 'Não informar');
-  const redes = o.redes.filter(r => r.tipo !== 'whatsapp').map(r => esc(r.rotulo)); linha('Redes', redes.join(' · '));
-  const it = [...(o.produtos || []).map(p => `${p.nome} – R$ ${p.preco.toFixed(2).replace('.', ',')} (${p.categoria})`),
-              ...(o.servicos || []).map(s => `${s.nome}${s.preco ? ' – R$ ' + s.preco.toFixed(2).replace('.', ',') : ' – sob consulta'} (${s.categoria})`)];
-  linha('Itens', it.length ? it.map(esc).join('<br>') : 'Nenhum por enquanto');
-  return R.join('');
-}
-
-/* =====================================================================
-   RASCUNHO NO APARELHO (se o lojista fechar sem querer, não perde o que digitou)
-   ===================================================================== */
-const CH_RASC = 'cadastro:rascunho';
-function salvarRascunho() {
-  try {
-    const o = {}; $$('#form input, #form select, #form textarea').forEach(el => { if (!el.name && !el.id) return;
-      o[el.name || el.id] = (el.type === 'checkbox' || el.type === 'radio') ? (el.type === 'radio' ? (el.checked ? el.value : o[el.name]) : el.checked) : el.value; });
-    localStorage.setItem(CH_RASC, JSON.stringify(o));
-  } catch {}
-}
-function restaurarRascunho() {
-  let o; try { o = JSON.parse(localStorage.getItem(CH_RASC) || 'null'); } catch { o = null; }
-  if (!o) return;
-  $$('#form input, #form select, #form textarea').forEach(el => {
-    const k = el.name || el.id; if (!(k in o) || k === 'aceite') return;
-    if (el.type === 'radio') el.checked = (o[k] === el.value);
-    else if (el.type === 'checkbox') el.checked = !!o[k];
-    else el.value = o[k];
-  });
-  $('#cDesc').textContent = $('#descricao').value.length;
-  tiposVisiveis(); atualizarSemHorario(); atualizarCats();
-}
 
 /* =====================================================================
    EVENTOS
@@ -558,7 +413,7 @@ function mostrarErros(erros) {
   limparErros(); let primeiro = null;
   for (const [id, msg] of Object.entries(erros)) {
     const alvo = $('#e-' + id); if (alvo) alvo.textContent = msg;
-    const campo = $('#' + id) || $(`[name="${id}_nome"]`);
+    const campo = id === 'horario' ? ($('#horTexto').hidden ? $('#horHoras').hidden ? $('#horario') : $('#abre') : $('#horOutro')) : $('#' + id);
     if (campo) campo.setAttribute('aria-invalid', 'true');
     primeiro = primeiro || campo || alvo;
   }
@@ -572,57 +427,32 @@ async function copiarTexto(t) {
 }
 
 function iniciar() {
-  montar(); restaurarRascunho();
+  montar();
 
-  $('#whatsapp').addEventListener('input', e => { e.target.value = mascaraTel(e.target.value); });
-  $('#cep').addEventListener('input', e => { e.target.value = mascaraCep(e.target.value); });
+  $('#categoria').addEventListener('change', atualizarSub);
+  $('#tel').addEventListener('input', e => { e.target.value = mascaraTel(e.target.value); });
   $('#descricao').addEventListener('input', e => { $('#cDesc').textContent = e.target.value.length; });
-  $('#semHorario').addEventListener('change', atualizarSemHorario);
-  $('#dias').addEventListener('change', atualizarDias);
-  $('#itens').addEventListener('input', e => { if (e.target.name?.endsWith('_cat')) atualizarCats(); });
-  $$('[name=tipo]').forEach(r => r.addEventListener('change', tiposVisiveis));
-  $('#form').addEventListener('input', salvarRascunho); $('#form').addEventListener('change', salvarRascunho);
-
-  $('#copiarSeg').addEventListener('click', () => {
-    const s = $('.dia[data-d="seg"]'), de = $('[name$="_de"]', s).value, ate = $('[name$="_ate"]', s).value;
-    $$('.dia').forEach(l => { if (l !== s && $('[name$="_ab"]', l).checked) { $('[name$="_de"]', l).value = de; $('[name$="_ate"]', l).value = ate; } });
-    salvarRascunho(); toast('Horário copiado');
-  });
+  $$('[name=hor]').forEach(r => r.addEventListener('change', atualizarHorario));
+  $('#pin').addEventListener('click', marcarLocalizacao);
 
   $('#form').addEventListener('submit', ev => {
     ev.preventDefault();
-    const { dados, erros } = coletar();
+    const { d, erros } = coletar();
     if (Object.keys(erros).length) { mostrarErros(erros); toast('Confira os campos destacados'); return; }
     limparErros();
-    MSG = montarMensagem(dados);
-    const longo = linkWa(MSG).length > LIMITE_LINK;
-    $('#resumo').innerHTML = resumo(dados);
+    MSG = montarMensagem(d);
+    const link = linkWa(MSG);
     $('#texto').textContent = MSG;
-    $('#longo').hidden = !longo;
-    const env = $('#enviar'); env.innerHTML = ic(IC.wa) + ' Enviar pelo WhatsApp';
-    env.href = longo ? linkWa('') : linkWa(MSG);
-    env.dataset.longo = longo ? '1' : '';
-    $('#revisao').hidden = false; $('#form').hidden = true;
-    $('#revisao').scrollIntoView({ block: 'start' });
-  });
-
-  $('#enviar').addEventListener('click', async () => { if ($('#enviar').dataset.longo) { const ok = await copiarTexto(MSG); toast(ok ? 'Mensagem copiada: cole no WhatsApp' : 'Não consegui copiar: use o botão "Copiar a mensagem"'); } });
-  $('#copiar').addEventListener('click', async () => toast((await copiarTexto(MSG)) ? 'Mensagem copiada!' : 'Não foi possível copiar'));
-  $('#editar').addEventListener('click', () => { $('#revisao').hidden = true; $('#form').hidden = false; $('#form').scrollIntoView({ block: 'start' }); });
-  $('#limpar').addEventListener('click', () => {
-    if (!confirm('Apagar tudo o que você preencheu?')) return;
-    try { localStorage.removeItem(CH_RASC); } catch {}
-    $('#form').reset(); $('#uf').value = 'RN'; limparErros(); tiposVisiveis(); atualizarSemHorario(); atualizarCats(); $('#cDesc').textContent = '0';
+    $('#nChar').textContent = MSG.length;
+    $('#enviar').innerHTML = ic(IC.wa) + ' Abrir o WhatsApp';
+    $('#enviar').href = link;
+    $('#intro').hidden = true; $('#form').hidden = true; $('#pronto').hidden = false;
     window.scrollTo({ top: 0 });
+    window.open(link, '_blank', 'noopener');           // se o navegador bloquear, o botão "Abrir o WhatsApp" resolve
   });
 
-  /* aba destacada conforme a seção visível */
-  const abas = { cadastro: $('#abaCad'), planos: $('#abaPla') };
-  const marcar = id => Object.entries(abas).forEach(([k, a]) => a.classList.toggle('sel', k === id));
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) marcar(e.target.id); }), { rootMargin: '-35% 0px -55% 0px' });
-    io.observe($('#cadastro')); io.observe($('#planos'));
-  }
+  $('#copiar').addEventListener('click', async () => toast((await copiarTexto(MSG)) ? 'Mensagem copiada!' : 'Não foi possível copiar'));
+  $('#editar').addEventListener('click', () => { $('#pronto').hidden = true; $('#intro').hidden = false; $('#form').hidden = false; window.scrollTo({ top: 0 }); });
 }
 if (typeof document !== 'undefined') iniciar();
 </script>
