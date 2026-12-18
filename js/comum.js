@@ -3,16 +3,22 @@
    ===================================================================== */
 
 /* QUAL LOJA (PARCEIRO) E QUAL PÁGINA.
-   Todas as lojas usam o mesmo parceiro.html; a loja vem da URL:
-     parceiro.html?parceiro=mm-artesanato&pagina=catalogo
+   Todas as lojas usam o mesmo parceiro.html; a loja vem da URL OPERACIONAL:
+     /parceiro?p=mm-artesanato                    → página inicial da loja
+     /parceiro?p=mm-artesanato&pagina=catalogo    → catálogo (e assim por diante)
+   (o endereço antigo parceiro.html?parceiro=...&pagina=... continua funcionando)
+   A URL PÚBLICA, a que o Google indexa e que se compartilha, é /parceiro/mm-artesanato
+   (arquivo parceiro/mm-artesanato.html, gerado por ferramentas/gerar_paginas.py).
    O JSON de cada loja fica em parceiros/<parceiro>/loja.json.
    Para usar outro endereço de JSON, troque LOJA_JSON_URL (precisa ser uma URL
    que o navegador consiga ler: mesmo site, GitHub Pages ou raw.githubusercontent.com). */
-const PARCEIRO = (new URLSearchParams(location.search).get('parceiro') || '').trim().toLowerCase();
+const _q = new URLSearchParams(location.search);
+const PARCEIRO = (_q.get('p') || _q.get('parceiro') || '').trim().toLowerCase();
 const LOJA_JSON_URL = `parceiros/${PARCEIRO}/loja.json`;
 const PAGINAS_LOJA = ['index', 'catalogo', 'carrinho', 'sobre', 'webradio', 'loja', 'links', 'bot'];
-const urlPagina = (pagina, parceiro = PARCEIRO) =>
-  `parceiro.html?parceiro=${encodeURIComponent(parceiro)}&pagina=${encodeURIComponent(pagina)}`;
+const urlPagina = (pagina, parceiro = PARCEIRO) =>      // navegação interna: sempre a URL operacional
+  `parceiro?p=${encodeURIComponent(parceiro)}` + (pagina && pagina !== 'index' ? `&pagina=${encodeURIComponent(pagina)}` : '');
+const urlPublica = (parceiro = PARCEIRO) => `${location.origin}/parceiro/${encodeURIComponent(parceiro)}`;   // para compartilhar
 
 let LOJA, SITE;
 const $ = (s, r = document) => r.querySelector(s);
@@ -150,7 +156,7 @@ async function carregarLoja() {
   LOJA.produtos = LOJA.produtos || [];             // loja só de serviços (ou só de produtos) também funciona
   LOJA.servicos = LOJA.servicos || [];
   LOJA.site = LOJA.site || {};
-  /* endereços das páginas desta loja: todos apontam para parceiro.html?parceiro=...&pagina=... */
+  /* endereços das páginas desta loja: todos apontam para parceiro?p=...&pagina=... */
   LOJA.paginas = {
     estabelecimento: urlPagina('index'), loja: urlPagina('loja'), carrinho: urlPagina('carrinho'),
     catalogo: urlPagina('catalogo'), bot: urlPagina('bot'), webradio: urlPagina('webradio'),

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lojasdocajueiro.com.br/sitemap.xml

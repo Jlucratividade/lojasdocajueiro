@@ -184,11 +184,13 @@ label.ck input{width:auto;margin-top:3px}
    1. DADOS E AJUDANTES
    ===================================================================== */
 /* QUAL LOJA (PARCEIRO) E DE ONDE VEM O JSON (mesma regra de js/comum.js).
-   URL: parceiro.html?parceiro=mm-artesanato&pagina=index → parceiros/mm-artesanato/loja.json */
-const PARCEIRO = (new URLSearchParams(location.search).get('parceiro') || '').trim().toLowerCase();
+   URL: parceiro?p=mm-artesanato → parceiros/mm-artesanato/loja.json */
+const _q = new URLSearchParams(location.search);
+const PARCEIRO = (_q.get('p') || _q.get('parceiro') || '').trim().toLowerCase();
 const LOJA_JSON_URL = `parceiros/${PARCEIRO}/loja.json`;
-const urlPagina = (pagina, parceiro = PARCEIRO) =>
-  `parceiro.html?parceiro=${encodeURIComponent(parceiro)}&pagina=${encodeURIComponent(pagina)}`;
+const urlPagina = (pagina, parceiro = PARCEIRO) =>      // navegação interna: sempre a URL operacional
+  `parceiro?p=${encodeURIComponent(parceiro)}` + (pagina && pagina !== 'index' ? `&pagina=${encodeURIComponent(pagina)}` : '');
+const urlPublica = (parceiro = PARCEIRO) => `${location.origin}/parceiro/${encodeURIComponent(parceiro)}`;   // para compartilhar
 let LOJA, SITE, E;
 
 /* WhatsApp mascarado (idêntico ao de js/comum.js e cadastro.html: se mudar um, mude os três) */
@@ -341,9 +343,9 @@ async function copiar(txt) {
   toast('Copiado!');
 }
 async function compartilhar() {
-  const dados = { title: LOJA.nome, text: `${LOJA.nome} – ${LOJA.slogan}`, url: location.href };
+  const dados = { title: LOJA.nome, text: `${LOJA.nome} – ${LOJA.slogan}`, url: urlPublica() };
   if (navigator.share) { try { await navigator.share(dados); } catch {} }
-  else copiar(location.href);
+  else copiar(urlPublica());
 }
 
 /* =====================================================================
@@ -596,7 +598,7 @@ const SHEETS = {
         if (!ok) return erro('Marque que está ciente da possibilidade de custos.');
         $('#dn-erro', b).textContent = '';
         const acao = TEXTOS_DONO[tipo].acao;
-        ev.currentTarget.href = waSite(`Olá, equipe *${SITE.nome}*! Sou responsável pela loja *${LOJA.nome}* (${LOJA.slug}) e quero ${acao}.\n\n🔗 Página: ${location.href}\n👤 Nome: ${nome}\n📝 ${TEXTOS_DONO[tipo].campo}: ${t || '—'}\n\nEstou ciente de que pode haver custos. Aguardo retorno para confirmar.`);
+        ev.currentTarget.href = waSite(`Olá, equipe *${SITE.nome}*! Sou responsável pela loja *${LOJA.nome}* (${LOJA.slug}) e quero ${acao}.\n\n🔗 Página: ${urlPublica()}\n👤 Nome: ${nome}\n📝 ${TEXTOS_DONO[tipo].campo}: ${t || '—'}\n\nEstou ciente de que pode haver custos. Aguardo retorno para confirmar.`);
       });
     } }),
 

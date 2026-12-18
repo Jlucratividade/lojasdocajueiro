@@ -482,7 +482,7 @@ async function iniciar() {
      Se o loja.json não abrir, a loja simplesmente não entra no destaque. */
   await Promise.all(LOJAS.map(async l => {
     l._destaque = false; l._catalogo = false; l._selos = '';
-    const m = /[?&]parceiro=([a-z0-9-]+)/.exec(l.pagina || '');
+    const m = /[?&](?:p|parceiro)=([a-z0-9-]+)/.exec(l.pagina || '');
     const slug = l.slug || (m && m[1]);
     if (!slug || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) return;
     try {

@@ -85,9 +85,9 @@ async function copiar(txt) {
   toast('Link copiado!');
 }
 async function compartilhar() {
-  const dados = { title: LOJA.nome, text: `${LOJA.nome}${LOJA.slogan ? ' – ' + LOJA.slogan : ''}`, url: location.href };
+  const dados = { title: LOJA.nome, text: `${LOJA.nome}${LOJA.slogan ? ' – ' + LOJA.slogan : ''}`, url: urlPublica() };
   if (navigator.share) { try { await navigator.share(dados); } catch {} }
-  else copiar(location.href);
+  else copiar(urlPublica());
 }
 
 /* ---- um botão de link ---- */
@@ -167,7 +167,7 @@ async function iniciar() {
 
   $('#conteudo').addEventListener('click', ev => {
     const b = ev.target.closest('[data-act]'); if (!b) return;
-    if (b.dataset.act === 'compartilhar') compartilhar(); else copiar(location.href);
+    if (b.dataset.act === 'compartilhar') compartilhar(); else copiar(urlPublica());
   });
 }
 iniciar();

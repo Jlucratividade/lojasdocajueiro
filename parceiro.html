@@ -30,24 +30,40 @@
 
 <script>
 /* =====================================================================
-   parceiro.html · página única para TODAS as lojas (parceiros)
+   parceiro.html · página única para TODAS as lojas (parceiros)  ·  URL OPERACIONAL
 
-   Endereço:  parceiro.html?parceiro=<loja>&pagina=<página>
+   Dois tipos de endereço por loja (não confundir):
 
-     ?parceiro=mm-artesanato&pagina=index      → Página inicial
-     ?parceiro=mm-artesanato&pagina=catalogo   → Catálogo
-     ?parceiro=mm-artesanato&pagina=carrinho   → Carrinho
-     ?parceiro=mm-artesanato&pagina=sobre      → Sobre
-     ?parceiro=mm-artesanato&pagina=webradio   → Web rádio
+     PÚBLICO     /parceiro/mm-artesanato        → arquivo parceiro/mm-artesanato.html, gerado
+                                                  por ferramentas/gerar_paginas.py. Tem o conteúdo
+                                                  da loja no HTML e é o que o Google indexa
+                                                  (URL canônica, está no sitemap.xml).
+     OPERACIONAL /parceiro?p=mm-artesanato      → ESTE arquivo: a loja interativa (catálogo,
+                                                  carrinho...). Toda a navegação interna usa este
+                                                  formato. Aponta para o endereço público com
+                                                  rel=canonical, então não duplica conteúdo e
+                                                  ninguém é redirecionado de um para o outro.
+
+   Endereço:  /parceiro?p=<loja>&pagina=<página>
+
+     ?p=mm-artesanato                      → Página inicial
+     ?p=mm-artesanato&pagina=catalogo      → Catálogo
+     ?p=mm-artesanato&pagina=carrinho      → Carrinho
+     ?p=mm-artesanato&pagina=sobre         → Sobre
+     ?p=mm-artesanato&pagina=webradio      → Web rádio
      (extras: pagina=loja, pagina=links, pagina=bot)
 
-   Sem "pagina", abre a página inicial (index).
+   O endereço antigo  parceiro.html?parceiro=<loja>&pagina=<página>  continua funcionando.
+
+   SEO desta página (feito aqui porque o GitHub Pages não deixa mudar o <head> por URL):
+     • página inicial da loja → <link rel="canonical"> para /parceiro/<loja>
+     • as demais (catálogo, carrinho...) e endereços inválidos → noindex,follow
 
    Como funciona:
      • o modelo da página fica em  paginas/<página>.html   (igual para todas as lojas)
      • os dados da loja ficam em    parceiros/<parceiro>/loja.json
-   Para incluir uma loja nova basta criar a pasta parceiros/<nome>/ com o loja.json:
-   nenhuma página precisa ser copiada.
+   Para incluir uma loja nova basta criar a pasta parceiros/<nome>/ com o loja.json e rodar
+   ferramentas/gerar_paginas.py (no GitHub isso é automático): nenhuma página precisa ser copiada.
    ===================================================================== */
 (async () => {
   /* página da URL → arquivo em paginas/ */
@@ -56,8 +72,10 @@
     webradio: 'webradio', loja: 'loja', links: 'links', bot: 'botAtendimento'
   };
 
+  const DOMINIO = 'https://lojasdocajueiro.com.br';   // o mesmo domínio do sitemap.xml e das páginas públicas
+
   const q = new URLSearchParams(location.search);
-  const parceiro = (q.get('parceiro') || '').trim().toLowerCase();
+  const parceiro = (q.get('p') || q.get('parceiro') || '').trim().toLowerCase();   // "parceiro" = nome antigo do parâmetro
   const pagina = (q.get('pagina') || 'index').trim().toLowerCase();
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const erro = (titulo, texto) => {
@@ -67,9 +85,24 @@
   };
 
   /* só letras minúsculas, números e hífen: impede caminhos como ../ */
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(parceiro))
-    return erro('Loja não informada', 'Use um endereço como <code>parceiro.html?parceiro=mm-artesanato&amp;pagina=index</code>.');
-  if (!Object.prototype.hasOwnProperty.call(ARQUIVOS, pagina))
+  const lojaValida = /^[a-z0-9][a-z0-9-]*$/.test(parceiro);
+  const paginaValida = Object.prototype.hasOwnProperty.call(ARQUIVOS, pagina);
+
+  /* SEO: canonical só na página inicial de uma loja válida; o resto não vai para o índice.
+     Roda de novo depois de document.write (que troca o <head>). */
+  const seo = () => {
+    const h = document.head; if (!h) return;
+    h.querySelectorAll('link[rel="canonical"], meta[name="robots"]').forEach(n => n.remove());
+    const el = lojaValida && paginaValida && pagina === 'index'
+      ? Object.assign(document.createElement('link'), { rel: 'canonical', href: `${DOMINIO}/parceiro/${parceiro}` })
+      : Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex, follow' });
+    h.appendChild(el);
+  };
+  seo();
+
+  if (!lojaValida)
+    return erro('Loja não informada', 'Use um endereço como <code>/parceiro?p=mm-artesanato</code>.');
+  if (!paginaValida)
     return erro('Página não encontrada', `A página <b>${esc(pagina)}</b> não existe. Páginas disponíveis: ${Object.keys(ARQUIVOS).map(esc).join(', ')}.`);
 
   try {
@@ -77,14 +110,15 @@
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const html = await r.text();
     /* troca este documento pela página escolhida; os scripts dela rodam normalmente
-       e o endereço continua sendo parceiro.html?parceiro=...&pagina=... */
+       e o endereço continua sendo /parceiro?p=...&pagina=... (sem redirecionar) */
     document.open();
     document.write(html);
     document.close();
+    seo();
   } catch (e) {
     const local = location.protocol === 'file:';
     erro('Não foi possível abrir a página',
-      (local ? 'O navegador não deixa ler arquivos ao abrir com duplo clique. Abra por um servidor: GitHub Pages, ou <code>python3 -m http.server</code> na pasta e depois <code>http://localhost:8000</code>.'
+      (local ? 'O navegador não deixa ler arquivos ao abrir com duplo clique. Abra por um servidor: GitHub Pages, ou <code>python3 -m http.server</code> na pasta e depois <code>http://localhost:8000/parceiro.html?p=mm-artesanato</code> (o endereço sem <code>.html</code> só existe no GitHub Pages).'
              : 'Confira se a pasta <code>paginas/</code> está publicada junto com este arquivo.') +
       `<br><small>Detalhe: ${esc(e.message)}</small>`);
   }

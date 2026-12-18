@@ -6,7 +6,7 @@
    Imagens do Cloudinary: depois da primeira vez, ficam guardadas no aparelho por IMG_HORAS e não
    são pedidas de novo ao Cloudinary (economiza a cota dele). O endereço de cada imagem leva a versão
    (/v123.../), então foto trocada = endereço novo = baixa de novo na hora. */
-const CACHE = 'cajueiro-v7';
+const CACHE = 'cajueiro-v8';
 const IMG = 'imagens-cajueiro-v1';      // fora do prefixo "cajueiro-": o "activate" não apaga ao subir o CACHE
 const IMG_HOSTS = ['res.cloudinary.com'];
 const IMG_HORAS = 24 * 7;               // por quanto tempo a cópia vale sem perguntar ao Cloudinary (mínimo desejado: 24)
@@ -105,7 +105,9 @@ self.addEventListener('fetch', e => {
       if (resp.status === 200) e.waitUntil(cache.put(req, resp.clone()));
       return resp;
     } catch (_) {
+      const u = new URL(req.url);
       return (await cache.match(req)) || (await cache.match(req, { ignoreSearch: true })) ||
+             (req.mode === 'navigate' && u.pathname.replace(/\/$/, '').endsWith('/parceiro') && await cache.match('parceiro.html')) ||   // loja ainda não visitada, sem internet: a casca abre e usa o que estiver guardado
              (req.mode === 'navigate' && await cache.match('./')) || Response.error();
     }
   })());
