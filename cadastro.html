@@ -88,7 +88,8 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 .mini svg{width:16px;height:16px}
 .pin-st{display:inline-block;margin-left:8px;font-size:13px;color:var(--verde-txt);font-weight:600}
 
-.aceite{display:flex;gap:10px;align-items:flex-start;margin:6px 0 0;font-weight:400;font-size:14px;cursor:pointer}
+.aceite{display:flex;gap:10px;align-items:flex-start;margin:6px 0 0;padding:10px;border:2px solid transparent;border-radius:12px;font-weight:400;font-size:14px;cursor:pointer}
+.aceite.invalido{border-color:var(--erro);background:var(--erro-bg)}
 .aceite input{width:22px;height:22px;min-height:0;margin-top:1px;accent-color:var(--verde);flex:none}
 .aviso{font-size:12.5px;color:var(--mut);margin:12px 0 0}
 
@@ -167,8 +168,9 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
         <!-- Contato e horário -->
         <div class="card">
           <h2>Contato e horário</h2>
-          <label for="tel">Telefone ou WhatsApp *</label>
+          <label for="tel">Telefone ou WhatsApp comercial *</label>
           <input id="tel" name="tel" inputmode="tel" maxlength="16" placeholder="(84) 90000-0000" autocomplete="tel">
+          <div class="dica">Informe o número do seu negócio, o mesmo que os clientes vão usar para falar com você. Não use número pessoal.</div>
           <label class="fechado"><input type="checkbox" id="temZap" checked> Este número tem WhatsApp</label>
           <div class="erro" id="e-tel" role="alert"></div>
 
@@ -271,7 +273,174 @@ const CATEGORIAS = {
 /* Lista de ruas para o autocompletar (Pirangi do Norte e do Sul).
    Cole aqui os nomes, entre aspas e separados por vírgula. Vazia, o campo funciona como texto livre. */
 const RUAS = [
-  // 'Avenida Exemplo',
+  "Avenida Coronel Paulo Salema",
+  "Avenida Deputado Márcio Marinho",
+  "Avenida dos Lírios",
+  "Avenida Edgardo Medeiros",
+  "Avenida João Batista Delgado",
+  "Avenida Joaquim Patrício",
+  "Avenida Lagoa da Juventude",
+  "Avenida Praia de Cotovelo",
+  "Avenida Praia Grande",
+  "Avenida São Francisco",
+  "Avenida São Sebastião",
+  "Estrada para Pirangi",
+  "Estrada Projeto Alcacuz e Pesque e Pague",
+  "Rua 10",
+  "Rua Abel Lira",
+  "Rua Alair David Rodrigues",
+  "Rua Alecrim",
+  "Rua Antônio de Lima",
+  "Rua Antônio de Souza",
+  "Rua Antônio Francisco de Souza",
+  "Rua Antônio José Dantas",
+  "Rua Antônio Patrício da Costa",
+  "Rua Antônio Pessoa",
+  "Rua Antônio Rodrigues de Almeida",
+  "Rua Antonio Tarquino da Costa",
+  "Rua Antunes de Souza",
+  "Rua Augusto Severo Neto",
+  "Rua Baltazar Antônio dos Santos",
+  "Rua Barreira do Inferno",
+  "Rua Beira Mar",
+  "Rua Beira Rio",
+  "Rua Belém do Pará",
+  "Rua Brasília",
+  "Rua Carmen Miranda",
+  "Rua Carmi de Souza",
+  "Rua Cícero Porpino",
+  "Rua Cidinha Aranha",
+  "Rua Clóvis Francisco Xavier",
+  "Rua Curitiba",
+  "Rua D'Jalma Marinho",
+  "Rua da Aurora",
+  "Rua da Felicidade",
+  "Rua da Floresta",
+  "Rua da Igreja",
+  "Rua da Ilhota",
+  "Rua da Lagoa",
+  "Rua da Penitenciaria",
+  "Rua Damião Tertuluano da Silva",
+  "Rua Danilo Santos",
+  "Rua das Flores",
+  "Rua das Ondas",
+  "Rua das Orquídeas",
+  "Rua das Rosas Dálias",
+  "Rua das Samambaias",
+  "Rua do Alto",
+  "Rua dos Girassóis",
+  "Rua dos Jardins",
+  "Rua Doutor Carlos A. Varela Barca",
+  "Rua Doutor João Barreto de Medeiros",
+  "Rua Edgardo Medeiros",
+  "Rua Eneias Francisco Xavier",
+  "Rua Engenheiro Carlos D. Areso",
+  "Rua Euclides da Costa",
+  "Rua Fernando Bandeira de Melo",
+  "Rua Fernando de Noronha",
+  "Rua Fernando de Noronha Dois",
+  "Rua Fernando de Noronha Um",
+  "Rua Florentino T. da Cruz",
+  "Rua Floriano Cavalcente de Albuquerque",
+  "Rua Fonte Nova",
+  "Rua Francisco Carlos Fernandes",
+  "Rua Francisco Fausto",
+  "Rua Francisco Gonzaga Xavier",
+  "Rua Francisco L. Macedo",
+  "Rua Gaspar Trajano da Cruz",
+  "Rua Genesio Pitanga",
+  "Rua Giries Nicola Elali",
+  "Rua Giselda de Medeiros",
+  "Rua Governador Silvio P. Pedrosa",
+  "Rua Herith Correia",
+  "Rua Hernani Marquês Junior",
+  "Rua Humberto de Campos",
+  "Rua Irineu Dias Freire",
+  "Rua Ismael Wanderley",
+  "Rua Ivanaldo Lopes da Silva",
+  "Rua Joana Jovina",
+  "Rua João Augusto",
+  "Rua João Batista de Lima",
+  "Rua João Candido",
+  "Rua João Francisco Xavier",
+  "Rua João Paulo do Nascimento",
+  "Rua João Queiroz",
+  "Rua João Xavier dos Santos",
+  "Rua Joaquim Xavier",
+  "Rua José Casimiro da Rocha",
+  "Rua José Fernandes dos Santos",
+  "Rua José Fuiza Filho",
+  "Rua José Gomes Filho",
+  "Rua José Inácio",
+  "Rua José Joaquim Costa",
+  "Rua José Luiz de Souza",
+  "Rua José Pancracio Madruga",
+  "Rua José Seabra",
+  "Rua Júlio Henrique de Lima",
+  "Rua Kuka Lima",
+  "Rua Leonel Araújo",
+  "Rua Lucas Castro Carvalho",
+  "Rua Lucas Gabriel",
+  "Rua Luiz Correia",
+  "Rua Luiz Geroncio da Silva",
+  "Rua Luiz Gonzaga Xavier",
+  "Rua Luiz Menezes de Franca",
+  "Rua Luiz Xavier dos Santos",
+  "Rua Manoel Dionisio",
+  "Rua Manoel Domingos",
+  "Rua Manoel Estevam do Nascimento",
+  "Rua Manoel Patrício da Costa",
+  "Rua Marabá",
+  "Rua Maria Cristina Xavier",
+  "Rua Maria de Lourdes Xavier",
+  "Rua Maria Joaquina da Conceição",
+  "Rua Maria Rodrigues de Oliveira",
+  "Rua Marilene Pinto Bezerra",
+  "Rua Martiniana F. de Soares",
+  "Rua Martiniana Filgueira Soares",
+  "Rua Miramar",
+  "Rua Mirassol",
+  "Rua Moacyr Lins",
+  "Rua Nívea Madruga",
+  "Rua Nova",
+  "Rua Omar Batista de Lima",
+  "Rua Padre Cícero",
+  "Rua Parnaíba",
+  "Rua Parnamirim",
+  "Rua Pedro Moura",
+  "Rua Pedro Paulo do Nascimento",
+  "Rua Praia do Flamengo",
+  "Rua Prefeito Wilson dos Santos",
+  "Rua Presidente Café Filho",
+  "Rua Professora Ivanira Vasconcelos Paisinho",
+  "Rua Raimundo Coelho Neto",
+  "Rua Roque",
+  "Rua Rosas das Pratas",
+  "Rua Santa Luzia",
+  "Rua São Francisco",
+  "Rua Sargento Martinano Brandão",
+  "Rua Sebastião Correia",
+  "Rua Severina Ferreira do Nascimentes",
+  "Rua Stevina Vidigal",
+  "Rua Tereza B. Salustino",
+  "Rua Trampolim da Vitória",
+  "Rua Transversal",
+  "Rua Xisto Tiago de Medeiros",
+  "Travessa 2",
+  "Travessa 4",
+  "Travessa 5",
+  "Travessa Antônio José Dantas",
+  "Travessa Beira Rio",
+  "Travessa de Alcacuz",
+  "Travessa Deputado Márcio Marinho",
+  "Travessa Euclides da Costa",
+  "Travessa Francisco Xavier",
+  "Travessa Joaquim Pedro dos Santos",
+  "Travessa Manoel Estevam",
+  "Travessa Márcio Marinho",
+  "Travessa Padre Cícero",
+  "Travessa Pium",
+  "Travessa São Sebastião"
 ];
 
 /* =====================================================================
@@ -358,7 +527,7 @@ function coletar() {
 
   const dig = so($('#tel').value).replace(/^0+/, '');
   const local = dig.startsWith('55') && dig.length >= 12 ? dig.slice(2) : dig;
-  if (local.length < 10 || local.length > 11) marca('tel', 'Informe o telefone com DDD, por exemplo (84) 90000-0000.');
+  if (local.length < 10 || local.length > 11) marca('tel', 'Informe o telefone comercial com DDD, por exemplo (84) 90000-0000.');
   d.tel = mascaraTel(local); d.zap = $('#temZap').checked;
 
   const h = $('[name=hor]:checked').value; d.horario = '';
@@ -408,13 +577,14 @@ const linkWa = txt => `https://wa.me/${WHATSAPP_EQUIPE}` + (txt ? `?text=${encod
 /* =====================================================================
    EVENTOS
    ===================================================================== */
-function limparErros() { $$('.erro').forEach(e => e.textContent = ''); $$('[aria-invalid]').forEach(e => e.removeAttribute('aria-invalid')); }
+function limparErros() { $$('.erro').forEach(e => e.textContent = ''); $$('[aria-invalid]').forEach(e => e.removeAttribute('aria-invalid')); $('.aceite').classList.remove('invalido'); }
 function mostrarErros(erros) {
   limparErros(); let primeiro = null;
   for (const [id, msg] of Object.entries(erros)) {
     const alvo = $('#e-' + id); if (alvo) alvo.textContent = msg;
     const campo = id === 'horario' ? ($('#horTexto').hidden ? $('#horHoras').hidden ? $('#horario') : $('#abre') : $('#horOutro')) : $('#' + id);
     if (campo) campo.setAttribute('aria-invalid', 'true');
+    if (id === 'aceite') $('.aceite').classList.add('invalido');
     primeiro = primeiro || campo || alvo;
   }
   if (primeiro) { primeiro.scrollIntoView({ block: 'center' }); if (primeiro.focus) primeiro.focus({ preventScroll: true }); }
@@ -431,6 +601,7 @@ function iniciar() {
 
   $('#categoria').addEventListener('change', atualizarSub);
   $('#tel').addEventListener('input', e => { e.target.value = mascaraTel(e.target.value); });
+  $('#aceite').addEventListener('change', e => { if (e.target.checked) { $('.aceite').classList.remove('invalido'); e.target.removeAttribute('aria-invalid'); $('#e-aceite').textContent = ''; } });
   $('#descricao').addEventListener('input', e => { $('#cDesc').textContent = e.target.value.length; });
   $$('[name=hor]').forEach(r => r.addEventListener('change', atualizarHorario));
   $('#pin').addEventListener('click', marcarLocalizacao);
