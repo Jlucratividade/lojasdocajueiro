@@ -555,14 +555,19 @@ function coletar() {
    ===================================================================== */
 function montarMensagem(d) {
   const monta = desc => [
-    '*Novo cadastro grátis · Lojas do Cajueiro*',
+    '*Novo cadastro grátis · Lojas do Cajueiro*\n',
     `Estabelecimento: ${d.nome}`,
-    `Categoria: ${d.categoria}${d.sub ? ' › ' + d.sub : ''}`,
-    `Endereço: ${d.rua}, ${d.numero || 's/n'} – ${d.bairro}, Parnamirim/RN`,
-    `Contato: ${d.tel}${d.zap ? ' (WhatsApp)' : ''}`,
+    `Categoria: ${d.categoria}`,
+    d.sub && `Subcategoria: ${d.sub}`,
+    `Rua: ${d.rua}`,
+    `Número: ${d.numero || 's/n'}`,
+    `Bairro: ${d.bairro}`,
+    'Cidade: Parnamirim/RN',
+    `Telefone: ${d.tel}`,
+    `WhatsApp: ${d.zap ? 'Sim' : 'Não'}`,
     d.horario && `Horário: ${d.horario}`,
     d.insta && `Instagram: @${d.insta}`,
-    desc && `Sobre: ${desc}`,
+    desc && `Descrição: ${desc}`,
     d.loc && `Localização: ${d.loc}`
   ].filter(Boolean).join('\n');
   let m = monta(d.desc);
