@@ -178,6 +178,7 @@ label.ck input{width:auto;margin-top:3px}
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="js/loja-banco.js"></script>
 <script src="js/contratos.js"></script>
 <script>
 /* =====================================================================
@@ -190,7 +191,7 @@ const PARCEIRO = (_q.get('p') || _q.get('parceiro') || '').trim().toLowerCase();
 const LOJA_JSON_URL = `parceiros/${PARCEIRO}/loja.json`;
 const urlPagina = (pagina, parceiro = PARCEIRO) =>      // navegação interna: sempre a URL operacional
   `parceiro?p=${encodeURIComponent(parceiro)}` + (pagina && pagina !== 'index' ? `&pagina=${encodeURIComponent(pagina)}` : '');
-const urlPublica = (parceiro = PARCEIRO) => `${location.origin}/parceiro/${encodeURIComponent(parceiro)}/`;   // para compartilhar
+const urlPublica = (parceiro = PARCEIRO) => LOJA?.doBanco ? `${location.origin}/${urlPagina('index', parceiro)}` : `${location.origin}/parceiro/${encodeURIComponent(parceiro)}/`;   // para compartilhar
 let LOJA, SITE, E;
 
 /* WhatsApp mascarado (idêntico ao de js/comum.js e cadastro.html: se mudar um, mude os três) */
@@ -219,8 +220,8 @@ function desmascararZap(txt) {                    // devolve só dígitos, ou ''
 async function carregarLoja() {
   try {
     const r = await fetch(LOJA_JSON_URL, { cache:'no-cache' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    LOJA = await r.json();
+    if (r.ok) LOJA = await r.json();
+    else if (!(r.status === 404 && (LOJA = await lojaDoBanco(PARCEIRO)))) throw new Error('HTTP ' + r.status);
   } catch (err) {
     const local = location.protocol === 'file:';
     document.body.innerHTML = `<div style="max-width:430px;margin:0 auto;padding:32px 22px;font-family:system-ui,sans-serif;line-height:1.5">
@@ -318,6 +319,7 @@ function agora() {
 const toMin = t => { const [h, m] = t.split(':'); return +h * 60 + +m; };
 function status() {
   const { dia, min } = agora(), H = LOJA.horarios || {}, hoje = H[DIAS[dia]];
+  if (LOJA.doBanco && !Object.keys(H).length) return { aberta:false, texto: LOJA.horarioTexto || 'Consulte o horário' };
   if (hoje) {
     if (min >= toMin(hoje[0]) && min < toMin(hoje[1])) return { aberta:true, texto:`Aberta agora · fecha às ${hoje[1]}` };
     if (min < toMin(hoje[0])) return { aberta:false, texto:`Fechada · abre hoje às ${hoje[0]}` };

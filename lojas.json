@@ -2,6 +2,7 @@
   "galeria": {
     "nome": "Galeria do Cajueiro",
     "local": "Pirangi do Norte - Parnamirim, RN",
+    "atualizarBancoMinutos": 60,
     "fusoHorario": "America/Recife",
     "whatsapp": "azmukowujisepw",
     "sobre": "Reunimos em um só lugar as lojas, o artesanato e os sabores ao redor do Maior Cajueiro do Mundo. Escolha uma loja, veja o catálogo e fale direto pelo WhatsApp.",

@@ -179,6 +179,11 @@ begin
     new.slug := cand;
   end if;
 
+  -- página: todo cadastro novo aponta para parceiro?p=slug
+  if tg_op = 'INSERT' and coalesce(new.pagina, '') = '' then
+    new.pagina := 'parceiro?p=' || new.slug;
+  end if;
+
   -- telefone: digitado normal vira o texto mascarado do site; já mascarado passa direto
   if new.telefone !~ '^[a-z]+$' then
     mascarado := interno.mascarar_telefone(new.telefone);
