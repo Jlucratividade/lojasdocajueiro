@@ -34,7 +34,7 @@
 
    Dois tipos de endereço por loja (não confundir):
 
-     PÚBLICO     /parceiro/mm-artesanato        → arquivo parceiro/mm-artesanato.html, gerado
+     PÚBLICO     /parceiro/mm-artesanato/       → arquivo parceiro/mm-artesanato/index.html, gerado
                                                   por ferramentas/gerar_paginas.py. Tem o conteúdo
                                                   da loja no HTML e é o que o Google indexa
                                                   (URL canônica, está no sitemap.xml).
@@ -56,7 +56,7 @@
    O endereço antigo  parceiro.html?parceiro=<loja>&pagina=<página>  continua funcionando.
 
    SEO desta página (feito aqui porque o GitHub Pages não deixa mudar o <head> por URL):
-     • página inicial da loja → <link rel="canonical"> para /parceiro/<loja>
+     • página inicial da loja → <link rel="canonical"> para /parceiro/<loja>/
      • as demais (catálogo, carrinho...) e endereços inválidos → noindex,follow
 
    Como funciona:
@@ -94,7 +94,7 @@
     const h = document.head; if (!h) return;
     h.querySelectorAll('link[rel="canonical"], meta[name="robots"]').forEach(n => n.remove());
     const el = lojaValida && paginaValida && pagina === 'index'
-      ? Object.assign(document.createElement('link'), { rel: 'canonical', href: `${DOMINIO}/parceiro/${parceiro}` })
+      ? Object.assign(document.createElement('link'), { rel: 'canonical', href: `${DOMINIO}/parceiro/${parceiro}/` })
       : Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex, follow' });
     h.appendChild(el);
   };

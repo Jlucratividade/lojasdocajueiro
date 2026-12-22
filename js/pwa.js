@@ -9,9 +9,14 @@
              → a faixa mostra o caminho certo no navegador. Firefox do computador não instala sites: sem faixa.
    App já instalado neste aparelho (mesmo com o site aberto numa aba comum): o Chrome/Edge informam por
    getInstalledRelatedApps (precisa de "related_applications" no manifest). Aí nenhum convite aparece.
-   Ícone de instalar no cabeçalho [data-instalar-icone]: no PRIMEIRO acesso ele toma o lugar do elemento
-   [data-whats] (o ícone do WhatsApp). Quando o visitante aceita ou recusa, o WhatsApp volta. Se ele
-   ignorar, o WhatsApp volta no próximo acesso (nunca fica escondido de quem não respondeu).
+   Ícone de instalar no cabeçalho [data-instalar-icone]: enquanto o convite está de pé, ele toma o lugar do
+   elemento [data-whats] (o ícone do WhatsApp). O convite (ícone + faixa) termina de 3 jeitos, e nos 3 o
+   WhatsApp volta ao seu lugar:
+     • o visitante instala ou recusa (inclui o × da faixa)  → não convida de novo por 7 dias
+     • o visitante ignora                                    → o convite se apaga sozinho depois de 20 s
+       (contados desde que ele apareceu; vale para a sessão toda, não recomeça ao trocar de página;
+        no próximo acesso o convite volta, também por 20 s)
+   O item de menu [data-instalar] ("Instalar app") não some: serve a quem quiser instalar depois.
    Depois de montar a tela, chame PWA.atualizar() para a faixa aparecer. */
 (function () {
   const seguro = location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -27,14 +32,21 @@
   let convite = window.__convitePWA || null;   // Android / computador (Chrome, Edge); parceiro.html guarda o evento cedo
   let manual = '';                             // texto do caminho manual, quando o aviso nativo não veio
 
-  /* primeiro acesso: o ícone de instalar toma o lugar do WhatsApp até a pessoa responder */
+  /* convite temporário: some se o visitante responder (7 dias) ou se ignorar por 20 s (sessão) */
   const ler = (k, sessao) => { try { return (sessao ? sessionStorage : localStorage).getItem(k); } catch (e) { return null; } };
   const gravar = (k, v, sessao) => { try { (sessao ? sessionStorage : localStorage).setItem(k, v); } catch (e) {} };
-  if (!ler('cajueiro-ja-visitou')) { gravar('cajueiro-ja-visitou', String(Date.now())); gravar('cajueiro-troca-icone', '1', true); }
-  let trocaAtiva = ler('cajueiro-troca-icone', true) === '1';
+  const DURACAO = window.PWA_CONVITE_MS || 20000, K_INI = 'cajueiro-convite-inicio', K_EXP = 'cajueiro-convite-expirou';
+  let expirou = ler(K_EXP, true) === '1', relogio = null;
+  const respondido = () => { const t = +ler(CHAVE); return !!t && Date.now() - t < DIAS * 864e5; };
   const responder = () => {                    // aceitou, recusou ou fechou: o WhatsApp volta
-    if (trocaAtiva) { trocaAtiva = false; gravar('cajueiro-troca-icone', '0', true); }
+    gravar(CHAVE, String(Date.now()));
+    clearTimeout(relogio);
     atualizar();
+  };
+  const iniciarRelogio = () => {               // 20 s desde que o convite apareceu pela 1ª vez nesta sessão
+    if (relogio || expirou) return;
+    const ini = +ler(K_INI, true) || Date.now(); gravar(K_INI, String(ini), true);
+    relogio = setTimeout(() => { expirou = true; gravar(K_EXP, '1', true); atualizar(); }, Math.max(0, DURACAO - (Date.now() - ini)));
   };
 
   const TXT_IOS = 'No iPhone: Compartilhar › Adicionar à Tela de Início.';
@@ -69,18 +81,19 @@
       <button type="button" class="pwa-x" data-fechar-faixa aria-label="Fechar aviso">×</button>
     </div>`;
 
-  const fechada = () => { try { const t = +localStorage.getItem(CHAVE); return !!t && Date.now() - t < DIAS * 864e5; } catch (e) { return false; } };
 
   const atualizar = () => {
     const modo = convite ? 'n' : ios ? 'i' : manual ? 'm' : '';
     const pode = !instalado && !!modo;
-    const trocar = !instalado && trocaAtiva && (modo === 'n' || modo === 'i');   // no caminho "manual" só há texto: o WhatsApp fica
+    const convidando = pode && !expirou && !respondido();
+    if (convidando) iniciarRelogio();
+    const trocar = convidando && (modo === 'n' || modo === 'i');   // no caminho "manual" só há texto: o WhatsApp fica
     document.querySelectorAll('[data-instalar-icone]').forEach(el => el.hidden = !trocar);
     document.querySelectorAll('[data-whats]').forEach(el => el.classList.toggle('pwa-oculto', trocar));
     document.querySelectorAll('[data-instalar]').forEach(el => el.hidden = !pode);
     document.querySelectorAll('[data-instalar-faixa]').forEach(f => {
       if (pode && f.dataset.modo !== modo) { f.innerHTML = faixaHtml(modo); f.dataset.modo = modo; }
-      f.hidden = !pode || fechada();
+      f.hidden = !convidando;
     });
   };
 
@@ -88,7 +101,6 @@
   addEventListener('appinstalled', () => { convite = null; manual = ''; window.__convitePWA = null; instalado = true; responder(); });
   document.addEventListener('click', async e => {
     if (e.target.closest('[data-fechar-faixa]')) {
-      try { localStorage.setItem(CHAVE, String(Date.now())); } catch (err) {}
       return responder();
     }
     if (!e.target.closest('[data-instalar], [data-instalar-icone]')) return;

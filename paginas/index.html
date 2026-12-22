@@ -163,7 +163,7 @@ label.ck input{width:auto;margin-top:3px}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <style>:root{--larg-teto:860px}</style>
-<link rel="stylesheet" href="css/selos.css?v=1">
+<link rel="stylesheet" href="css/selos.css?v=5">
 <link rel="stylesheet" href="css/responsivo.css?v=2">
 </head>
 
@@ -190,7 +190,7 @@ const PARCEIRO = (_q.get('p') || _q.get('parceiro') || '').trim().toLowerCase();
 const LOJA_JSON_URL = `parceiros/${PARCEIRO}/loja.json`;
 const urlPagina = (pagina, parceiro = PARCEIRO) =>      // navegação interna: sempre a URL operacional
   `parceiro?p=${encodeURIComponent(parceiro)}` + (pagina && pagina !== 'index' ? `&pagina=${encodeURIComponent(pagina)}` : '');
-const urlPublica = (parceiro = PARCEIRO) => `${location.origin}/parceiro/${encodeURIComponent(parceiro)}`;   // para compartilhar
+const urlPublica = (parceiro = PARCEIRO) => `${location.origin}/parceiro/${encodeURIComponent(parceiro)}/`;   // para compartilhar
 let LOJA, SITE, E;
 
 /* WhatsApp mascarado (idêntico ao de js/comum.js e cadastro.html: se mudar um, mude os três) */
@@ -250,7 +250,9 @@ const DIAS_NOME = ['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quin
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* bloqueado(k), contratoDe(k), situacaoTexto(k)... vêm de js/contratos.js */
-const wa = msg => `https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(msg)}`;
+const ASSINATURA_ZAP = '\n\n— via lojasdocajueiro.com.br';   // crédito ao site em toda mensagem que chega a uma loja
+const comAssinatura = msg => /lojasdocajueiro/i.test(msg) ? msg : msg + ASSINATURA_ZAP;
+const wa = msg => `https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(comAssinatura(msg))}`;   // mensagem PARA A LOJA
 const waSite = msg => `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(msg)}`;   // WhatsApp da equipe do site (não da loja)
 const preco = v => Number(v).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
 const endTxt = () => `${E.logradouro}${E.numero ? ', ' + E.numero : ''} – ${E.bairro}, ${E.cidade} – ${E.uf}`;
@@ -625,7 +627,7 @@ function sheetBloqueado(item) {
       <p class="centro mut">O contrato de "${esc(item.l)}" terminou em ${fmtData(contratoDe(item.k).ate)}. Quando o lojista renovar, ele volta a funcionar.</p>`
         : `<p class="centro"><b>Recurso para contas pagantes.</b></p>
       <p class="centro mut">A loja ainda não ativou "${esc(item.l)}". Quer ter este e outros recursos na sua página?</p>`}
-      <a class="btn" href="${esc(SITE.cadastro)}#planos">Conhecer os planos</a>` };
+      ${SITE.whatsapp ? `<a class="btn" href="${esc(waSite(`Olá, equipe *${SITE.nome}*! Sou responsável pela loja *${LOJA.nome}* (${LOJA.slug}) e quero conhecer os planos.`))}" target="_blank" rel="noopener">Conhecer os planos</a>` : ''}` };
 }
 
 /* =====================================================================

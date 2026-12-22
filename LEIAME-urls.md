@@ -4,8 +4,8 @@ Cada loja tem **dois endereços**, com funções diferentes:
 
 | | Público (SEO) | Operacional (navegação) |
 |---|---|---|
-| Formato | `/parceiro/mm-artesanato` | `/parceiro?p=mm-artesanato` |
-| Arquivo | `parceiro/mm-artesanato.html` (gerado) | `parceiro.html` (um só, para todas as lojas) |
+| Formato | `/parceiro/mm-artesanato/` | `/parceiro?p=mm-artesanato` |
+| Arquivo | `parceiro/mm-artesanato/index.html` (gerado) | `parceiro.html` (um só, para todas as lojas) |
 | O que é | Página com o conteúdo da loja **já no HTML**: nome, descrição, endereço, horários, itens do catálogo, dados estruturados | A loja interativa: catálogo, carrinho, loja virtual, atendente, webrádio... |
 | Google | **Indexa** (canônica, está no `sitemap.xml`) | Aponta para a pública com `rel="canonical"`; não duplica |
 | Quem usa | Quem vem do Google, de compartilhamentos e do sitemap | Todos os botões e links internos do site |
@@ -21,10 +21,10 @@ O endereço antigo `parceiro.html?parceiro=mm-artesanato&pagina=index` ainda fun
 
 ## Como as páginas públicas são criadas
 
-O GitHub Pages só serve arquivos prontos (não reescreve endereços). Por isso `ferramentas/gerar_paginas.py` cria um arquivo por loja a partir do `loja.json`:
+O GitHub Pages só serve arquivos prontos (não reescreve endereços). Por isso `ferramentas/gerar_paginas.py` cria uma pasta com `index.html` por loja a partir do `loja.json` (formato que funciona em qualquer hospedagem estática, sem depender de o servidor aceitar endereço sem `.html`):
 
 ```
-python3 ferramentas/gerar_paginas.py              # gera/atualiza parceiro/*.html, sitemap.xml e robots.txt
+python3 ferramentas/gerar_paginas.py              # gera/atualiza parceiro/*/index.html, sitemap.xml e robots.txt
 python3 ferramentas/gerar_paginas.py --verificar  # só confere; sai com 1 se algo estiver desatualizado
 ```
 
@@ -38,5 +38,6 @@ python3 ferramentas/gerar_paginas.py --verificar  # só confere; sai com 1 se al
 ## Limites (GitHub Pages)
 
 - Não dá para mandar cabeçalhos HTTP nem um `<head>` diferente por URL. Por isso o `canonical` e o `noindex` da página operacional são colocados por JavaScript. O Google executa JavaScript e costuma respeitar, mas é uma dica, não uma ordem. O que protege de verdade contra duplicação é a pública ter canonical próprio, estar no sitemap e ser o endereço compartilhado.
-- `/parceiro/` (com barra final e sem loja) dá 404, e `/parceiro/loja-inexistente` mostra o `404.html`.
-- `/parceiro/mm-artesanato.html` também abre (o Pages serve o arquivo), mas nenhum link do site aponta para ele e a página declara o canonical sem `.html`.
+- `/parceiro/mm-artesanato` (sem a barra final) é completado pelo servidor para `/parceiro/mm-artesanato/`; o canonical, o sitemap e o botão Compartilhar já usam a versão com barra.
+- `/parceiro/` (sem loja) e `/parceiro/loja-inexistente/` mostram o `404.html`.
+- O formato antigo `parceiro/<loja>.html` é apagado pelo gerador na primeira execução.

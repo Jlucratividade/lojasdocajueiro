@@ -7,8 +7,8 @@
      /parceiro?p=mm-artesanato                    → página inicial da loja
      /parceiro?p=mm-artesanato&pagina=catalogo    → catálogo (e assim por diante)
    (o endereço antigo parceiro.html?parceiro=...&pagina=... continua funcionando)
-   A URL PÚBLICA, a que o Google indexa e que se compartilha, é /parceiro/mm-artesanato
-   (arquivo parceiro/mm-artesanato.html, gerado por ferramentas/gerar_paginas.py).
+   A URL PÚBLICA, a que o Google indexa e que se compartilha, é /parceiro/mm-artesanato/
+   (arquivo parceiro/mm-artesanato/index.html, gerado por ferramentas/gerar_paginas.py).
    O JSON de cada loja fica em parceiros/<parceiro>/loja.json.
    Para usar outro endereço de JSON, troque LOJA_JSON_URL (precisa ser uma URL
    que o navegador consiga ler: mesmo site, GitHub Pages ou raw.githubusercontent.com). */
@@ -18,14 +18,16 @@ const LOJA_JSON_URL = `parceiros/${PARCEIRO}/loja.json`;
 const PAGINAS_LOJA = ['index', 'catalogo', 'carrinho', 'sobre', 'webradio', 'loja', 'links', 'bot'];
 const urlPagina = (pagina, parceiro = PARCEIRO) =>      // navegação interna: sempre a URL operacional
   `parceiro?p=${encodeURIComponent(parceiro)}` + (pagina && pagina !== 'index' ? `&pagina=${encodeURIComponent(pagina)}` : '');
-const urlPublica = (parceiro = PARCEIRO) => `${location.origin}/parceiro/${encodeURIComponent(parceiro)}`;   // para compartilhar
+const urlPublica = (parceiro = PARCEIRO) => `${location.origin}/parceiro/${encodeURIComponent(parceiro)}/`;   // para compartilhar
 
 let LOJA, SITE;
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const preco = v => Number(v).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
-const wa = msg => `https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(msg)}`;
+const ASSINATURA_ZAP = '\n\n— via lojasdocajueiro.com.br';   // crédito ao site em toda mensagem que chega a uma loja
+const comAssinatura = msg => /lojasdocajueiro/i.test(msg) ? msg : msg + ASSINATURA_ZAP;
+const wa = msg => `https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(comAssinatura(msg))}`;   // mensagem PARA A LOJA
 /* bloqueado(k), recursoAtivo(k), contratoDe(k)... vêm de js/contratos.js (carregado antes deste arquivo) */
 
 
@@ -198,6 +200,10 @@ function status() {
   return { aberta:false, texto:'Fechada' };
 }
 
+/* "Conhecer os planos": abre o WhatsApp da equipe do site (o número vem mascarado em site.whatsapp) */
+const linkPlanos = () => SITE && SITE.whatsapp
+  ? `https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(`Olá, equipe *${SITE.nome}*! Sou responsável pela loja *${LOJA.nome}* e quero conhecer os planos.`)}` : '';
+
 /* tela mostrada quando o recurso é só para contas pagantes */
 const telaBloqueada = (rotulo, voltarHref, k) => {
   const c = k ? contratoDe(k) : null, venceu = !!(c && c.expirou);
@@ -205,5 +211,5 @@ const telaBloqueada = (rotulo, voltarHref, k) => {
   <div class="cad">${I('lock')}</div><h2>${esc(rotulo)} ${venceu ? 'está temporariamente indisponível' : 'é um recurso para contas pagantes'}</h2>
   <p>${venceu ? `O contrato deste recurso terminou em ${fmtData(c.ate)}. Quando o lojista renovar, ele volta a funcionar.` : 'Esta loja ainda não ativou este recurso.'}</p>
   <a class="btn" href="${esc(voltarHref)}">Voltar para a página da loja</a>
-  <a class="btn sec" href="${esc(SITE.cadastro)}#planos">Conhecer os planos</a></div>`;
+  ${linkPlanos() ? `<a class="btn sec" href="${esc(linkPlanos())}" target="_blank" rel="noopener">Conhecer os planos</a>` : ''}</div>`;
 };

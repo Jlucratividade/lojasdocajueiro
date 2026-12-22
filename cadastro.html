@@ -73,6 +73,11 @@ input[aria-invalid="true"],select[aria-invalid="true"],textarea[aria-invalid="tr
 .opc input:checked+span{background:var(--verde);border-color:var(--verde);color:#fff}
 .opc input:focus-visible+span{outline:2px solid var(--verde);outline-offset:2px}
 
+.bloco{margin-top:12px;padding:10px 12px 12px;border:1px solid var(--linha);border-radius:12px;background:#fafcfb}
+.bloco .lb{margin-top:2px}
+.bloco label{margin-top:10px}
+.bloco .lnk{padding-top:8px;font-size:13px}
+.dias .opc span{padding:8px 12px;min-width:48px;justify-content:center}
 .fechado{display:flex;align-items:center;gap:9px;margin:12px 0 0;font-weight:500;font-size:14px;cursor:pointer}
 .fechado input{width:22px;height:22px;min-height:0;accent-color:var(--verde)}
 
@@ -180,16 +185,17 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
             <label class="opc"><input type="radio" name="hor" value="segsex"><span>Seg a Sex</span></label>
             <label class="opc"><input type="radio" name="hor" value="segsab"><span>Seg a Sáb</span></label>
             <label class="opc"><input type="radio" name="hor" value="todos"><span>Todos os dias</span></label>
-            <label class="opc"><input type="radio" name="hor" value="outro"><span>Outro</span></label>
+            <label class="opc"><input type="radio" name="hor" value="custom"><span>Escolher dias</span></label>
           </div>
           <div class="duo" id="horHoras" hidden>
             <div><label for="abre">Abre às</label><input type="time" id="abre" value="08:00"></div>
             <div><label for="fecha">Fecha às</label><input type="time" id="fecha" value="18:00"></div>
           </div>
-          <div id="horTexto" hidden>
-            <label for="horOutro">Escreva o horário</label>
-            <input id="horOutro" maxlength="80" placeholder="Ex.: Seg a Sex 8h às 18h, Sáb 8h às 12h">
+          <div id="horBlocos" hidden>
+            <div id="blocos"></div>
+            <button type="button" class="mini" id="addBloco">+ Outro horário (ex.: sábado diferente)</button>
           </div>
+          <div class="dica" id="horDica" hidden>Fecha depois da meia-noite? Tudo certo: escolha a hora de fechar do dia seguinte (ex.: abre 18:00, fecha 02:00).</div>
           <div class="erro" id="e-horario" role="alert"></div>
         </div>
 
@@ -469,6 +475,23 @@ function mascaraTel(v) {
 const handleInsta = s => { const h = s.trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[?#].*$/, '').replace(/\/+$/, '').replace(/^@/, ''); return /^[A-Za-z0-9._]{1,30}$/.test(h) ? h : ''; };
 const fmtHora = t => { const [h, m] = t.split(':'); return (+h) + 'h' + (m === '00' ? '' : m); };
 const DIAS_TXT = { segsex: 'Seg a Sex', segsab: 'Seg a Sáb', todos: 'Todos os dias' };
+const DIAS_CURTOS = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'];
+const MAX_BLOCOS = 3;
+
+/* Dias marcados (0 = Seg ... 6 = Dom) -> "Seg a Sex", "Sáb, Dom", "Seg a Qua, Sex", "Todos os dias".
+   O banco (supabase-lojas.sql, função horario_json) lê exatamente este formato. */
+function diasTexto(sel) {
+  if (sel.length === 7) return 'Todos os dias';
+  const partes = []; let i = 0;
+  while (i < sel.length) {
+    let j = i; while (j + 1 < sel.length && sel[j + 1] === sel[j] + 1) j++;
+    if (j - i >= 2) partes.push(`${DIAS_CURTOS[sel[i]]} a ${DIAS_CURTOS[sel[j]]}`);
+    else for (let k = i; k <= j; k++) partes.push(DIAS_CURTOS[sel[k]]);
+    i = j + 1;
+  }
+  return partes.join(', ');
+}
+const faixaTexto = (a, f) => `${fmtHora(a)} às ${fmtHora(f)}`;   // fechar antes de abrir = passa da meia-noite
 
 /* =====================================================================
    MONTAR A TELA
@@ -488,10 +511,33 @@ function atualizarSub() {
   $('#subBox').hidden = !subs.length;
   $('#sub').innerHTML = subs.length ? '<option value="">Escolher depois</option>' + subs.map(s => `<option>${esc(s)}</option>`).join('') : '';
 }
+function blocoHtml(marcados) {
+  return `<div class="bloco">
+    <div class="lb">Dias</div>
+    <div class="chips dias">${DIAS_CURTOS.map((d, i) => `<label class="opc"><input type="checkbox" value="${i}"${marcados.includes(i) ? ' checked' : ''}><span>${d}</span></label>`).join('')}</div>
+    <div class="duo">
+      <label>Abre às<input type="time" class="b-abre" value="08:00"></label>
+      <label>Fecha às<input type="time" class="b-fecha" value="18:00"></label>
+    </div>
+    <button type="button" class="lnk b-rem" hidden>Remover este horário</button>
+  </div>`;
+}
+function ajustarBlocos() {
+  const bl = $$('#blocos .bloco');
+  bl.forEach(b => $('.b-rem', b).hidden = bl.length < 2);
+  $('#addBloco').hidden = bl.length >= MAX_BLOCOS;
+}
+function atualizarDica() {
+  const h = $('[name=hor]:checked').value;
+  const pares = h === 'custom' ? $$('#blocos .bloco').map(b => [$('.b-abre', b).value, $('.b-fecha', b).value]) : [[$('#abre').value, $('#fecha').value]];
+  $('#horDica').hidden = !(h !== 'nao' && pares.some(([a, f]) => a && f && f < a));
+}
 function atualizarHorario() {
   const h = $('[name=hor]:checked').value;
   $('#horHoras').hidden = !DIAS_TXT[h];
-  $('#horTexto').hidden = h !== 'outro';
+  $('#horBlocos').hidden = h !== 'custom';
+  if (h === 'custom' && !$('#blocos').children.length) { $('#blocos').innerHTML = blocoHtml([0, 1, 2, 3, 4]); ajustarBlocos(); }
+  atualizarDica();
 }
 
 /* localização opcional (um toque, para quem está no local) */
@@ -531,14 +577,23 @@ function coletar() {
   d.tel = mascaraTel(local); d.zap = $('#temZap').checked;
 
   const h = $('[name=hor]:checked').value; d.horario = '';
-  if (h === 'outro') {
-    d.horario = v('horOutro');
-    if (!d.horario) marca('horario', 'Escreva o horário ou escolha "Prefiro não informar".');
-  } else if (DIAS_TXT[h]) {
-    const a = $('#abre').value, f = $('#fecha').value;
-    if (!a || !f) marca('horario', 'Informe a hora de abrir e a de fechar.');
-    else if (f <= a) marca('horario', 'A hora de fechar precisa ser depois da de abrir. Se passa da meia-noite, escolha "Outro".');
-    else d.horario = `${DIAS_TXT[h]}, ${fmtHora(a)} às ${fmtHora(f)}`;
+  const faixaErro = (a, f) => !a || !f ? 'Informe a hora de abrir e a de fechar.'
+    : a === f ? 'Abre e fecha na mesma hora. Se funciona 24 horas, use 00:00 às 23:59.' : '';
+  if (DIAS_TXT[h]) {
+    const a = $('#abre').value, f = $('#fecha').value, m = faixaErro(a, f);
+    if (m) marca('horario', m); else d.horario = `${DIAS_TXT[h]}, ${faixaTexto(a, f)}`;
+  } else if (h === 'custom') {
+    const partes = [], usados = new Set();
+    for (const b of $$('#blocos .bloco')) {
+      const sel = $$('.dias input:checked', b).map(i => +i.value).sort((x, y) => x - y);
+      const a = $('.b-abre', b).value, f = $('.b-fecha', b).value;
+      if (!sel.length) { marca('horario', 'Marque pelo menos um dia em cada horário.'); break; }
+      if (sel.some(x => usados.has(x))) { marca('horario', 'Um mesmo dia aparece em dois horários. Marque cada dia só uma vez.'); break; }
+      const m = faixaErro(a, f); if (m) { marca('horario', m); break; }
+      sel.forEach(x => usados.add(x));
+      partes.push(`${diasTexto(sel)}, ${faixaTexto(a, f)}`);
+    }
+    if (!erros.horario) d.horario = partes.join('; ');
   }
 
   d.desc = v('descricao');
@@ -587,7 +642,7 @@ function mostrarErros(erros) {
   limparErros(); let primeiro = null;
   for (const [id, msg] of Object.entries(erros)) {
     const alvo = $('#e-' + id); if (alvo) alvo.textContent = msg;
-    const campo = id === 'horario' ? ($('#horTexto').hidden ? $('#horHoras').hidden ? $('#horario') : $('#abre') : $('#horOutro')) : $('#' + id);
+    const campo = $('#' + id);
     if (campo) campo.setAttribute('aria-invalid', 'true');
     if (id === 'aceite') $('.aceite').classList.add('invalido');
     primeiro = primeiro || campo || alvo;
@@ -609,6 +664,14 @@ function iniciar() {
   $('#aceite').addEventListener('change', e => { if (e.target.checked) { $('.aceite').classList.remove('invalido'); e.target.removeAttribute('aria-invalid'); $('#e-aceite').textContent = ''; } });
   $('#descricao').addEventListener('input', e => { $('#cDesc').textContent = e.target.value.length; });
   $$('[name=hor]').forEach(r => r.addEventListener('change', atualizarHorario));
+  $('#horHoras').addEventListener('input', atualizarDica);
+  $('#horBlocos').addEventListener('input', atualizarDica);
+  $('#addBloco').addEventListener('click', () => {
+    if ($$('#blocos .bloco').length >= MAX_BLOCOS) return;
+    $('#blocos').insertAdjacentHTML('beforeend', blocoHtml([5]));
+    ajustarBlocos(); atualizarDica();
+  });
+  $('#blocos').addEventListener('click', e => { const r = e.target.closest('.b-rem'); if (r) { r.closest('.bloco').remove(); ajustarBlocos(); atualizarDica(); } });
   $('#pin').addEventListener('click', marcarLocalizacao);
 
   $('#form').addEventListener('submit', ev => {

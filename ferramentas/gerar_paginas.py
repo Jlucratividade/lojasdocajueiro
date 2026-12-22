@@ -6,8 +6,8 @@ Gera as páginas PÚBLICAS (para o Google) de cada loja, o sitemap.xml e o robot
   python3 ferramentas/gerar_paginas.py --verificar  # não grava; sai com 1 se algo estiver desatualizado
   python3 ferramentas/gerar_paginas.py --hoje 2027-07-01   # simular outra data (contratos vencidos)
 
-Cada loja (parceiros/<loja>/loja.json) ganha  parceiro/<loja>.html , que o GitHub Pages
-serve em  https://SEU-DOMINIO/parceiro/<loja>  (sem .html, sem redirecionamento). É a URL
+Cada loja (parceiros/<loja>/loja.json) ganha  parceiro/<loja>/index.html , que qualquer hospedagem estática
+serve em  https://SEU-DOMINIO/parceiro/<loja>/  (sem .html; sem a barra final o servidor completa). É a URL
 CANÔNICA da loja: tem o conteúdo da loja já no HTML (título, descrição, endereço, horários,
 dados estruturados), então o Google lê sem precisar rodar JavaScript.
 
@@ -19,8 +19,8 @@ O que a página mostra respeita os contratos (js/contratos.js) NA DATA DA GERAÇ
 gerador roda sozinho a cada mudança de loja.json e uma vez por dia (.github/workflows/gerar-paginas.yml).
 
 Para uma loja NÃO ter página pública, ponha  "publicar": false  no loja.json dela.
-Só lê js/comum.js, js/contratos.js, lojas.json e parceiros/*/loja.json; só grava parceiro/*.html,
-sitemap.xml e robots.txt.
+Só lê js/comum.js, js/contratos.js, lojas.json e parceiros/*/loja.json; só grava parceiro/*/index.html,
+sitemap.xml, robots.txt e lojas-resumo.json (a versão leve que a HOME lê no lugar de cada loja.json).
 """
 import argparse, glob, hashlib, html, json, os, re, sys
 from datetime import date, datetime
@@ -46,6 +46,20 @@ def recursos_do_site():
     """Lista de recursos que exigem contrato: a mesma de js/contratos.js (uma única fonte da verdade)."""
     bloco = ler('js/contratos.js').split('const RECURSOS = {', 1)[1].split('};', 1)[0]
     return re.findall(r'^\s*(\w+):\s*\{\s*rotulo:', bloco, re.M)
+
+
+def resumo_da_loja(loja, recursos):
+    """O mínimo que a HOME precisa de cada loja (foto de perfil + contratos), no formato que as funções de
+    js/contratos.js já entendem. Leva as datas \"ate\" cruas: quem decide o que está vigente é o navegador, no dia."""
+    r = {}
+    if loja.get('fusoHorario'): r['fusoHorario'] = loja['fusoHorario']
+    perfil = (loja.get('imagens') or {}).get('perfil')
+    if perfil: r['imagens'] = {'perfil': perfil}
+    if isinstance(loja.get('recursosPagos'), list): r['recursosPagos'] = loja['recursosPagos']
+    c = {k: {'ate': v['ate']} for k, v in (loja.get('contratos') or {}).items()
+         if k in recursos and isinstance(v, dict) and v.get('ate')}
+    if c: r['contratos'] = c
+    return r
 
 
 def codigo_zap():
@@ -92,8 +106,8 @@ def pagina(loja, entrada, dominio, hoje, recursos, zap):
     galeria = loja.get('galeria') or 'Galeria do Cajueiro'
     e = loja.get('endereco') or {}
     imgs = loja.get('imagens') or {}
-    url = f'{dominio}/parceiro/{slug}'
-    op = lambda extra='': f'../parceiro?p={slug}{extra}'          # URL operacional (relativa: funciona em qualquer domínio)
+    url = f'{dominio}/parceiro/{slug}/'
+    op = lambda extra='': f'../../parceiro?p={slug}{extra}'          # URL operacional (relativa: funciona em qualquer domínio)
 
     detalhe = entrada.get('detalhe') or entrada.get('categoria') or ''
     local = e.get('bairro') or e.get('cidade') or ''
@@ -140,7 +154,7 @@ def pagina(loja, entrada, dominio, hoje, recursos, zap):
     if loja.get('produtos'):
         botoes.append(f'<a class="btn sec" href="{esc(op("&pagina=catalogo"))}">Ver catálogo</a>')
     if loja.get('whatsapp'):
-        msg = f'Olá! Vi a {nome} no site da {galeria} e gostaria de mais informações.'
+        msg = f'Olá! Vi a {nome} no site da {galeria} e gostaria de mais informações.\n\n— via {dominio.split("//")[-1]}'
         botoes.append(f'<a class="btn wa" href="{esc(op())}" data-zap="{esc(loja["whatsapp"])}" data-msg="{esc(msg)}">Falar pelo WhatsApp</a>')
     if e.get('lat') is not None and e.get('lng') is not None:
         botoes.append(f'<a class="btn sec" href="https://www.google.com/maps/search/?api=1&amp;query={e["lat"]},{e["lng"]}" target="_blank" rel="noopener">Como chegar</a>')
@@ -213,11 +227,11 @@ def pagina(loja, entrada, dominio, hoje, recursos, zap):
 <meta property="og:description" content="{esc(descricao)}">
 <meta property="og:image" content="{esc(og_img)}">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="manifest" href="../manifest.webmanifest">
-<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
-<link rel="icon" type="image/png" href="../img/icone-192.png">
-<link rel="preload" href="../fontes/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../css/fonte.css?v=2">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../img/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="../../img/icone-192.png">
+<link rel="preload" href="../../fontes/inter-latin-wght.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../css/fonte.css?v=2">
 <script type="application/ld+json">
 {jsonld(ld)}
 </script>
@@ -257,9 +271,9 @@ footer{{padding:8px 16px 0;text-align:center;font-size:13px}}footer a{{margin:0 
 </head>
 <body>
 {MARCA.format(slug=slug)}
-<div class="topo"><a href="../">{esc(galeria)}</a></div>
+<div class="topo"><a href="../../">{esc(galeria)}</a></div>
 <main class="app">
-<nav class="mig" aria-label="Você está em"><a href="../">Início</a> › Lojas › <span aria-current="page">{esc(nome)}</span></nav>
+<nav class="mig" aria-label="Você está em"><a href="../../">Início</a> › Lojas › <span aria-current="page">{esc(nome)}</span></nav>
 {capa}
 <header class="{'cab' if capa else 'sem-capa cab'}" style="{'' if capa else 'margin-top:0'}">
 {avatar}
@@ -268,7 +282,7 @@ footer{{padding:8px 16px 0;text-align:center;font-size:13px}}footer a{{margin:0 
 {f'<ul class="chips" style="padding:0 16px">{chips_html}</ul>' if chips_html else ''}
 <div class="acoes">{''.join(botoes)}</div>
 {chr(10).join(secoes)}
-<footer><a href="../cadastro.html">Cadastre sua loja</a><a href="../termos.html">Termos de uso</a><a href="../politica.html">Política de privacidade</a></footer>
+<footer><a href="../../cadastro.html">Cadastre sua loja</a><a href="../../termos.html">Termos de uso</a><a href="../../politica.html">Política de privacidade</a></footer>
 </main>
 <script>
 {zap}
@@ -280,7 +294,7 @@ footer{{padding:8px 16px 0;text-align:center;font-size:13px}}footer a{{margin:0 
   b.target = '_blank'; b.rel = 'noopener';
 }})();
 </script>
-<script src="../js/rastreador-visitas.js"></script>
+<script src="../../js/rastreador-visitas.js"></script>
 </body>
 </html>
 '''
@@ -305,7 +319,7 @@ def main():
     zap = codigo_zap()
     lojas_home = {l.get('slug'): l for l in json.load(open(os.path.join(RAIZ, 'lojas.json'), encoding='utf-8')).get('lojas', [])}
     pasta = os.path.join(RAIZ, 'parceiro')
-    desatualizado, erros, urls, slugs = [], [], [], set()
+    desatualizado, erros, urls, slugs, resumos = [], [], [], set(), {}
 
     for caminho in sorted(glob.glob(os.path.join(RAIZ, 'parceiros', '*', 'loja.json'))):
         slug = os.path.basename(os.path.dirname(caminho))
@@ -314,12 +328,13 @@ def main():
             erros.append(f'{slug}: JSON inválido ({ex})'); continue
         if loja.get('slug') != slug or not SLUG_OK.match(slug):
             erros.append(f'{slug}: "slug" ({loja.get("slug")}) diferente do nome da pasta, ou com caracteres inválidos'); continue
+        resumos[slug] = resumo_da_loja(loja, recursos)       # a home lista todas as lojas do lojas.json, publicadas ou não
         if loja.get('publicar') is False:
             print(f'  (pulada)  {slug}: "publicar": false'); continue
         hoje = date.fromisoformat(a.hoje) if a.hoje else datetime.now(ZoneInfo(loja.get('fusoHorario') or 'America/Recife')).date()
         corpo = pagina(loja, lojas_home.get(slug, {}), dominio, hoje, recursos, zap)
         sha = hashlib.sha1(corpo.encode('utf-8')).hexdigest()
-        destino = os.path.join(pasta, slug + '.html')
+        destino = os.path.join(pasta, slug, 'index.html')
         data = hoje.isoformat()
         if os.path.exists(destino):
             m = RODAPE.search(open(destino, encoding='utf-8').read())
@@ -328,19 +343,28 @@ def main():
         else:
             desatualizado.append(destino)
         slugs.add(slug)
-        urls.append((f'{dominio}/parceiro/{slug}', data))
+        urls.append((f'{dominio}/parceiro/{slug}/', data))
         if not a.verificar:
-            os.makedirs(pasta, exist_ok=True)
+            os.makedirs(os.path.dirname(destino), exist_ok=True)
             with open(destino, 'w', encoding='utf-8', newline='\n') as f:
                 f.write(corpo + f'<!-- gerado-em: {data} · conteudo: {sha} -->\n')
 
-    # páginas de lojas que saíram: só apaga arquivos que têm a marca do gerador
-    for velho in glob.glob(os.path.join(pasta, '*.html')):
-        if os.path.basename(velho)[:-5] not in slugs and 'Gerado por ferramentas/gerar_paginas.py' in open(velho, encoding='utf-8').read():
+    # páginas de lojas que saíram (e o formato antigo, parceiro/<loja>.html): só apaga o que tem a marca do gerador
+    velhos = glob.glob(os.path.join(pasta, '*.html')) + [
+        v for v in glob.glob(os.path.join(pasta, '*', 'index.html')) if os.path.basename(os.path.dirname(v)) not in slugs]
+    for velho in velhos:
+        if 'Gerado por ferramentas/gerar_paginas.py' in open(velho, encoding='utf-8').read():
             desatualizado.append(velho)
-            if not a.verificar: os.remove(velho)
+            if not a.verificar:
+                os.remove(velho)
+                pai = os.path.dirname(velho)
+                if pai != pasta and not os.listdir(pai): os.rmdir(pai)
+
+    linhas = [json.dumps(k, ensure_ascii=False) + ': ' + json.dumps(v, ensure_ascii=False, separators=(',', ':')) for k, v in sorted(resumos.items())]
+    resumo_json = '{"lojas": {\n' + ',\n'.join(linhas) + '\n}}\n'      # uma loja por linha: diff pequeno no GitHub
 
     for nome, conteudo in (('sitemap.xml', sitemap(urls, dominio)),
+                           ('lojas-resumo.json', resumo_json),
                            ('robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {dominio}/sitemap.xml\n')):
         destino = os.path.join(RAIZ, nome)
         atual = open(destino, encoding='utf-8').read() if os.path.exists(destino) else None

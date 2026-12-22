@@ -3,5 +3,18 @@
 .selos:empty{display:none}
 .selo{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;line-height:1;border-radius:999px;padding:5px 10px 5px 8px;white-space:nowrap}
 .selo svg{width:14px;height:14px}
+.selos.so-icones{gap:8px}
+.selo.ic{width:30px;height:30px;padding:0;justify-content:center}
+.selo.ic svg{width:17px;height:17px}
+/* ícones dos recursos da loja, na lista da home (só ícones, sem texto) */
+/* lista da home: selos + ícones numa LINHA SÓ. Os ícones encolhem para caber (até 14 px); se ainda assim
+   não couberem (telas muito estreitas), a linha rola para o lado em vez de quebrar. */
+.ics{display:flex;flex-wrap:nowrap;align-items:center;gap:3px;margin-top:9px;color:#6b7a73;overflow-x:auto;scrollbar-width:none}
+.ics::-webkit-scrollbar{display:none}
+.ics .selo.ic{flex:none;width:22px;height:22px;margin-right:3px}
+.ics .selo.ic svg{width:14px;height:14px}
+.fic{display:inline-flex;flex:0 1 20px;min-width:13px;height:20px}
+.fic svg{width:100%;height:100%}
+.selo.cat{background:var(--bege,#f1e9dc);color:#5b5248}
 .selo.prox{background:#fff1d6;color:#7a4a00}
 .selo.ver{background:#e1f1ff;color:#0b4f8a}
