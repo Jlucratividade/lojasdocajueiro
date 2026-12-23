@@ -18,7 +18,7 @@ const LOJA_JSON_URL = `parceiros/${PARCEIRO}/loja.json`;
 const PAGINAS_LOJA = ['index', 'catalogo', 'carrinho', 'sobre', 'webradio', 'loja', 'links', 'bot'];
 const urlPagina = (pagina, parceiro = PARCEIRO) =>      // navegação interna: sempre a URL operacional
   `parceiro?p=${encodeURIComponent(parceiro)}` + (pagina && pagina !== 'index' ? `&pagina=${encodeURIComponent(pagina)}` : '');
-const urlPublica = (parceiro = PARCEIRO) => LOJA?.doBanco ? `${location.origin}/${urlPagina('index', parceiro)}` : `${location.origin}/parceiro/${encodeURIComponent(parceiro)}/`;   // para compartilhar
+const urlPublica = (parceiro = PARCEIRO) => LOJA?.doBanco ? `${location.origin}/?p=${encodeURIComponent(parceiro)}` : `${location.origin}/parceiro/${encodeURIComponent(parceiro)}/`;   // para compartilhar
 
 let LOJA, SITE;
 const $ = (s, r = document) => r.querySelector(s);
@@ -143,9 +143,13 @@ function totais() {
    ===================================================================== */
 async function carregarLoja() {
   try {
-    const r = await fetch(LOJA_JSON_URL, { cache:'no-cache' });
-    if (r.ok) LOJA = await r.json();
-    else if (!(r.status === 404 && (LOJA = await lojaDoBanco(PARCEIRO)))) throw new Error('HTTP ' + r.status);
+    let r = null, falha = null;
+    try { r = await fetch(LOJA_JSON_URL, { cache:'no-cache' }); } catch (x) { falha = x; }
+    if (r && r.ok) LOJA = await r.json();
+    else if (!(LOJA = await lojaDoBanco(PARCEIRO))) {
+      if (r && r.status === 404) { telaSemPagina(PARCEIRO); return new Promise(() => {}); }   // para aqui: o aviso fica na tela
+      throw falha || new Error('HTTP ' + r.status);
+    }
   } catch (e) {
     const local = location.protocol === 'file:';
     document.body.innerHTML = `<div style="max-width:430px;margin:0 auto;padding:32px 22px;font-family:system-ui,sans-serif;line-height:1.5">

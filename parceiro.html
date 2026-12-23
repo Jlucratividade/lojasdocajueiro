@@ -90,10 +90,16 @@
 
   /* SEO: canonical só na página inicial de uma loja válida; o resto não vai para o índice.
      Roda de novo depois de document.write (que troca o <head>). */
+  let temPublica = true;   // loja gratuita não tem /parceiro/<loja>/: não pode apontar o Google para lá
+  try {
+    const rr = await fetch('lojas-resumo.json', { cache: 'no-cache' });
+    if (rr.ok) temPublica = !!((await rr.json()).lojas || {})[parceiro];
+  } catch (e) {}
+
   const seo = () => {
     const h = document.head; if (!h) return;
     h.querySelectorAll('link[rel="canonical"], meta[name="robots"]').forEach(n => n.remove());
-    const el = lojaValida && paginaValida && pagina === 'index'
+    const el = temPublica && lojaValida && paginaValida && pagina === 'index'
       ? Object.assign(document.createElement('link'), { rel: 'canonical', href: `${DOMINIO}/parceiro/${parceiro}/` })
       : Object.assign(document.createElement('meta'), { name: 'robots', content: 'noindex, follow' });
     h.appendChild(el);

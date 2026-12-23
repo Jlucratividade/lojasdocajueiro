@@ -130,6 +130,19 @@ button,input{font-family:inherit}
 .loja .loc svg{width:15px;height:15px;margin-top:3px;color:#5b6560}
 .sel-st{flex:none;font-size:12.5px;font-weight:600;border-radius:999px;padding:3px 12px;background:#dff3e6;color:var(--verde-txt)}
 .sel-st.fechado{background:#eceeed;color:#6a7470}
+/* loja gratuita: avatar claro, para as pagas (cor viva ou foto) se destacarem. Ajuste em FORCA_GRATIS, no script */
+.av.gratis i{color:var(--letra-gratis,#5f6b66);font-weight:600;box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+/* processamento: download das lojas no Supabase */
+#processando{position:fixed;inset:0;z-index:150;display:grid;place-items:center;background:rgba(10,30,25,.55)}
+#processando div{display:grid;justify-items:center;gap:6px;background:#fff;border-radius:18px;padding:22px 30px;text-align:center}
+#processando i{width:42px;height:42px;border-radius:50%;border:4px solid #dfe5e2;border-top-color:var(--verde);animation:gira .8s linear infinite;margin-bottom:6px}
+#processando span{font-size:13px;color:#66716c}
+@keyframes gira{to{transform:rotate(360deg)}}
+/* home aberta com ?p=<loja>: só a loja procurada */
+.app.uma-loja :is(.aviso,.ads,#blocoDest,.chips,#bBusca){display:none!important}
+.app.uma-loja + .nav{display:none}
+.res-t{display:block;padding:14px 16px 4px;background:#fff;font-weight:700}
+.todas{display:block;margin:0;padding:18px;text-align:center;background:#fff;color:var(--verde);font-weight:600;border-top:1px solid var(--linha)}
 .tag{display:inline-block;margin-top:8px;font-size:12.5px;color:#5b5248;background:var(--bege);border-radius:999px;padding:4px 12px}
 /* modo busca (lupa do topo): some tudo, fica só o campo e o resultado */
 .app.em-busca .ads,.app.em-busca #blocoDest,.app.em-busca .chips,.app.em-busca [data-instalar-faixa],.app.em-busca [data-avisos-faixa]{display:none!important}
@@ -161,8 +174,42 @@ button,input{font-family:inherit}
 .toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#1c2421;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
+<style>
+/* só a área das lojas rola: cabeçalho, anúncios, busca e filtros ficam parados */
+html,body{height:100%;overflow:hidden}
+.app{--margem:14px;--vao:10px}                /* margem lateral e espaço entre os blocos da HOME: ajuste aqui */
+@media (min-width:720px){.app{--margem:20px}}
+.app .ads,.app #blocoDest,.app .busca{margin:var(--vao) var(--margem) 0}
+.app #rolagem{padding:0 var(--margem) var(--vao);scrollbar-width:none}
+.app #rolagem::-webkit-scrollbar{display:none}
+.app #rolagem [data-instalar-faixa] .pwa-faixa,.app #rolagem [data-avisos-faixa]>*{margin:0 0 var(--vao)}
+.app .lista{border:0;border-radius:16px;overflow:hidden}
+.app{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.sticky-top{flex:none;position:relative;top:auto}
+.app main{flex:1;min-height:0;display:flex;flex-direction:column}
+.app .busca{flex:none}
+.app .chips{flex:none;padding:var(--vao) var(--margem)}
+#rolagem{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.app.uma-loja{padding-bottom:0}
+.app.pesquisando #blocoDest{display:none}
+/* Lojas Destaques: fixa entre os anúncios e a busca, em tamanho compacto */
+.app #blocoDest{flex:none}
+.app #blocoDest .sec-t{margin:6px 14px 6px;font-size:15px}
+.app #blocoDest .stories{padding:0 14px 4px;gap:10px}
+.app #blocoDest .story{width:72px;font-size:12px}
+.app #blocoDest .story .av{width:58px;height:58px;margin:0 auto 3px}
+.app #blocoDest .story span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* telas baixas: anúncio menor, para sobrar espaço para as lojas */
+@media (max-height:760px){.app #blocoDest .sec-t{display:none}.app #blocoDest .stories{padding-top:6px}.app #blocoDest .story{width:60px}.app #blocoDest .story .av{width:46px;height:46px}.app .ads-top{display:none}.app .ads{padding-top:10px}.app .slide{height:84px}.app .slide .tx b{font-size:18px}.app .slide .tx span{font-size:12px}}
+/* telas largas e não muito altas (notebook): anúncio mais baixo, para a lista aparecer */
+@media (min-width:720px) and (max-height:900px){.app .slide{height:110px}.app .ads-top{display:none}.app .ads{padding-top:10px}}
+/* muito baixas (celular deitado): sem anúncio, a busca fica no topo */
+@media (max-height:560px){.app .ads,.app .aviso,.app #blocoDest{display:none}.app{--vao:6px}}
+</style>
 <link rel="stylesheet" href="css/selos.css?v=5">
 <link rel="stylesheet" href="css/responsivo.css?v=2">
+<link rel="stylesheet" href="css/fundo.css">
+<script src="js/fundo.js"></script>
 </head>
 <body>
 <div class="app">
@@ -187,19 +234,21 @@ button,input{font-family:inherit}
       <div class="dots" id="dots"></div>
     </section>
 
+  </div>
+
+  <main>
     <div id="blocoDest" hidden>
       <h2 class="sec-t" id="destaques">Lojas Destaques</h2>
       <div class="stories" id="stories"></div>
     </div>
-  </div>
-
-  <main>
-    <div data-instalar-faixa hidden></div>
-    <div data-avisos-faixa hidden></div>
     <div class="busca"><span id="icBusca"></span><input id="q" type="search" placeholder="Buscar loja, produto ou categoria..." aria-label="Buscar loja, produto ou categoria" autocomplete="off"></div>
     <nav class="chips" id="chips" aria-label="Filtros"></nav>
 
+    <div id="rolagem">
+    <div data-instalar-faixa hidden></div>
+    <div data-avisos-faixa hidden></div>
     <div id="lista" class="lista"></div>
+    </div>
   </main>
 </div>
 
@@ -216,6 +265,8 @@ button,input{font-family:inherit}
 
 <script src="js/pwa.js"></script>
 <script src="js/avisos.js"></script>
+<script src="js/apresentacao.js"></script>
+<script src="js/loja-banco.js"></script>
 <script src="js/contratos.js"></script>
 <script>
 /* =====================================================================
@@ -276,10 +327,22 @@ const I = (n, sw = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="current
 const CAJU = '<img src="img/icone-192.png" alt="" width="64" height="64">';
 
 /* ---- cores/iniciais quando a loja não tem foto ---- */
-const CORES = ['#2f6b57', '#b5643c', '#7a4a2c', '#3d5a6c', '#7a8f4e', '#a0527a'];
+const CORES = ['#0f8a5f', '#d9480f', '#7048e8', '#1971c2', '#c2255c', '#e8590c', '#0c8599', '#2b8a3e'];   // pagas: vibrantes
+/* >>> AJUSTE AQUI a cor do perfil das lojas gratuitas <<<
+   FORCA_GRATIS: quanto de cor, de 0 (branco) a 100 (igual às pagas). Menor = mais claro. Bom entre 10 e 40.
+   LETRA_GRATIS: cor das iniciais. Mais escura (ex.: '#4d5a54') = mais legível; mais clara = mais discreta. */
+const FORCA_GRATIS = 22;
+const LETRA_GRATIS = '#5f6b66';
+const CORES_GRATIS = CORES.map(c => '#' + [1, 3, 5].map(i =>                                            // gratuitas: as mesmas cores, clareadas
+  Math.round(255 - (255 - parseInt(c.slice(i, i + 2), 16)) * FORCA_GRATIS / 100).toString(16).padStart(2, '0')).join(''));
+document.documentElement.style.setProperty('--letra-gratis', LETRA_GRATIS);
+const indiceCor = (s, n) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0) % n;    // mesma loja, mesma cor
 const iniciais = n => String(n).split(/\s+/).filter(w => !/^(d[aeo]s?|e)$/i.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || String(n)[0];
-const corDe = (l, i) => CORES[i % CORES.length];
-const avatar = (l, i, cls = '') => `<div class="av ${cls}"><i style="${l.imagem ? `background-image:url('${esc(l.imagem)}')` : `background:${corDe(l, i)}`}">${l.imagem ? '' : esc(iniciais(l.nome))}</i></div>`;
+const corDe = l => { const C = l.gratis ? CORES_GRATIS : CORES; return C[indiceCor(l.slug || l.nome, C.length)]; };
+const avatar = (l, i, cls = '') => {
+  const foto = !l.gratis && l.imagem;                       // foto de perfil é destaque de loja paga
+  return `<div class="av ${cls}${l.gratis ? ' gratis' : ''}"><i style="${foto ? `background-image:url('${esc(l.imagem)}')` : `background:${corDe(l)}`}">${foto ? '' : esc(iniciais(l.nome))}</i></div>`;
+};
 
 /* ---- horário de funcionamento (usa o fuso da galeria) ---- */
 const DIAS = ['dom','seg','ter','qua','qui','sex','sab'];
@@ -314,9 +377,9 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 function linhaLoja(l) {
   const i = l._i, ab = l._aberta;
   const desc = [l.slogan, l.detalhe].filter(Boolean).map(esc).join(' • ');
-  const href = l.pagina ? esc(l.pagina) : (l._zap ? esc(waLoja(l._zap, `Olá! Vi a ${l.nome} na ${G.nome} e gostaria de mais informações.`)) : (l._tel ? `tel:+${l._tel}` : '#'));
-  const ext = !l.pagina && l._zap ? ' target="_blank" rel="noopener"' : '';
-  return `<a class="loja" href="${href}"${ext} data-slug="${esc(l.slug)}"${!l.pagina && !l._zap && !l._tel ? ' data-breve="1"' : ''}>
+  const href = l.gratis && slugDe(l) ? `parceiro?p=${slugDe(l)}` : l.pagina ? esc(l.pagina) : (l._zap ? esc(waLoja(l._zap, `Olá! Vi a ${l.nome} na ${G.nome} e gostaria de mais informações.`)) : (l._tel ? `tel:+${l._tel}` : '#'));
+  const ext = !l.gratis && !l.pagina && l._zap ? ' target="_blank" rel="noopener"' : '';
+  return `<a class="loja" href="${href}"${ext} data-slug="${esc(l.slug)}"${!(l.gratis && slugDe(l)) && !l.pagina && !l._zap && !l._tel ? ' data-breve="1"' : ''}>
     ${avatar(l, i)}
     <div class="inf">
       <div class="l1"><b>${esc(l.nome)}</b>${l.semHorario ? '' : `<span class="sel-st${ab ? '' : ' fechado'}">${ab ? 'Aberto' : 'Fechado'}</span>`}</div>
@@ -326,7 +389,39 @@ function linhaLoja(l) {
 }
 let emBusca = false;
 const MIN_BUSCA = 3;                                     // letras mínimas para mostrar resultado no modo busca
+/* ---- home?p=<loja>: resultado com uma única loja ---- */
+let PROCURADA = (new URLSearchParams(location.search).get('p') || '').trim().toLowerCase();
+let conferido = false;                                   // já consultamos a lista atual no servidor?
+function renderProcurada() {
+  const l = LOJAS.find(x => slugDe(x) === PROCURADA);
+  $('#lista').innerHTML = (l ? `<span class="res-t">Resultado da pesquisa</span>${linhaLoja(l)}`
+    : conferido ? `<div class="vazio"><b>Loja não encontrada</b>Ela pode ter saído do ar.</div>`
+    : `<div class="vazio"><b>Procurando a loja…</b></div>`) + `<a class="todas" href="./">Ver todas as lojas</a>`;
+}
+
+/* mexeu no campo: sai do resultado único e vira uma pesquisa comum */
+function sairDaProcurada() {
+  PROCURADA = '';
+  document.querySelector('.app').classList.remove('uma-loja');
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  renderChips();
+}
+
+/* ---- loja gratuita: grava os dados no IndexedDB antes de abrir ---- */
+function registroDe(l) {
+  const base = l.dados || { slug: slugDe(l), nome: l.nome, slogan: l.slogan, categoria: l.categoria, rua: l.local, imagem: l.imagem,
+    telefone: l.whatsapp, tem_whatsapp: !!l.whatsapp, horarios: l.horarios || G.horarioPadrao };
+  return { ...base, slug: slugDe(l), galeria: { nome: G.nome, fusoHorario: G.fusoHorario, whatsapp: G.whatsapp } };
+}
+const lojaGratis = el => { const l = el && LOJAS.find(x => x.slug === el.dataset.slug); return l && l.gratis && slugDe(l) ? l : null; };
+async function abrirGratis(l) {
+  await salvarLojaLocal(registroDe(l));
+  location.href = `parceiro?p=${slugDe(l)}`;
+}
+
 function renderLista() {
+  document.querySelector('.app').classList.toggle('pesquisando', !!filtro.q.trim());   // pesquisando: sem "Lojas Destaques"
+  if (PROCURADA) return renderProcurada();
   const q = norm(filtro.q.trim());
   if (emBusca && q.replace(/\s/g, '').length < MIN_BUSCA) {
     $('#lista').innerHTML = `<div class="vazio"><b>O que você procura?</b>Digite pelo menos ${MIN_BUSCA} letras para ver as lojas.</div>`;
@@ -335,7 +430,7 @@ function renderLista() {
   const achadas = LOJAS.filter(l =>
     (emBusca || filtro.cat === 'todas' || l.categoria === filtro.cat) &&
     (emBusca || !filtro.aberto || l._aberta) &&
-    (!q || norm(`${l.nome} ${l.slogan || ''} ${l.detalhe || ''} ${l.categoria || ''} ${l.local || ''} ${(l.tags || []).join(' ')}`).includes(q)));
+    (!q || norm(`${l.nome} ${l.slug || ''} ${l.slogan || ''} ${l.detalhe || ''} ${l.categoria || ''} ${l.local || ''} ${(l.tags || []).join(' ')}`).includes(q)));
   $('#lista').innerHTML = achadas.length ? achadas.map(linhaLoja).join('')
     : `<div class="vazio"><b>Nenhuma loja encontrada</b>Tente outra palavra ou outro filtro.</div>`;
 }
@@ -461,7 +556,7 @@ function abrirBusca() {
   $('#menu').hidden = true;
   $('#q').value = ''; filtro.q = '';
   renderLista();
-  window.scrollTo({ top:0 });
+  $('#rolagem').scrollTo({ top:0 });
   $('#q').focus();
   try { history.pushState({ busca:1 }, ''); } catch (e) {}       // o botão Voltar do celular fecha a busca
 }
@@ -472,13 +567,13 @@ function fecharBusca(viaHistorico) {
   $('#bBusca').innerHTML = I('search'); $('#bBusca').setAttribute('aria-label', 'Buscar');
   $('#q').value = ''; filtro.q = '';
   renderLista();
-  window.scrollTo({ top:0 });
+  $('#rolagem').scrollTo({ top:0 });
   if (!viaHistorico && history.state && history.state.busca) history.back();
 }
 
 /* ---- eventos ---- */
 function ligar() {
-  $('#q').addEventListener('input', e => { filtro.q = e.target.value; renderLista(); });
+  $('#q').addEventListener('input', e => { if (PROCURADA) sairDaProcurada(); filtro.q = e.target.value; renderLista(); $('#rolagem').scrollTo({ top:0 }); });
   $('#chips').addEventListener('click', e => {
     const b = e.target.closest('.chip'); if (!b) return;
     if (b.dataset.k === 'todas') { filtro.cat = 'todas'; filtro.aberto = false; }
@@ -488,39 +583,40 @@ function ligar() {
   });
   const abrirLoja = (el) => {
     const l = LOJAS.find(x => x.slug === el.dataset.slug); if (!l) return;
-    if (l.pagina) location.href = l.pagina;
+    if (lojaGratis(el)) abrirGratis(l);
+    else if (l.pagina) location.href = l.pagina;
     else if (l._zap) window.open(waLoja(l._zap, `Olá! Vi a ${l.nome} na ${G.nome} e gostaria de mais informações.`), '_blank', 'noopener');
     else toast('A página desta loja chega em breve');
   };
   $('#stories').addEventListener('click', e => { const s = e.target.closest('.story'); if (s) abrirLoja(s); });
   $('#stories').addEventListener('keydown', e => { if (e.key === 'Enter') { const s = e.target.closest('.story'); if (s) abrirLoja(s); } });
-  $('#lista').addEventListener('click', e => { const a = e.target.closest('.loja[data-breve]'); if (a) { e.preventDefault(); toast('A página desta loja chega em breve'); } });
+  /* grava já no toque: cobre também "abrir em nova aba" e clique com o botão do meio */
+  $('#lista').addEventListener('pointerdown', e => { const l = lojaGratis(e.target.closest('.loja')); if (l) salvarLojaLocal(registroDe(l)); });
+  $('#lista').addEventListener('click', e => {
+    const a = e.target.closest('.loja'); if (!a) return;
+    if (a.dataset.breve) { e.preventDefault(); toast('A página desta loja chega em breve'); return; }
+    const l = lojaGratis(a); if (!l) return;
+    if (e.ctrlKey || e.metaKey || e.shiftKey) { salvarLojaLocal(registroDe(l)); return; }
+    e.preventDefault(); abrirGratis(l);
+  });
 
   $('#bBusca').onclick = () => emBusca ? fecharBusca() : abrirBusca();
   addEventListener('popstate', () => fecharBusca(true));
   $('#bMenu').onclick = e => { e.stopPropagation(); const m = $('#menu'); m.hidden = !m.hidden; $('#bMenu').setAttribute('aria-expanded', String(!m.hidden)); };
   document.addEventListener('click', e => { if (!e.target.closest('#menu')) { $('#menu').hidden = true; $('#bMenu').setAttribute('aria-expanded', 'false'); } });
 
-  $('#nInicio').onclick = () => { window.scrollTo({ top:0, behavior:'smooth' }); marcarNav('nInicio'); };
+  $('#nInicio').onclick = () => { $('#rolagem').scrollTo({ top:0, behavior:'smooth' }); marcarNav('nInicio'); };
   $('#nCats').onclick = () => { marcarNav('nCats'); folhaCategorias(); };
-  $('#nDest').onclick = () => { marcarNav('nDest'); if ($('#blocoDest').hidden) toast('Ainda não há lojas em destaque'); else window.scrollTo({ top:0, behavior:'smooth' }); };
+  $('#nDest').onclick = () => { marcarNav('nDest'); if (filtro.q) { $('#q').value = filtro.q = ''; renderLista(); } if ($('#blocoDest').hidden) toast('Ainda não há lojas em destaque'); else $('#rolagem').scrollTo({ top:0, behavior:'smooth' }); };
   $('#nSobre').onclick = () => { marcarNav('nSobre'); folhaSobre(); };
   $('#fundo').onclick = fecharFolha;
   $('#folha').addEventListener('click', e => {
     const b = e.target.closest('.cat-b'); if (!b) return;
     filtro.cat = b.dataset.c; filtro.aberto = false;
     renderChips(); renderLista(); fecharFolha();
-    $('#q').scrollIntoView({ block:'start' });
+    $('#rolagem').scrollTo({ top:0 });
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') { if ($('#folha').classList.contains('on')) fecharFolha(); else fecharBusca(); } });
-}
-
-/* ---- área fixa do topo: a rolagem por âncora respeita a altura dela ---- */
-function ajustarTopoFixo() {
-  const topo = $('.sticky-top');
-  const medir = () => document.documentElement.style.scrollPaddingTop = (topo.offsetHeight + 8) + 'px';
-  medir();
-  if ('ResizeObserver' in window) new ResizeObserver(medir).observe(topo);
 }
 
 /* ---- início ---- */
@@ -529,7 +625,7 @@ function ajustarTopoFixo() {
    Visitas seguintes: pinta a home na hora com a cópia guardada no aparelho (localStorage) e, em paralelo,
    pergunta ao servidor; só se algo mudou a lista é redesenhada e a cópia é trocada. Sem internet, a cópia basta.
    Contratos continuam corretos: guardamos as datas "ate" e a vigência é calculada a cada pintura. */
-const CH_LISTA = 'cajueiro-lista-v1';
+const CH_LISTA = 'cajueiro-lista-v3';
 const lerLista = () => { try { const o = JSON.parse(localStorage.getItem(CH_LISTA) || 'null'); return o && o.lojas && o.lojas.lojas ? o : null; } catch (e) { return null; } };
 const gravarLista = d => { try { localStorage.setItem(CH_LISTA, JSON.stringify(d)); } catch (e) {} };
 const pegarJson = async (url, obrigatorio) => {
@@ -537,10 +633,21 @@ const pegarJson = async (url, obrigatorio) => {
   catch (e) { if (obrigatorio) throw e; console.warn(url + ' indisponível', e); return null; }
 };
 /* devolve a lista do Supabase, ou null se não estiver configurado ou não responder */
+function processando(ligar) {                       // tela "Buscando as lojas…" enquanto baixa do Supabase
+  let el = $('#processando');
+  if (!ligar) { if (el) el.remove(); return; }
+  if (el) return;
+  el = document.createElement('div');
+  el.id = 'processando'; el.setAttribute('role', 'status');
+  el.innerHTML = '<div><i aria-hidden="true"></i><b>Buscando as lojas…</b><span>Aguarde um instante.</span></div>';
+  document.body.appendChild(el);
+}
 async function pegarLojasSupabase() {
   if (!SUPABASE_URL || !SUPABASE_KEY) return null;
+  const inicio = Date.now();
+  processando(true);
   try {
-    const colunas = 'slug,nome,slogan,categoria,subcategoria,bairro,rua,numero,cidade,telefone,tem_whatsapp,descricao,horario,horarios,instagram,imagem,pagina';
+    const colunas = 'slug,nome,slogan,categoria,subcategoria,bairro,rua,numero,cidade,telefone,tem_whatsapp,descricao,horario,horarios,instagram,imagem,pagina,gratis,produtos';
     const r = await fetch(`${SUPABASE_URL}/rest/v1/lojas?select=${colunas}&order=ordem,nome`,
       { headers:{ apikey: SUPABASE_KEY }, cache:'no-store', signal: AbortSignal.timeout?.(6000) });
     if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + await r.text());
@@ -548,18 +655,24 @@ async function pegarLojasSupabase() {
     if (!lista.length) throw new Error('a tabela respondeu vazia (confira os dados e a política de leitura)');
     return lista;   // linhas como vêm do banco: a página da loja usa as mesmas
   } catch (e) { console.warn('Supabase indisponível', e); return null; }
+  finally {                                        // no mínimo meio segundo, para a tela não só "piscar"
+    await new Promise(r => setTimeout(r, Math.max(0, 500 - (Date.now() - inicio))));
+    processando(false);
+  }
 }
 const paraHome = lista => lista.map(l => ({
       slug:l.slug, nome:l.nome, slogan:l.slogan, categoria:l.categoria, imagem:l.imagem, pagina:l.pagina,
-      detalhe: l.subcategoria, local: `${l.rua}, ${l.numero || 's/n'} · ${l.bairro}`, tags:[l.descricao],
+      detalhe: l.subcategoria, local: `${l.rua}, ${l.numero || 's/n'} · ${l.bairro}`, tags:[l.descricao, ...(l.produtos || []).map(p => p.nome)],
       whatsapp: l.tem_whatsapp ? l.telefone : '', telefone: l.tem_whatsapp ? '' : l.telefone,
-      horarios: l.horarios, semHorario: !l.horarios }));
+      horarios: l.horarios, semHorario: !l.horarios,
+      gratis: l.gratis !== false, dados: l }));
 /* só consulta o banco se a cópia deste aparelho tiver mais que galeria.atualizarBancoMinutos (lojas.json) */
 async function lojasDoBanco(minutos) {
-  const CH = 'cajueiro-banco-v2';
+  const CH = 'cajueiro-banco-v4';
   let c = null; try { c = JSON.parse(localStorage.getItem(CH)); } catch (e) {}
   const idade = c ? Date.now() - c.em : -1;
-  if (c && idade >= 0 && idade < (Number(minutos ?? 60) || 0) * 60000) return c.lista;
+  if (c && idade >= 0 && idade < (Number(minutos ?? 60) || 0) * 60000
+      && (!PROCURADA || c.lista.some(x => x.slug === PROCURADA))) return c.lista;   // loja procurada fora da cópia: consulta de novo
   const lista = await pegarLojasSupabase();
   if (!lista) return c ? c.lista : null;
   try { localStorage.setItem(CH, JSON.stringify({ em: Date.now(), lista })); } catch (e) {}
@@ -592,7 +705,7 @@ async function montar(dados, { buscarFaltantes = true } = {}) {
   G = D.galeria || {};
   if (G.cadastro) document.querySelectorAll('[data-cad]').forEach(a => a.href = G.cadastro);
   G._zap = desmascararZap(G.whatsapp);
-  LOJAS = (D.lojas || []).map((l, i) => ({ ...l, _i:i, _zap: desmascararZap(l.whatsapp), _tel: desmascararZap(l.telefone), _aberta: aberta(l) }));
+  LOJAS = (D.lojas || []).map((l, i) => ({ ...l, gratis: l.gratis !== false, _i:i, _zap: desmascararZap(l.whatsapp), _tel: desmascararZap(l.telefone), _aberta: aberta(l) }));
 
   /* Destaque, selo do catálogo e selos são recursos contratados: leem "contratos.<recurso>.ate" do loja.json de cada loja.
      Se o loja.json não abrir, a loja simplesmente não entra no destaque. */
@@ -601,7 +714,7 @@ async function montar(dados, { buscarFaltantes = true } = {}) {
   await Promise.all(LOJAS.map(async l => {
     l._destaque = false; l._catalogo = false; l._selos = ''; l._icones = '';
     const slug = slugDe(l);
-    if (!slug) return;
+    if (!slug || l.gratis) return;              // gratuita não tem loja.json nem recurso contratado
     try {
       let lj = dados.resumo[slug];
       if (!lj) {
@@ -634,10 +747,12 @@ async function montar(dados, { buscarFaltantes = true } = {}) {
     (G._zap ? `<a href="${esc(waLink(G._zap, 'Olá! Quero anunciar na Galeria do Cajueiro.'))}" target="_blank" rel="noopener">Anuncie aqui</a>` : '') +
     (G.termos ? `<a href="${esc(G.termos)}">Termos de uso</a>` : '') +
     (G.politica ? `<a href="${esc(G.politica)}">Política de privacidade</a>` : '') +
+    '<a href="#" id="mComo">Como usar</a>' +
     '<a href="#" data-instalar hidden>Instalar app</a>' +
     '<a href="#" data-avisos hidden>Ativar avisos</a>';
   PWA.atualizar();
   if (window.AVISOS) AVISOS.atualizar();
+  $('#mComo').onclick = e => { e.preventDefault(); $('#menu').hidden = true; $('#bMenu').setAttribute('aria-expanded', 'false'); APRESENTACAO.abrir(); };
   $('#nInicio').innerHTML = I('home') + 'Início';
   $('#nCats').innerHTML = I('grid') + 'Categorias';
   $('#nDest').innerHTML = I('star') + 'Destaques';
@@ -648,11 +763,14 @@ async function montar(dados, { buscarFaltantes = true } = {}) {
   if (!anuncios.length) anuncios = D.anuncios || [];
   const chave = JSON.stringify([anuncios, intervalo]);
   if (chave !== anunciosAtuais) { anunciosAtuais = chave; renderAnuncios(anuncios, intervalo); }   // só refaz o carrossel se os anúncios mudaram
+  if (PROCURADA) {
+    document.querySelector('.app').classList.add('uma-loja');
+    $('#q').value = PROCURADA;                              // o termo pesquisado aparece no campo
+  }
   renderDestaques(); renderChips(); renderLista();
   if (primeiraMontagem) {
     primeiraMontagem = false;
     ligar();
-    ajustarTopoFixo();
     animarDestaques(3);
     setInterval(() => { LOJAS.forEach(l => l._aberta = aberta(l)); renderLista(); }, 60000);   // atualiza "Aberto/Fechado"
   }
@@ -664,9 +782,12 @@ async function iniciar() {
   if (guardado) { try { await montar(guardado, { buscarFaltantes:false }); pintou = true; } catch (e) { console.warn('cópia guardada inválida', e); } }
   let novo;
   try { novo = await carregarDados(guardado); }
-  catch (e) { if (!pintou) telaErro(e); return; }                       // sem rede: a cópia guardada continua na tela
-  const faltando = (novo.lojas.lojas || []).some(l => { const s = slugDe(l); return s && !novo.resumo[s]; });
-  if (pintou && !faltando && JSON.stringify(novo) === JSON.stringify(guardado)) return;   // nada mudou
+  catch (e) { if (!pintou) telaErro(e); else { conferido = true; renderLista(); } return; }   // sem rede: a cópia guardada continua na tela
+  conferido = true;
+  if (SUPABASE_URL) sincronizarLojasLocais((novo.lojas.lojas || []).filter(l => l.gratis !== false && l.dados)
+    .map(l => ({ ...l.dados, galeria: { nome: novo.lojas.galeria?.nome, fusoHorario: novo.lojas.galeria?.fusoHorario, whatsapp: novo.lojas.galeria?.whatsapp } })));
+  const faltando = (novo.lojas.lojas || []).some(l => { const s = slugDe(l); return l.gratis === false && s && !novo.resumo[s]; });
+  if (pintou && !faltando && JSON.stringify(novo) === JSON.stringify(guardado)) { renderLista(); return; }   // nada mudou
   gravarLista(novo);
   await montar(novo);
 }

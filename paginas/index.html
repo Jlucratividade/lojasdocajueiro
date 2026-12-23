@@ -60,6 +60,13 @@ button{font-family:inherit}
 .ib:active .ic{transform:scale(.92);background:var(--verde-claro)}
 .ib.pg .ic{background:var(--verde-claro);border-color:transparent}
 .ib.lk{color:#8a948f}.ib.lk .ic{color:#9aa49f}
+.ib.sem{opacity:.38;cursor:default}.ib.sem .ic,.ib.pg.sem .ic{color:#7d8883;background:#f3f5f4;border-color:var(--linha)}
+ul.prods{list-style:none;margin:0;padding:0}
+ul.prods li{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:11px 0;border-bottom:1px solid #eef1ef}
+ul.prods li:last-child{border-bottom:0}
+ul.prods b{display:block;font-size:15px}ul.prods span{display:block;font-size:13px;color:var(--mut)}
+ul.prods strong{color:var(--verde-txt,#1b7a43);white-space:nowrap}
+ul.prods a{grid-column:1/-1;justify-self:start;font-size:13.5px;font-weight:600;color:var(--verde)}
 .lock{position:absolute;right:-3px;top:-3px;width:20px;height:20px;border-radius:50%;background:#fff;border:1px solid var(--linha);display:grid;place-items:center;color:#7d8883}
 .lock svg{width:11px;height:11px}
 
@@ -95,6 +102,10 @@ button{font-family:inherit}
 
 .rodape{text-align:center;color:var(--mut);font-size:12px;padding:18px 16px 0}
 .rodape a{margin:0 6px;text-decoration:none;color:var(--verde)}
+/* rodapé sempre visível no pé da tela */
+.app{display:flex;flex-direction:column;padding-bottom:0}
+.app footer.rodape{position:sticky;bottom:0;z-index:15;width:auto;max-width:none;margin:auto 0 0;border-radius:0;line-height:1.7;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);border-top:1px solid var(--linha)}
 
 /* painel (bottom sheet) */
 .backdrop{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .2s}
@@ -159,12 +170,14 @@ label.ck{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top
 label.ck input{width:auto;margin-top:3px}
 .rodape .lnk{background:none;border:0;padding:0;margin:0 6px;font-size:12px;color:var(--verde);cursor:pointer}
 
-.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#1c2421;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:#1c2421;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <style>:root{--larg-teto:860px}</style>
 <link rel="stylesheet" href="css/selos.css?v=5">
 <link rel="stylesheet" href="css/responsivo.css?v=2">
+<link rel="stylesheet" href="css/fundo.css">
+<script src="js/fundo.js"></script>
 </head>
 
 <body>
@@ -191,7 +204,7 @@ const PARCEIRO = (_q.get('p') || _q.get('parceiro') || '').trim().toLowerCase();
 const LOJA_JSON_URL = `parceiros/${PARCEIRO}/loja.json`;
 const urlPagina = (pagina, parceiro = PARCEIRO) =>      // navegação interna: sempre a URL operacional
   `parceiro?p=${encodeURIComponent(parceiro)}` + (pagina && pagina !== 'index' ? `&pagina=${encodeURIComponent(pagina)}` : '');
-const urlPublica = (parceiro = PARCEIRO) => LOJA?.doBanco ? `${location.origin}/${urlPagina('index', parceiro)}` : `${location.origin}/parceiro/${encodeURIComponent(parceiro)}/`;   // para compartilhar
+const urlPublica = (parceiro = PARCEIRO) => LOJA?.doBanco ? `${location.origin}/?p=${encodeURIComponent(parceiro)}` : `${location.origin}/parceiro/${encodeURIComponent(parceiro)}/`;   // para compartilhar
 let LOJA, SITE, E;
 
 /* WhatsApp mascarado (idêntico ao de js/comum.js e cadastro.html: se mudar um, mude os três) */
@@ -219,9 +232,13 @@ function desmascararZap(txt) {                    // devolve só dígitos, ou ''
 
 async function carregarLoja() {
   try {
-    const r = await fetch(LOJA_JSON_URL, { cache:'no-cache' });
-    if (r.ok) LOJA = await r.json();
-    else if (!(r.status === 404 && (LOJA = await lojaDoBanco(PARCEIRO)))) throw new Error('HTTP ' + r.status);
+    let r = null, falha = null;
+    try { r = await fetch(LOJA_JSON_URL, { cache:'no-cache' }); } catch (x) { falha = x; }
+    if (r && r.ok) LOJA = await r.json();
+    else if (!(LOJA = await lojaDoBanco(PARCEIRO))) {
+      if (r && r.status === 404) { telaSemPagina(PARCEIRO); return new Promise(() => {}); }   // para aqui: o aviso fica na tela
+      throw falha || new Error('HTTP ' + r.status);
+    }
   } catch (err) {
     const local = location.protocol === 'file:';
     document.body.innerHTML = `<div style="max-width:430px;margin:0 auto;padding:32px 22px;font-family:system-ui,sans-serif;line-height:1.5">
@@ -383,8 +400,37 @@ const PAGINAS = [
 /* =====================================================================
    3. PÁGINA PRINCIPAL
    ===================================================================== */
-const btnIcone = (it, pg) => `<button class="ib${pg ? ' pg' : ''}${bloqueado(it.k) ? ' lk' : ''}" data-k="${it.k}">
-  <span class="ic">${I(it.i)}${bloqueado(it.k) ? `<span class="lock">${I('lock')}</span>` : ''}</span><span>${esc(it.l)}</span></button>`;
+/* Há o que mostrar neste ícone? Sem conteúdo, ele fica apagado. */
+const tem = v => Array.isArray(v) ? v.length > 0 : !!String(v ?? '').trim();
+const temItens = () => tem(LOJA.produtos) || tem(LOJA.servicos);
+const temHorario = () => Object.values(LOJA.horarios || {}).some(Boolean);
+const CONTEUDO = {
+  mensagem:       () => tem(LOJA.whatsapp),
+  localizacao:    () => tem(E?.logradouro),
+  rota:           () => tem(E?.logradouro) && tem(E?.lat),
+  horarios:       () => temHorario() || tem(LOJA.horarioTexto),
+  agendamento:    () => temHorario() && tem(LOJA.whatsapp),
+  especialidades: () => tem(LOJA.especialidades),
+  produtos:       () => tem(LOJA.produtos) || tem(LOJA.principaisProdutos),
+  descricao:      () => tem(LOJA.descricao),
+  video:          () => tem(LOJA.video?.youtubeId),
+  regiao:         () => tem(LOJA.regiao?.texto) || tem(LOJA.regiao?.locais),
+  compartilhar:   () => true,
+  redes:          () => (LOJA.redes || []).some(r => r.tipo !== 'whatsapp'),
+  loja:           temItens,
+  carrinho:       () => tem(LOJA.produtos),
+  catalogo:       temItens,
+  bot:            temItens,
+  webradio:       () => !!LOJA.webradio,
+  sobre:          () => !!LOJA.sobre || (!LOJA.doBanco && tem(LOJA.descricao))   // na gratuita só repetiria a Descrição
+};
+/* 0 = aceso · 1 = sem conteúdo · 2 = bloqueado (conta paga) */
+const estadoIcone = k => bloqueado(k) ? 2 : CONTEUDO[k] && !CONTEUDO[k]() ? 1 : 0;
+const btnIcone = (it, pg) => { const e = estadoIcone(it.k);
+  return `<button class="ib${pg ? ' pg' : ''}${e === 2 ? ' lk' : ''}${e === 1 ? ' sem' : ''}" data-k="${it.k}"${e === 1 ? ' aria-disabled="true"' : ''}>
+  <span class="ic">${I(it.i)}${e === 2 ? `<span class="lock">${I('lock')}</span>` : ''}</span><span>${esc(it.l)}</span></button>`; };
+/* loja gratuita: um só conjunto de ícones, com os acesos na frente */
+const iconesGratis = () => [...INFO, ...PAGINAS].sort((a, b) => estadoIcone(a.k) - estadoIcone(b.k));
 
 function renderApp() {
   const sigla = LOJA.nome.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
@@ -428,12 +474,12 @@ function renderApp() {
         <button class="seta d" aria-label="Próximo" style="transform:translateY(-50%) scaleX(-1)">${I('arrowLeft')}</button>
         <div class="pontos" id="pontos"></div>
       </div></div>` : ''}
-    <div class="grid">${INFO.map(i => btnIcone(i, false)).join('')}</div>
+    <div class="grid">${(LOJA.doBanco ? iconesGratis() : INFO).map(i => btnIcone(i, false)).join('')}</div>
   </section>
 
   ${anuncios ? `<section class="card"><h2>Publicidades</h2><div class="slider">${anuncios}</div></section>` : ''}
 
-  <section class="card"><h2>Explorar</h2><div class="grid">${PAGINAS.map(i => btnIcone(i, true)).join('')}</div></section>
+  ${LOJA.doBanco ? '' : `<section class="card"><h2>Explorar</h2><div class="grid">${PAGINAS.map(i => btnIcone(i, true)).join('')}</div></section>`}
 
   <footer class="rodape">
     <a href="${esc(SITE.termos)}">Termos</a>·<a href="${esc(SITE.politica)}">Privacidade</a>·<a href="${esc(SITE.cadastro)}">Cadastre sua loja</a>·<button class="lnk" data-k="dono">Sou o dono</button>
@@ -512,6 +558,7 @@ const SHEETS = {
       <a class="btn" href="${esc(urlRota())}" target="_blank" rel="noopener">${I('nav')} Traçar rota</a>` }),
 
   horarios: () => {
+    if (!temHorario()) return { titulo:'Horário de funcionamento', icone:'clock', corpo: `<p>${esc(LOJA.horarioTexto)}</p>` };
     const ordem = [1,2,3,4,5,6,0], hoje = agora().dia, s = status();
     return { titulo:'Horário de funcionamento', icone:'clock',
       corpo: `<p><span class="chip${s.aberta ? '' : ' off'}">${esc(s.texto)}</span></p>
@@ -547,10 +594,20 @@ const SHEETS = {
   especialidades: () => ({ titulo:'Especialidades', icone:'star',
     corpo: `<ul class="lista">${(LOJA.especialidades || []).map(t => `<li>${I('check')}<span>${esc(t)}</span></li>`).join('')}</ul>` }),
 
-  produtos: () => ({ titulo:'Principais produtos', icone:'box',
-    corpo: `<p class="mut">O que você encontra por aqui:</p>
-      <div class="chips">${String(LOJA.principaisProdutos).split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="tagx">${esc(t)}</span>`).join('')}</div>
-      ${LOJA.paginas?.catalogo ? `<a class="btn sec" href="${esc(LOJA.paginas.catalogo)}">${I('list')} Ver catálogo completo</a>` : ''}` }),
+  produtos: () => {
+    const verCatalogo = LOJA.paginas?.catalogo && temItens() ? `<a class="btn sec" href="${esc(LOJA.paginas.catalogo)}">${I('list')} Ver catálogo completo</a>` : '';
+    /* loja com texto de "principais produtos" no loja.json: mostra as etiquetas */
+    if (!LOJA.doBanco && tem(LOJA.principaisProdutos)) return { titulo:'Principais produtos', icone:'box',
+      corpo: `<p class="mut">O que você encontra por aqui:</p>
+        <div class="chips">${String(LOJA.principaisProdutos).split(',').map(t => t.trim()).filter(Boolean).map(t => `<span class="tagx">${esc(t)}</span>`).join('')}</div>${verCatalogo}` };
+    const lista = recursoAtivo('catalogo') ? LOJA.produtos : LOJA.produtos.slice(0, LIMITE_CATALOGO_SEM_CONTRATO);
+    return { titulo:'Produtos', icone:'box',
+      corpo: `<ul class="prods">${lista.map(p => `<li>
+          <div><b>${esc(p.nome)}</b>${p.descricao ? `<span>${esc(p.descricao)}</span>` : ''}</div>
+          <strong>${p.preco > 0 ? preco(p.preco) : 'Sob consulta'}</strong>
+          ${LOJA.whatsapp ? `<a href="${esc(wa(`Olá! Tenho interesse em: ${p.nome}${p.preco > 0 ? ' – ' + preco(p.preco) : ''}`))}" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>` : ''}
+        </li>`).join('')}</ul>` };
+  },
 
   descricao: () => ({ titulo:'Sobre a loja', icone:'doc',
     corpo: String(LOJA.descricao).split(/\n\s*\n/).map(p => `<p>${esc(p)}</p>`).join('') }),
@@ -653,6 +710,7 @@ function fecharSheet() {
 function abrir(k) {
   const item = [...INFO, ...PAGINAS].find(x => x.k === k);
   if (item && bloqueado(k)) return abrirSheet(sheetBloqueado(item));
+  if (item && estadoIcone(k) === 1) { toast(`${item.l}: a loja ainda não informou`); return; }
   if (k === 'compartilhar') { fecharSheet(); return compartilhar(); }
   if (SHEETS[k]) return abrirSheet(SHEETS[k]());
   const p = PAGINAS.find(x => x.k === k);

@@ -158,6 +158,53 @@ update interno.config set publicar_automatico = true;   -- false volta ao modo c
 
 ---
 
+## Loja gratuita × paga (campo `gratis`)
+
+Todo cadastro novo nasce **gratuito** (`gratis = true`).
+
+| | Gratuita | Paga (`gratis = false`) |
+|---|---|---|
+| Na home | avatar com iniciais em cor quase apagada | foto de perfil ou cor viva |
+| Ao clicar | os dados são gravados no aparelho (IndexedDB) e abre `parceiro?p=loja` | abre o endereço do campo `pagina` |
+| Link recebido de fora | sem os dados no aparelho, mostra o aviso com `https://lojasdocajueiro.com.br?p=loja` | usa o `loja.json` ou a página própria |
+
+O botão Compartilhar de uma loja gratuita já envia o endereço `…?p=loja`.
+
+**Transformar em paga** (depois de criar a página à mão):
+
+```
+Atualizar cadastro
+Senha: senha-da-equipe
+Loja: loja-de-flores
+Grátis: Não
+Página: /loja-de-flores
+```
+
+Sem `Página`, a loja paga continua em `parceiro?p=loja` e precisa de `parceiros/loja/loja.json`.
+No modo sem Supabase, o campo fica em `lojas.json` (`"gratis": false`).
+
+### Banco que já existe: atualize ANTES de publicar o site
+
+Rode de novo o arquivo `ferramentas/supabase-lojas.sql` inteiro no SQL Editor (não apaga lojas nem senhas).
+A home nova pede a coluna `gratis`; sem ela, a consulta falha e aparece a lista antiga.
+
+## Produtos no cadastro gratuito
+
+O formulário aceita até 3 produtos (nome, descrição e preço). Na mensagem eles vão assim:
+
+```
+Itens: 2
+(...dados da loja...)
+Item 1: Pastel | R$ 8,00 | Queijo ou carne
+Item 2: Suco de caju | | Copo de 300 ml
+Fim dos itens
+```
+
+Se `Fim dos itens` não chegar, o banco recusa a mensagem como cortada. Para a equipe trocar os produtos, use
+`Atualizar cadastro` com as linhas `Itens`, `Item 1`... e `Fim dos itens` (a lista é substituída inteira; `Itens: 0` apaga).
+
+**Antes de publicar, rode de novo `ferramentas/supabase-lojas.sql`:** a home passa a pedir a coluna `produtos`.
+
 ## Segurança, em resumo
 
 - Visitantes (a home) **só leem** lojas ativas e só as colunas públicas. Não conseguem gravar, nem ver `mensagem_original`.

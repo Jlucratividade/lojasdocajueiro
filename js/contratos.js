@@ -41,7 +41,7 @@ const RECURSOS = {
   proximidade: { rotulo:'Selo: junto ao Cajueiro' },
   enderecoVerificado: { rotulo:'Selo: endereço verificado' }   // a loja só aparece em "Lojas Destaques" da home com este contrato vigente
 };
-const LIMITE_CATALOGO_SEM_CONTRATO = 5;   // itens do catálogo no plano grátis (igual ao texto do cadastro.html)
+const LIMITE_CATALOGO_SEM_CONTRATO = 3;   // itens do catálogo no plano grátis (igual ao texto do cadastro.html)
 const DIAS_AVISO_VENCIMENTO = 7;          // "vence em breve" a partir de quantos dias
 
 /* Pré-visualização para testes: ?plano=pago libera tudo e ?plano=gratis bloqueia tudo.

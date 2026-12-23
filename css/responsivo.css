@@ -59,6 +59,7 @@ img{max-width:100%}
   .lista .loja:nth-child(odd){border-right:1px solid var(--linha)}
   .lista .vazio{grid-column:1/-1}
   .folha{border-radius:22px;bottom:16px}
+  .folha:not(.on){transform:translateY(calc(105% + 16px))}   /* escondida por inteiro: senão sobra uma ponta sobre a barra de baixo */
 
   /* ----- página da loja (paginas/index.html) ----- */
   .cover{height:210px}

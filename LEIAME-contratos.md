@@ -18,7 +18,7 @@ Cada loja tem, no seu `parceiros/<loja>/loja.json`, um bloco `contratos` dizendo
 
 - Recurso na lista de pagos **sem** `contratos.<recurso>` (ou com `ate` vencido ou inválido) fica bloqueado.
 - **Restabelecer um recurso = colocar uma data futura em `ate`.** Nada mais precisa ser mexido.
-- O **catálogo** não some quando vence: passa a mostrar só os 5 primeiros itens (limite do plano grátis, em `LIMITE_CATALOGO_SEM_CONTRATO`, no `js/contratos.js`).
+- O **catálogo** não some quando vence: passa a mostrar só os 3 primeiros itens (limite do plano grátis, em `LIMITE_CATALOGO_SEM_CONTRATO`, no `js/contratos.js`).
 - Recursos controlados (lista única em `js/contratos.js`, constante `RECURSOS`): `catalogo`, `loja`, `carrinho`, `bot`, `webradio`, `agendamento`, `video`, `regiao`, `destaque`, `proximidade`, `enderecoVerificado`.
 - Um recurso fora da lista é sempre liberado. Para uma loja ter lista própria, acrescente `"recursosPagos": [...]` no `loja.json` dela (opcional).
 - Contrato "sem prazo": use uma data distante, como `2099-12-31`.

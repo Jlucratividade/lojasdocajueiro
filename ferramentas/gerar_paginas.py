@@ -173,7 +173,7 @@ def pagina(loja, entrada, dominio, hoje, recursos, zap):
 
     prods = [p for p in (loja.get('produtos') or []) if p.get('disponivel') is not False and p.get('nome')]
     if prods:
-        limite = 8 if ativo(loja, 'catalogo', hoje, recursos) else 5   # plano grátis: só os 5 primeiros, como no catálogo
+        limite = 8 if ativo(loja, 'catalogo', hoje, recursos) else 3   # plano grátis: só os 3 primeiros, como no catálogo
         itens = ''.join(f'<li><span>{esc(p["nome"])}</span><b>{esc(preco(p.get("preco")))}</b></li>' for p in prods[:limite])
         mais = f'<p><a href="{esc(op("&pagina=catalogo"))}">Ver os {len(prods)} itens do catálogo →</a></p>' if len(prods) > limite else ''
         secoes.append(f'<section><h2>Alguns itens do catálogo</h2><ul class="itens">{itens}</ul>{mais}</section>')

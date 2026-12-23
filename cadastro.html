@@ -106,9 +106,18 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
 .toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,20px);background:#1c2421;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:80;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .rodape{margin:22px 16px 0;text-align:center;font-size:12.5px;color:var(--mut)}
+.regras{margin:12px 0;padding:6px 14px;border:1px solid #e0c36a;border-radius:12px;background:#fff8e1;color:#2b2300;font-size:14.5px;line-height:1.45;text-align:left}
+.regras p{margin:10px 0}
+.prod{border:1px solid #dfe5e2;border-radius:12px;margin:12px 0 0;padding:4px 12px 12px;min-width:0}
+.prod legend{font-weight:700;padding:0 6px}
+.tamanho{font-size:13px;color:var(--mut);margin:10px 0 0;text-align:center}
+.tamanho.passou{color:var(--erro);font-weight:600}
+.teto{margin:10px 0 0;padding:4px 14px;border-radius:12px;background:var(--erro-bg);color:var(--erro)}
 </style>
 <style>:root{--larg-teto:760px}</style>
 <link rel="stylesheet" href="css/responsivo.css?v=2">
+<link rel="stylesheet" href="css/fundo.css">
+<script src="js/fundo.js"></script>
 </head>
 <body>
 <div class="app">
@@ -211,12 +220,52 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
           <div class="erro" id="e-instagram" role="alert"></div>
         </div>
 
+        <!-- Produtos do plano grátis -->
+        <div class="card">
+          <h2>Seus produtos <span class="mut peq">(opcional)</span></h2>
+          <p class="dica">No plano grátis cabem até 3 produtos, só com texto (sem fotos).</p>
+          <fieldset class="prod">
+            <legend>Produto 1</legend>
+            <label for="p1nome">Nome</label>
+            <input id="p1nome" maxlength="40" placeholder="Ex.: Pastel de queijo">
+            <div class="erro" id="e-p1nome" role="alert"></div>
+            <label for="p1desc">Descrição</label>
+            <input id="p1desc" maxlength="80" placeholder="Opcional">
+            <label for="p1preco">Preço (R$)</label>
+            <input id="p1preco" inputmode="decimal" maxlength="10" placeholder="Ex.: 12,50 (vazio = sob consulta)">
+            <div class="erro" id="e-p1preco" role="alert"></div>
+          </fieldset>
+          <fieldset class="prod">
+            <legend>Produto 2</legend>
+            <label for="p2nome">Nome</label>
+            <input id="p2nome" maxlength="40" placeholder="Ex.: Suco de caju">
+            <div class="erro" id="e-p2nome" role="alert"></div>
+            <label for="p2desc">Descrição</label>
+            <input id="p2desc" maxlength="80" placeholder="Opcional">
+            <label for="p2preco">Preço (R$)</label>
+            <input id="p2preco" inputmode="decimal" maxlength="10" placeholder="Ex.: 12,50 (vazio = sob consulta)">
+            <div class="erro" id="e-p2preco" role="alert"></div>
+          </fieldset>
+          <fieldset class="prod">
+            <legend>Produto 3</legend>
+            <label for="p3nome">Nome</label>
+            <input id="p3nome" maxlength="40" placeholder="Ex.: Tapioca">
+            <div class="erro" id="e-p3nome" role="alert"></div>
+            <label for="p3desc">Descrição</label>
+            <input id="p3desc" maxlength="80" placeholder="Opcional">
+            <label for="p3preco">Preço (R$)</label>
+            <input id="p3preco" inputmode="decimal" maxlength="10" placeholder="Ex.: 12,50 (vazio = sob consulta)">
+            <div class="erro" id="e-p3preco" role="alert"></div>
+          </fieldset>
+        </div>
+
         <!-- envio -->
         <div class="card">
           <label class="aceite"><input type="checkbox" id="aceite" name="aceite">
             <span>Li e concordo com os <a href="/termos.html" target="_blank" rel="noopener">Termos de uso</a> e a <a href="/politica.html" target="_blank" rel="noopener">Política de privacidade</a>. Autorizo usar estes dados para montar a página do meu negócio.</span></label>
           <div class="erro" id="e-aceite" role="alert"></div>
-          <p class="aviso">Alterações na página ou a retirada do ar podem ter custos. O valor, se houver, será combinado com você pelo WhatsApp antes de qualquer serviço.</p>
+          <p class="aviso">Criar e apagar a ficha é grátis. Editar informações depois é um serviço pago.</p>
+          <p class="tamanho" id="tamanho" aria-live="polite"></p>
           <button type="submit" class="btn wa" id="btnEnviar"></button>
         </div>
       </form>
@@ -224,10 +273,24 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
       <!-- tela final (aparece depois de enviar) -->
       <div class="card" id="pronto" hidden aria-labelledby="tPronto">
         <h2 id="tPronto">Quase lá! Falta só enviar</h2>
-        <p class="sub">Abrimos o WhatsApp com a mensagem pronta. É só tocar em enviar lá. Se ele não abriu, use o botão abaixo.</p>
+        <div id="teto" class="teto" role="alert" hidden>
+          <p id="tetoTexto"></p>
+          <p id="tetoDica"></p>
+        </div>
+        <div id="envio">
+        <p class="sub">Antes de enviar, veja como funciona:</p>
+        <div class="regras">
+          <p>✅ <b>Criar a ficha da sua loja é grátis.</b></p>
+          <p>✅ <b>Pedir para apagar a ficha também é grátis.</b></p>
+          <p>💲 <b>Editar depois é um serviço pago</b> (ex.: mudar endereço, telefone ou horário). O valor é combinado antes, e nada é cobrado sem você concordar.</p>
+          <p>🔎 Confira os dados agora. Se o erro for nosso, ou se for correção dos seus dados pessoais garantida pela LGPD, não há cobrança.</p>
+          <p>🕐 A loja aparece no site depois que a nossa equipe conferir o cadastro.</p>
+        </div>
+        <p class="sub">Toque no botão abaixo e, no WhatsApp, toque em enviar.</p>
         <a class="btn wa" id="enviar" target="_blank" rel="noopener"></a>
         <button type="button" class="btn sec" id="copiar"></button>
         <details><summary>Ver a mensagem (<span id="nChar">0</span> de 1000 caracteres)</summary><pre id="texto"></pre></details>
+        </div>
         <button type="button" class="lnk" id="editar">Voltar e editar</button>
       </div>
     </section>
@@ -258,21 +321,93 @@ function desmascararZap(txt) {                    // devolve só dígitos, ou ''
    ===================================================================== */
 const WHATSAPP_EQUIPE_MASCARADO = 'azmukowujisepw';   // número que recebe os cadastros, mascarado (mesmo valor de "site.whatsapp" no loja.json)
 const WHATSAPP_EQUIPE = desmascararZap(WHATSAPP_EQUIPE_MASCARADO);
-const LIMITE_MSG = 1000;                   // limite de caracteres da mensagem enviada pelo WhatsApp
+const LIMITE_MSG = 1000;                   // teto de caracteres da mensagem: acima disso o envio é bloqueado
 
 const BAIRROS = ['Pirangi do Norte', 'Pirangi do Sul'];
 
 /* Categorias e subcategorias. Edite à vontade: a primeira linha de cada item é a categoria,
    a lista é a subcategoria (pode ficar vazia). */
 const CATEGORIAS = {
-  'Alimentação': ['Restaurante', 'Lanchonete', 'Pizzaria', 'Padaria e confeitaria', 'Açaí e sorvetes', 'Bar e petiscaria', 'Outro'],
-  'Mercado e conveniência': ['Mercadinho', 'Hortifruti', 'Açougue e peixaria', 'Distribuidora de bebidas', 'Outro'],
-  'Hospedagem': ['Pousada', 'Hotel', 'Casa de temporada', 'Outro'],
-  'Praia e passeios': ['Passeio de buggy', 'Passeio de barco', 'Escola de surf', 'Aluguel de equipamentos', 'Outro'],
-  'Moda e artesanato': ['Roupas e calçados', 'Moda praia', 'Artesanato', 'Presentes e lembranças', 'Outro'],
-  'Beleza e saúde': ['Salão de beleza', 'Barbearia', 'Clínica e consultório', 'Farmácia', 'Academia e esportes', 'Outro'],
-  'Automotivo': ['Oficina', 'Posto', 'Lava-jato', 'Outro'],
-  'Serviços': ['Reparos e obras', 'Limpeza', 'Transporte', 'Imobiliária', 'Outro'],
+  'Alimentação': [
+    'Restaurante', 'Frutos do mar', 'Comida regional', 'Self-service e marmitaria', 'Churrascaria e espetinho',
+    'Lanchonete', 'Hamburgueria', 'Pizzaria', 'Comida japonesa', 'Comida italiana', 'Comida vegetariana e vegana',
+    'Tapiocaria e crepes', 'Pastelaria e salgados', 'Padaria e confeitaria', 'Doces e bolos', 'Açaí e sorvetes',
+    'Cafeteria', 'Sucos e água de coco', 'Barraca de praia', 'Bar e petiscaria', 'Food truck e trailer',
+    'Delivery e comida caseira', 'Outro'
+  ],
+  'Mercados e bebidas': [
+    'Supermercado', 'Mercadinho', 'Loja de conveniência', 'Hortifruti', 'Açougue e peixaria', 'Frios e laticínios',
+    'Produtos naturais', 'Distribuidora de bebidas', 'Água e gás', 'Gelo e carvão', 'Tabacaria', 'Feira e produtor local', 'Outro'
+  ],
+  'Hospedagem': [
+    'Pousada', 'Hotel', 'Resort', 'Hostel', 'Flat e apart-hotel', 'Chalé e bangalô', 'Casa de temporada',
+    'Quarto para alugar', 'Camping', 'Outro'
+  ],
+  'Praia, passeios e turismo': [
+    'Passeio de buggy', 'Passeio de quadriciclo', 'Passeio a cavalo', 'Passeio de barco', 'Passeio de jangada e catamarã',
+    'Passeio de lancha', 'Mergulho e snorkel', 'Pesca esportiva', 'Escola de surf', 'Escola de kitesurf',
+    'Stand up paddle e caiaque', 'Trilhas e ecoturismo', 'Guia de turismo', 'Agência de turismo',
+    'Fotógrafo de passeios', 'Aluguel de equipamentos', 'Aluguel de cadeiras e guarda-sol', 'Outro'
+  ],
+  'Lazer e cultura': [
+    'Casa de shows e música ao vivo', 'Balada', 'Parque e parque aquático', 'Espaço kids', 'Jogos e sinuca',
+    'Museu e centro cultural', 'Ateliê e galeria', 'Cinema e teatro', 'Outro'
+  ],
+  'Moda, artesanato e presentes': [
+    'Roupas e calçados', 'Moda praia', 'Moda infantil', 'Moda fitness', 'Moda íntima', 'Surf shop',
+    'Bolsas e acessórios', 'Óculos e relógios', 'Joias e bijuterias', 'Brechó', 'Costura e ajustes',
+    'Sapateiro', 'Artesanato', 'Presentes e lembranças', 'Outro'
+  ],
+  'Beleza e bem-estar': [
+    'Salão de beleza', 'Barbearia', 'Manicure e pedicure', 'Sobrancelhas e cílios', 'Maquiagem', 'Depilação', 'Clínica de estética', 'Massagem e spa', 'Tatuagem e piercing', 'Perfumaria e cosméticos', 'Outro'
+  ],
+  'Saúde': [
+    'Clínica e consultório', 'Dentista', 'Psicólogo', 'Fisioterapia', 'Nutricionista', 'Laboratório de exames', 'Ótica', 'Farmácia', 'Outro'
+  ],
+  'Esporte e fitness': [
+    'Academia', 'Esportes', 'Pilates e yoga', 'Personal trainer', 'Outro'
+  ],
+  'Casa e construção': [
+    'Material de construção', 'Ferragens e ferramentas', 'Tintas', 'Material elétrico e hidráulico', 'Vidraçaria',
+    'Marmoraria', 'Madeireira', 'Móveis e colchões', 'Eletrodomésticos', 'Decoração', 'Cama, mesa e banho',
+    'Utilidades domésticas', 'Jardinagem e plantas', 'Piscinas e produtos', 'Outro'
+  ],
+  'Tecnologia e eletrônicos': [
+    'Celulares e acessórios', 'Assistência técnica de celular', 'Informática', 'Eletrônicos',
+    'Provedor de internet', 'Câmeras e segurança', 'Gráfica rápida e impressão', 'Outro'
+  ],
+  'Veículos': [
+    'Oficina mecânica', 'Oficina de motos', 'Auto elétrica', 'Funilaria e pintura', 'Borracharia', 'Autopeças e motopeças',
+    'Som e acessórios', 'Posto de combustível', 'Lava-jato', 'Estacionamento', 'Aluguel de carros e motos',
+    'Aluguel e conserto de bicicletas', 'Guincho', 'Outro'
+  ],
+  'Pets': [
+    'Pet shop', 'Clínica veterinária', 'Banho e tosa', 'Hotel para pets', 'Passeador e cuidador', 'Outro'
+  ],
+  'Educação e cursos': [
+    'Escola', 'Creche', 'Reforço escolar', 'Idiomas', 'Música', 'Dança', 'Artes marciais',
+    'Autoescola', 'Cursos profissionalizantes', 'Papelaria e livraria', 'Outro'
+  ],
+  'Festas e eventos': [
+    'Espaço para eventos', 'Buffet', 'Decoração de festas', 'Aluguel de mesas e brinquedos', 'DJ e músicos', 'Personal dancer',
+    'Fotografia e filmagem', 'Cerimonial', 'Casamento na praia', 'Flores', 'Outro'
+  ],
+  'Serviços para casa': [
+    'Reformas e obras', 'Pedreiro', 'Pintor', 'Eletricista', 'Encanador', 'Marceneiro', 'Serralheiro', 'Chaveiro', 'Refrigeração e ar-condicionado', 'Energia solar', 'Limpeza residencial', 'Limpeza de piscina', 'Lavanderia', 'Dedetização', 'Jardineiro', 'Caseiro e zelador', 'Babá e cuidador', 'Segurança', 'Outro'
+  ],
+  'Transporte e entregas': [
+    'Transporte de passageiros', 'Táxi, mototáxi e aplicativo', 'Transfer', 'Frete e mudança', 'Entregas', 'Outro'
+  ],
+  'Profissionais e escritórios': [
+    'Imobiliária', 'Advocacia', 'Contabilidade', 'Arquitetura e engenharia', 'Design e publicidade', 'Marketing e redes sociais', 'Desenvolvimento de sites', 'Consultoria', 'Seguros', 'Despachante', 'Cartório', 'Funerária', 'Outro'
+  ],
+  'Financeiro': [
+    'Banco', 'Lotérica', 'Correspondente bancário', 'Caixa eletrônico', 'Câmbio', 'Crédito e empréstimos', 'Outro'
+  ],
+  'Utilidade pública e comunidade': [
+    'Posto de saúde e hospital', 'Polícia e emergência', 'Órgão público', 'Correios', 'Informações turísticas',
+    'Igreja e templo', 'ONG e associação', 'Outro'
+  ],
   'Outros': []
 };
 
@@ -596,6 +731,23 @@ function coletar() {
     if (!erros.horario) d.horario = partes.join('; ');
   }
 
+  /* até 3 produtos: o nome é obrigatório quando o produto tem descrição ou preço */
+  d.produtos = [];
+  for (let n = 1; n <= 3; n++) {
+    const limpo = id => v(id).replace(/\|/g, '/').replace(/Item\s*\d\s*:/gi, '').replace(/Fim dos itens/gi, '').trim();   // "|" separa os campos na mensagem
+    const nome = limpo(`p${n}nome`), desc = limpo(`p${n}desc`), bruto = v(`p${n}preco`).replace(/R\$|\s/g, '');
+    if (!nome && !desc && !bruto) continue;
+    if (!nome) marca(`p${n}nome`, 'Informe o nome do produto.');
+    let preco = '';
+    if (bruto) {
+      if (/^(\d{1,3}(\.\d{3})+|\d{1,6})(,\d{1,2})?$|^\d{1,6}\.\d{1,2}$/.test(bruto)) {
+        const num = Number(/,|\.\d{3}/.test(bruto) ? bruto.replace(/\./g, '').replace(',', '.') : bruto);
+        preco = 'R$ ' + num.toFixed(2).replace('.', ',');
+      } else marca(`p${n}preco`, 'Digite só o valor, por exemplo 12,50.');
+    }
+    d.produtos.push({ nome, desc, preco });
+  }
+
   d.desc = v('descricao');
   d.insta = '';
   if (v('instagram')) { d.insta = handleInsta(v('instagram')); if (!d.insta) marca('instagram', 'Digite só o @ do perfil, por exemplo @seunegocio.'); }
@@ -611,6 +763,7 @@ function coletar() {
 function montarMensagem(d) {
   const monta = desc => [
     '*Novo cadastro grátis · Lojas do Cajueiro*\n',
+    d.produtos.length && `Itens: ${d.produtos.length}`,
     `Estabelecimento: ${d.nome}`,
     `Categoria: ${d.categoria}`,
     d.sub && `Subcategoria: ${d.sub}`,
@@ -623,14 +776,19 @@ function montarMensagem(d) {
     d.horario && `Horário: ${d.horario}`,
     d.insta && `Instagram: @${d.insta}`,
     desc && `Descrição: ${desc}`,
-    d.loc && `Localização: ${d.loc}`
+    d.loc && `Localização: ${d.loc}`,
+    ...d.produtos.map((p, i) => `Item ${i + 1}: ${p.nome} | ${p.preco} | ${p.desc}`),
+    d.produtos.length && 'Fim dos itens'                // sem esta linha o banco sabe que a mensagem chegou cortada
   ].filter(Boolean).join('\n');
-  let m = monta(d.desc);
-  if (m.length > LIMITE_MSG && d.desc) {               // não deve acontecer com os limites dos campos; é só segurança
-    const sobra = m.length - LIMITE_MSG;
-    m = monta(d.desc.slice(0, Math.max(0, d.desc.length - sobra - 1)).trim() + '…');
-  }
-  return m.slice(0, LIMITE_MSG);
+  return monta(d.desc);                               // nunca cortar: acima do teto, a pessoa volta e encurta
+}
+/* contador ao vivo, acima do botão de enviar */
+function atualizarTamanho() {
+  const n = montarMensagem(coletar().d).length, sobra = n - LIMITE_MSG, el = $('#tamanho');
+  el.textContent = sobra > 0
+    ? `Tamanho do cadastro: ${n} de ${LIMITE_MSG} caracteres. Passou ${sobra}: encurte a descrição ou os produtos.`
+    : `Tamanho do cadastro: ${n} de ${LIMITE_MSG} caracteres.`;
+  el.classList.toggle('passou', sobra > 0);
 }
 const linkWa = txt => `https://wa.me/${WHATSAPP_EQUIPE}` + (txt ? `?text=${encodeURIComponent(txt)}` : '');
 
@@ -680,18 +838,36 @@ function iniciar() {
     if (Object.keys(erros).length) { mostrarErros(erros); toast('Confira os campos destacados'); return; }
     limparErros();
     MSG = montarMensagem(d);
-    const link = linkWa(MSG);
+    const passou = MSG.length > LIMITE_MSG;
+    $('#teto').hidden = !passou;
+    $('#envio').hidden = passou;
+    $('#tPronto').textContent = passou ? 'Cadastro grande demais' : 'Quase lá! Falta só enviar';
+    if (passou) {
+      const prod = d.produtos.reduce((t, p) => t + p.nome.length + p.desc.length + p.preco.length, 0);
+      $('#tetoTexto').innerHTML = `Seu cadastro ficou com <b>${MSG.length} caracteres</b> e o máximo é <b>${LIMITE_MSG}</b>. Ele <b>ainda não foi enviado</b>.`;
+      $('#tetoDica').textContent = `Volte e reduza pelo menos ${MSG.length - LIMITE_MSG} caracteres, de preferência com uma folga. Hoje a descrição usa ${d.desc.length} e os produtos usam ${prod}.`;
+      MSG = '';
+    }
+    const link = passou ? '' : linkWa(MSG);
     $('#texto').textContent = MSG;
     $('#nChar').textContent = MSG.length;
-    $('#enviar').innerHTML = ic(IC.wa) + ' Abrir o WhatsApp';
-    $('#enviar').href = link;
+    $('#enviar').innerHTML = ic(IC.wa) + ' Entendi, abrir o WhatsApp';
+    if (link) $('#enviar').href = link; else $('#enviar').removeAttribute('href');
     $('#intro').hidden = true; $('#form').hidden = true; $('#pronto').hidden = false;
     window.scrollTo({ top: 0 });
-    window.open(link, '_blank', 'noopener');           // se o navegador bloquear, o botão "Abrir o WhatsApp" resolve
   });
 
   $('#copiar').addEventListener('click', async () => toast((await copiarTexto(MSG)) ? 'Mensagem copiada!' : 'Não foi possível copiar'));
-  $('#editar').addEventListener('click', () => { $('#pronto').hidden = true; $('#intro').hidden = false; $('#form').hidden = false; window.scrollTo({ top: 0 }); });
+  $('#editar').addEventListener('click', () => {
+    const passou = !$('#teto').hidden;
+    $('#pronto').hidden = true; $('#intro').hidden = false; $('#form').hidden = false;
+    atualizarTamanho();
+    if (passou) $('#descricao').scrollIntoView({ block: 'center' }); else window.scrollTo({ top: 0 });
+  });
+  $('#form').addEventListener('input', atualizarTamanho);
+  $('#form').addEventListener('change', atualizarTamanho);
+  $('#form').addEventListener('click', () => setTimeout(atualizarTamanho, 0));   // blocos de horário incluídos/removidos
+  atualizarTamanho();
 }
 if (typeof document !== 'undefined') iniciar();
 </script>

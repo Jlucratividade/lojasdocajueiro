@@ -46,6 +46,7 @@
   "lojas": [
     {
       "slug": "mm-artesanato",
+      "gratis": false,
       "nome": "MM Artesanato",
       "slogan": "Feito à Mão com Amor",
       "categoria": "Artesanato",

@@ -68,8 +68,7 @@ create table if not exists public.lojas (
 
   -- campos do cadastro.html
   nome          text not null check (char_length(nome) between 1 and 50),
-  categoria     text not null check (categoria in ('Alimentação','Mercado e conveniência','Hospedagem','Praia e passeios',
-                  'Moda e artesanato','Beleza e saúde','Automotivo','Serviços','Outros')),
+  categoria     text not null,                                   -- nomes válidos: ver "versão 6" abaixo
   subcategoria  text not null default '' check (char_length(subcategoria) <= 40),
   bairro        text not null check (bairro in ('Pirangi do Norte','Pirangi do Sul')),
   rua           text not null check (char_length(rua) between 1 and 50),
@@ -98,6 +97,48 @@ create table if not exists public.lojas (
   criada_em     timestamptz not null default now(),
   atualizada_em timestamptz not null default now()
 );
+-- versão 4: loja gratuita ou paga, e página paga no formato /nome-da-loja
+-- (rodar o arquivo inteiro de novo atualiza um banco que já existe)
+do $$
+begin
+  if not exists (select 1 from information_schema.columns
+                  where table_schema = 'public' and table_name = 'lojas' and column_name = 'gratis') then
+    alter table public.lojas add column gratis boolean not null default true;
+    -- quem já tem página fora do padrão, e a MM Artesanato, entram como pagas
+    execute $u$update public.lojas set gratis = false
+              where slug = 'mm-artesanato' or (pagina <> '' and pagina !~ '^/?parceiro')$u$;
+  end if;
+end $$;
+alter table public.lojas drop constraint if exists lojas_pagina_check;
+alter table public.lojas add constraint lojas_pagina_check
+  check (pagina = '' or pagina ~ '^(/?parceiro\?p=[a-z0-9-]+|/[a-z0-9][a-z0-9-]*/?|https://\S+)$');
+
+-- versão 5: até 3 produtos (nome, descrição, preço) no cadastro gratuito
+alter table public.lojas add column if not exists produtos jsonb not null default '[]'
+  check (jsonb_typeof(produtos) = 'array' and jsonb_array_length(produtos) <= 3);
+
+-- versão 6: nova lista de categorias (a mesma do cadastro.html). Lojas já gravadas mudam para o nome novo.
+alter table public.lojas drop constraint if exists lojas_categoria_check;
+update public.lojas set
+  categoria = case
+    when categoria = 'Mercado e conveniência' then 'Mercados e bebidas'
+    when categoria = 'Praia e passeios'       then 'Praia, passeios e turismo'
+    when categoria = 'Moda e artesanato'      then 'Moda, artesanato e presentes'
+    when categoria = 'Automotivo'             then 'Veículos'
+    when categoria = 'Beleza e saúde' and subcategoria in ('Clínica e consultório','Farmácia') then 'Saúde'
+    when categoria = 'Beleza e saúde' and subcategoria = 'Academia e esportes' then 'Esporte e fitness'
+    when categoria = 'Beleza e saúde'         then 'Beleza e bem-estar'
+    when categoria = 'Serviços' and subcategoria = 'Transporte'  then 'Transporte e entregas'
+    when categoria = 'Serviços' and subcategoria = 'Imobiliária' then 'Profissionais e escritórios'
+    else 'Serviços para casa' end,
+  subcategoria = case subcategoria
+    when 'Oficina' then 'Oficina mecânica'        when 'Posto' then 'Posto de combustível'
+    when 'Reparos e obras' then 'Reformas e obras' when 'Limpeza' then 'Limpeza residencial'
+    when 'Transporte' then 'Transporte de passageiros' when 'Academia e esportes' then 'Academia'
+    else subcategoria end
+ where categoria in ('Mercado e conveniência','Praia e passeios','Moda e artesanato','Automotivo','Beleza e saúde','Serviços');
+alter table public.lojas add constraint lojas_categoria_check check (categoria in ('Alimentação','Mercados e bebidas','Hospedagem','Praia, passeios e turismo','Lazer e cultura','Moda, artesanato e presentes','Beleza e bem-estar','Saúde','Esporte e fitness','Casa e construção','Tecnologia e eletrônicos','Veículos','Pets','Educação e cursos','Festas e eventos','Serviços para casa','Transporte e entregas','Profissionais e escritórios','Financeiro','Utilidade pública e comunidade','Outros'));
+
 -- impede duplicar o mesmo cadastro se o MacroDroid disparar duas vezes
 create unique index if not exists lojas_telefone_nome_uq on public.lojas (telefone, lower(nome));
 create index if not exists lojas_ativa_ordem on public.lojas (ativa, ordem, nome);
@@ -215,7 +256,7 @@ create or replace function interno.campos(txt text, equipe boolean) returns json
 language plpgsql immutable set search_path = '' as $$
 declare
   rot text := 'Estabelecimento|Categoria|Subcategoria|Rua|N[úu]mero|Bairro|Cidade|Telefone|WhatsApp|Hor[áa]rio|Instagram|Descri[çc][ãa]o|Localiza[çc][ãa]o'
-              || case when equipe then '|Nome|Slogan|Imagem|P[áa]gina|Ordem|Loja|Senha' else '' end;
+              || case when equipe then '|Nome|Slogan|Imagem|P[áa]gina|Ordem|Gr[áa]tis|Loja|Senha' else '' end;
   s text; parte text; k text; v text; r jsonb := '{}';
 begin
   s := regexp_replace(replace(coalesce(txt, ''), E'\r', ''), '(^|\s)(' || rot || ')\s*:', chr(1) || '\2' || chr(2), 'gi');
@@ -235,7 +276,7 @@ end $$;
 create or replace function interno.validar(f jsonb, equipe boolean) returns jsonb
 language plpgsql immutable set search_path = '' as $$
 declare
-  cats text[] := array['Alimentação','Mercado e conveniência','Hospedagem','Praia e passeios','Moda e artesanato','Beleza e saúde','Automotivo','Serviços','Outros'];
+  cats text[] := array['Alimentação','Mercados e bebidas','Hospedagem','Praia, passeios e turismo','Lazer e cultura','Moda, artesanato e presentes','Beleza e bem-estar','Saúde','Esporte e fitness','Casa e construção','Tecnologia e eletrônicos','Veículos','Pets','Educação e cursos','Festas e eventos','Serviços para casa','Transporte e entregas','Profissionais e escritórios','Financeiro','Utilidade pública e comunidade','Outros'];
   bairros text[] := array['Pirangi do Norte','Pirangi do Sul'];
   d jsonb := '{}'; e text[] := '{}'; av text[] := '{}'; v text; c text; x text;
 begin
@@ -304,13 +345,58 @@ begin
       if f->>'imagem' <> '' and f->>'imagem' !~ '^https://\S+$' then e := array_append(e, 'imagem precisa começar com https://'); else d := d || jsonb_build_object('imagem', f->>'imagem'); end if;
     end if;
     if f ? 'pagina' then
-      if f->>'pagina' <> '' and f->>'pagina' !~ '^(parceiro\?p=[a-z0-9-]+|https://\S+)$' then e := array_append(e, 'página inválida'); else d := d || jsonb_build_object('pagina', f->>'pagina'); end if;
+      if f->>'pagina' <> '' and f->>'pagina' !~ '^(/?parceiro\?p=[a-z0-9-]+|/[a-z0-9][a-z0-9-]*/?|https://\S+)$' then e := array_append(e, 'página inválida'); else d := d || jsonb_build_object('pagina', f->>'pagina'); end if;
+    end if;
+    if f ? 'gratis' then
+      v := interno.sem_acento(f->>'gratis');
+      if v in ('sim', 's', 'true', '1') then d := d || '{"gratis": true}';
+      elsif v in ('nao', 'n', 'false', '0') then d := d || '{"gratis": false}';
+      else e := array_append(e, 'Grátis deve ser Sim ou Não'); end if;
     end if;
     if f ? 'ordem' then
       if f->>'ordem' !~ '^\d{1,4}$' then e := array_append(e, 'ordem deve ser um número'); else d := d || jsonb_build_object('ordem', (f->>'ordem')::int); end if;
     end if;
   end if;
   return jsonb_build_object('dados', d, 'erros', to_jsonb(e), 'avisos', to_jsonb(av));
+end $$;
+
+-- Produtos da mensagem:  "Itens: 2" ... "Item 1: nome | R$ 12,00 | descrição" ... "Fim dos itens"
+-- Devolve {"resto": mensagem sem os produtos, "itens": [...] ou null se a mensagem não fala deles, "erro": texto ou null}
+create or replace function interno.itens(txt text) returns jsonb
+language plpgsql immutable set search_path = '' as $$
+declare t text := replace(coalesce(txt, ''), E'\r', ''); m text[]; total int; bloco text := ''; resto text;
+        parte text; nome text; preco text; descr text; r jsonb := '[]'; i int; f int;
+begin
+  m := regexp_match(t, '(?:^|\s)Itens\s*:\s*(\d+)', 'i');
+  if m is null then return jsonb_build_object('resto', t, 'itens', null, 'erro', null); end if;
+  total := least(m[1]::numeric, 99)::int;
+  resto := regexp_replace(t, '(^|\s)Itens\s*:\s*\d+', '\1', 'i');
+  f := position('fim dos itens' in lower(resto));
+  if f = 0 then return jsonb_build_object('resto', resto, 'itens', null, 'erro', 'mensagem cortada (falta "Fim dos itens"): envie de novo, completa'); end if;
+  i := regexp_instr(resto, 'Item\s*1\s*:', 1, 1, 0, 'i');
+  if i > 0 and i < f then
+    bloco := substr(resto, i, f - i);
+    resto := left(resto, i - 1) || substr(resto, f + length('fim dos itens'));
+  else
+    resto := left(resto, f - 1) || substr(resto, f + length('fim dos itens'));
+  end if;
+  for parte in select p from regexp_split_to_table(bloco, 'Item\s*\d\s*:', 'i') p where btrim(p, E' \n\t') <> '' loop
+    parte := btrim(regexp_replace(parte, '\s+', ' ', 'g'));
+    nome := btrim(split_part(parte, '|', 1));
+    preco := regexp_replace(split_part(parte, '|', 2), 'R\$|\s', '', 'g');
+    preco := regexp_replace(preco, '\.(?=\d{3}(\D|$))', '', 'g');   -- 1.200,00: ponto de milhar
+    preco := replace(preco, '.', ',');                                  -- 12.50 digitado pela equipe
+    descr := btrim(split_part(parte, '|', 3));
+    if char_length(nome) not between 1 and 40 then return jsonb_build_object('resto', resto, 'itens', null, 'erro', 'nome do produto (1 a 40 letras)'); end if;
+    if char_length(descr) > 80 then return jsonb_build_object('resto', resto, 'itens', null, 'erro', 'descrição do produto acima de 80 letras'); end if;
+    if preco !~ '^(\d{1,6}(,\d{1,2})?)?$' then return jsonb_build_object('resto', resto, 'itens', null, 'erro', 'preço do produto "' || nome || '" inválido'); end if;
+    r := r || jsonb_build_array(jsonb_build_object('nome', nome, 'descricao', descr,
+           'preco', coalesce(nullif(replace(preco, ',', '.'), '')::numeric, 0)));
+  end loop;
+  if total > 3 or jsonb_array_length(r) <> total then
+    return jsonb_build_object('resto', resto, 'itens', null, 'erro', 'produtos: no máximo 3, e todos precisam chegar');
+  end if;
+  return jsonb_build_object('resto', resto, 'itens', r, 'erro', null);
 end $$;
 
 -- ---------------------------------------------------------------------
@@ -332,7 +418,7 @@ declare
   cab text; verbo text; chave_env text;
   f jsonb; val jsonb; dados jsonb; r public.lojas%rowtype;
   alvo text; n int; col text; sets text := ''; avisos text; erros text;
-  novo_slug text; tel text; auto boolean;
+  novo_slug text; tel text; auto boolean; it jsonb;
 begin
   select * into cfg from interno.config limit 1;
 
@@ -354,7 +440,8 @@ begin
   elsif cab ~ 'consultar' then verbo := 'consultar';
   else return '❌ Não reconheci o comando na primeira linha'; end if;
 
-  f := interno.campos(texto, verbo <> 'novo');
+  it := interno.itens(texto);
+  f := interno.campos(it->>'resto', verbo <> 'novo');
 
   -- comandos da equipe pedem a senha
   if verbo <> 'novo' then
@@ -367,6 +454,11 @@ begin
   select coalesce(string_agg(x, '; '), '') into erros from jsonb_array_elements_text(val->'erros') x;
   select coalesce(string_agg(x, '; '), '') into avisos from jsonb_array_elements_text(val->'avisos') x;
 
+  if verbo in ('novo', 'atualizar') then
+    if it->>'erro' is not null then return '❌ Corrija: ' || (it->>'erro'); end if;
+    if jsonb_typeof(it->'itens') = 'array' then dados := dados || jsonb_build_object('produtos', it->'itens'); end if;
+  end if;
+
   -- ===== CRIAR =====
   if verbo = 'novo' then
     if erros <> '' then return '❌ Corrija: ' || erros; end if;
@@ -378,15 +470,16 @@ begin
     if found then return 'ℹ️ Já cadastrado: ' || r.nome || ' (' || r.slug || '). Nada foi alterado.'; end if;
     auto := cfg.publicar_automatico;
     insert into public.lojas (nome, categoria, subcategoria, bairro, rua, numero, cidade, telefone, tem_whatsapp,
-                              horario, instagram, descricao, localizacao, ativa, mensagem_original, slug)
+                              horario, instagram, descricao, localizacao, ativa, mensagem_original, slug, produtos)
     values (dados->>'nome', dados->>'categoria', coalesce(dados->>'subcategoria', ''), dados->>'bairro', dados->>'rua',
             coalesce(dados->>'numero', ''), coalesce(dados->>'cidade', 'Parnamirim/RN'), tel,
             coalesce((dados->>'tem_whatsapp')::boolean, true), coalesce(dados->>'horario', ''),
             coalesce(dados->>'instagram', ''), coalesce(dados->>'descricao', ''), coalesce(dados->>'localizacao', ''),
-            auto, left(texto, 2000), '')
+            auto, left(texto, 2000), '', coalesce(dados->'produtos', '[]'::jsonb))
     returning * into r;
     return '✅ Cadastro recebido: ' || r.nome || ' (' || r.slug || ') · ' ||
            case when r.ativa then 'já no ar' else 'PENDENTE de aprovação' end ||
+           ' · ' || jsonb_array_length(r.produtos) || ' produto(s)' ||
            case when avisos <> '' then ' · ⚠️ ' || avisos else '' end;
   end if;
 
@@ -447,7 +540,7 @@ alter table public.lojas enable row level security;
 revoke all on public.lojas from anon, authenticated;
 -- visitantes leem só lojas ativas e só as colunas públicas (nada de mensagem_original, datas, etc.)
 grant select (slug, nome, categoria, subcategoria, bairro, rua, numero, cidade, telefone, tem_whatsapp, horario, horarios,
-              instagram, descricao, localizacao, slogan, imagem, pagina, ordem) on public.lojas to anon;
+              instagram, descricao, localizacao, slogan, imagem, pagina, ordem, gratis, produtos) on public.lojas to anon;
 drop policy if exists "visitantes leem lojas ativas" on public.lojas;
 create policy "visitantes leem lojas ativas" on public.lojas for select to anon using (ativa);
 
@@ -459,7 +552,7 @@ grant execute on function public.loja_mensagem(text) to anon;
 -- ---------------------------------------------------------------------
 -- 9. A loja que já existe (dados do loja.json dela)
 -- ---------------------------------------------------------------------
-insert into public.lojas (slug, nome, categoria, subcategoria, bairro, rua, numero, telefone, horario, slogan, pagina, ordem)
-values ('mm-artesanato', 'MM Artesanato', 'Moda e artesanato', 'Artesanato', 'Pirangi do Norte', 'Avenida Deputado Márcio Marinho', '2271',
-        'azmukpzthltbnc', 'Seg a Sex, 8h às 17h; Sáb, 8h às 12h', 'Feito à Mão com Amor', 'parceiro?p=mm-artesanato', 1)
+insert into public.lojas (slug, nome, categoria, subcategoria, bairro, rua, numero, telefone, horario, slogan, pagina, ordem, gratis)
+values ('mm-artesanato', 'MM Artesanato', 'Moda, artesanato e presentes', 'Artesanato', 'Pirangi do Norte', 'Avenida Deputado Márcio Marinho', '2271',
+        'azmukpzthltbnc', 'Seg a Sex, 8h às 17h; Sáb, 8h às 12h', 'Feito à Mão com Amor', 'parceiro?p=mm-artesanato', 1, false)
 on conflict (slug) do nothing;

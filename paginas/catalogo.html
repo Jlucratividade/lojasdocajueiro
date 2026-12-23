@@ -104,8 +104,8 @@ const fotoDe = p => { const src = srcFoto(p); return src
 
 const linhaProduto = p => { const f = fotoDe(p); return `<div class="row${f ? ' com-foto' : ''}${p.disponivel === false ? ' off' : ''}">
     ${f}<span class="cod">${esc(p.codigo)}</span>
-    <span class="nome">${esc(p.nome)}${p.disponivel === false ? '<span class="tag">Indisponível no momento</span>' : ''}</span>
-    <span class="pr">${preco(p.preco)}</span></div>`; };
+    <span class="nome">${esc(p.nome)}${LOJA.doBanco && p.descricao ? `<span class="dur">${esc(p.descricao)}</span>` : ''}${p.disponivel === false ? '<span class="tag">Indisponível no momento</span>' : ''}</span>
+    <span class="pr">${precoDe(p)}</span></div>`; };
 
 /* serviços não têm código: mostram nome, duração (se houver) e valor ("Sob consulta" quando não há preço fixo) */
 const linhaServico = s => { const f = fotoDe(s); return `<div class="row srv${f ? ' com-foto' : ''}${s.disponivel === false ? ' off' : ''}">
