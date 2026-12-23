@@ -56,6 +56,14 @@ button,input{font-family:inherit}
 .menu a{display:block;padding:12px 14px;border-radius:10px;font-size:14.5px;font-weight:500}
 .menu a:active{background:var(--verde-claro)}
 
+/* ---------- aviso em movimento (apagar quando o site estiver pronto) ---------- */
+.aviso{display:flex;overflow:hidden;white-space:nowrap;background:#ffd95a;color:#2b2300;font-size:13.5px;font-weight:600;padding:7px 0}
+.aviso p{flex:none;margin:0;padding-right:60px;animation:aviso 26s linear infinite}
+.aviso a{text-decoration:underline}
+.aviso:hover p,.aviso:active p,.aviso:focus-within p{animation-play-state:paused}
+@keyframes aviso{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.aviso{white-space:normal;text-align:center}.aviso p{flex:1;padding:0 12px;animation:none}.aviso p+p{display:none}}
+
 /* ---------- anúncios ---------- */
 .ads{background:#fff;border-radius:18px;margin:10px 14px 0;padding:8px 10px 10px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .ads-top{display:flex;align-items:center;justify-content:space-between;padding:0 6px 8px}
@@ -168,6 +176,11 @@ button,input{font-family:inherit}
       <button class="ib-top" id="bMenu" aria-label="Mais opções" aria-expanded="false"></button>
       <nav class="menu" id="menu" hidden></nav>
     </header>
+    <!-- AVISO DE CONSTRUÇÃO: apagar este bloco quando o site estiver pronto -->
+    <div class="aviso" role="note">
+      <p>🚧 Estamos quase prontos! Algumas lojas desta página são apenas exemplos, e este aviso sumirá quando a construção terminar. Mas você não precisa esperar: <a data-cad>cadastre já a sua loja de verdade!</a></p>
+      <p aria-hidden="true">🚧 Estamos quase prontos! Algumas lojas desta página são apenas exemplos, e este aviso sumirá quando a construção terminar. Mas você não precisa esperar: <a data-cad tabindex="-1">cadastre já a sua loja de verdade!</a></p>
+    </div>
     <section class="ads" id="ads" hidden aria-label="Anúncios">
       <div class="ads-top"><span>Anúncios</span><div id="setas"></div></div>
       <div class="slider" id="slider"></div>
@@ -577,6 +590,7 @@ let anunciosAtuais = '', primeiraMontagem = true;
 async function montar(dados, { buscarFaltantes = true } = {}) {
   D = dados.lojas;
   G = D.galeria || {};
+  if (G.cadastro) document.querySelectorAll('[data-cad]').forEach(a => a.href = G.cadastro);
   G._zap = desmascararZap(G.whatsapp);
   LOJAS = (D.lojas || []).map((l, i) => ({ ...l, _i:i, _zap: desmascararZap(l.whatsapp), _tel: desmascararZap(l.telefone), _aberta: aberta(l) }));
 
