@@ -139,6 +139,33 @@ update public.lojas set
  where categoria in ('Mercado e conveniência','Praia e passeios','Moda e artesanato','Automotivo','Beleza e saúde','Serviços');
 alter table public.lojas add constraint lojas_categoria_check check (categoria in ('Alimentação','Mercados e bebidas','Hospedagem','Praia, passeios e turismo','Lazer e cultura','Moda, artesanato e presentes','Beleza e bem-estar','Saúde','Esporte e fitness','Casa e construção','Tecnologia e eletrônicos','Veículos','Pets','Educação e cursos','Festas e eventos','Serviços para casa','Transporte e entregas','Profissionais e escritórios','Financeiro','Utilidade pública e comunidade','Outros'));
 
+-- versão 7: indicações e prêmios
+--   indicadopor = slug da loja que indicou este cadastro
+--   indicacoes  = quantos cadastros esta loja já indicou
+--   parceiro    = data até quando é parceira (+30 dias ao chegar a 10 indicações): aparece primeiro na lista
+--   destaque    = data até quando fica em "Lojas Destaques" (+5 dias a cada 20 indicações)
+alter table public.lojas add column if not exists indicacoes  int  not null default 0 check (indicacoes >= 0);
+alter table public.lojas add column if not exists indicadopor text not null default '';
+alter table public.lojas add column if not exists destaque    date;
+alter table public.lojas add column if not exists parceiro    date;
+
+-- soma a indicação e dá os prêmios. Data futura: soma em cima dela; vazia ou vencida: conta a partir de hoje.
+create or replace function public.contar_indicacao() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare hoje date := (now() at time zone 'America/Fortaleza')::date;
+begin
+  update public.lojas set
+    indicacoes = indicacoes + 1,
+    parceiro = case when indicacoes + 1 = 10      then greatest(coalesce(parceiro, hoje), hoje) + 30 else parceiro end,
+    destaque = case when (indicacoes + 1) % 20 = 0 then greatest(coalesce(destaque, hoje), hoje) + 5  else destaque end
+  where slug = new.indicadopor and slug <> new.slug and telefone <> new.telefone;   -- ninguém indica a si mesmo
+  return null;
+end $$;
+revoke all on function public.contar_indicacao() from public, anon, authenticated;
+drop trigger if exists contar_indicacao on public.lojas;
+create trigger contar_indicacao after insert on public.lojas
+  for each row when (new.indicadopor <> '') execute function public.contar_indicacao();
+
 -- impede duplicar o mesmo cadastro se o MacroDroid disparar duas vezes
 create unique index if not exists lojas_telefone_nome_uq on public.lojas (telefone, lower(nome));
 create index if not exists lojas_ativa_ordem on public.lojas (ativa, ordem, nome);
@@ -255,7 +282,7 @@ revoke all on function public.preparar_loja() from public, anon, authenticated;
 create or replace function interno.campos(txt text, equipe boolean) returns jsonb
 language plpgsql immutable set search_path = '' as $$
 declare
-  rot text := 'Estabelecimento|Categoria|Subcategoria|Rua|N[úu]mero|Bairro|Cidade|Telefone|WhatsApp|Hor[áa]rio|Instagram|Descri[çc][ãa]o|Localiza[çc][ãa]o'
+  rot text := 'Estabelecimento|Categoria|Subcategoria|Rua|N[úu]mero|Bairro|Cidade|Telefone|WhatsApp|Hor[áa]rio|Instagram|Descri[çc][ãa]o|Localiza[çc][ãa]o|Indicado por'
               || case when equipe then '|Nome|Slogan|Imagem|P[áa]gina|Ordem|Gr[áa]tis|Loja|Senha' else '' end;
   s text; parte text; k text; v text; r jsonb := '{}';
 begin
@@ -418,7 +445,7 @@ declare
   cab text; verbo text; chave_env text;
   f jsonb; val jsonb; dados jsonb; r public.lojas%rowtype;
   alvo text; n int; col text; sets text := ''; avisos text; erros text;
-  novo_slug text; tel text; auto boolean; it jsonb;
+  novo_slug text; tel text; auto boolean; it jsonb; ind text; ind_slug text := '';
 begin
   select * into cfg from interno.config limit 1;
 
@@ -466,20 +493,42 @@ begin
       if coalesce(f->>col, '') = '' then return '❌ Falta o campo ' || col; end if;
     end loop;
     tel := dados->>'telefone';
-    select * into r from public.lojas where telefone = tel and lower(nome) = lower(dados->>'nome');
-    if found then return 'ℹ️ Já cadastrado: ' || r.nome || ' (' || r.slug || '). Nada foi alterado.'; end if;
+    -- um telefone, um cadastro (proteção contra cadastros falsos repetidos). Vale também para loja pendente ou fora do ar.
+    perform pg_advisory_xact_lock(hashtext(tel));           -- duas mensagens ao mesmo tempo não passam juntas
+    -- celular com e sem o 9 depois do DDD é o mesmo número
+    ind := regexp_replace(ltrim(regexp_replace(coalesce(f->>'telefone', ''), '\D', '', 'g'), '0'), '^55(?=\d{10,11}$)', '');
+    ind := case when ind ~ '^\d\d9[6-9]\d{7}$' then left(ind, 2) || substr(ind, 4)
+                when ind ~ '^\d\d[6-9]\d{7}$'  then left(ind, 2) || '9' || substr(ind, 3) end;
+    select * into r from public.lojas where telefone = tel or telefone = interno.mascarar_telefone(ind) order by criada_em limit 1;
+    if found then
+      return '❌ Cadastro recusado: este telefone já está cadastrado em ' || r.nome || ' (' || r.slug || '). Nada foi gravado.';
+    end if;
     auto := cfg.publicar_automatico;
+
+    -- quem indicou: aceita o slug, o link da loja ou o nome exato
+    ind := lower(btrim(coalesce(f->>'indicado por', '')));
+    if ind <> '' then
+      ind := coalesce(substring(ind from '[?&](?:p|indicadopor)=([a-z0-9-]+)'), ind);
+      ind := regexp_replace(regexp_replace(ind, '/+$', ''), '^.*/', '');
+      select min(slug), count(*) into ind_slug, n from public.lojas where slug = ind;
+      if n = 0 then
+        select min(slug), count(*) into ind_slug, n from public.lojas where interno.sem_acento(nome) = interno.sem_acento(ind);
+      end if;
+      if n <> 1 then ind_slug := ''; avisos := concat_ws('; ', nullif(avisos, ''), 'loja que indicou não encontrada: ' || left(ind, 40));
+      end if;
+    end if;
     insert into public.lojas (nome, categoria, subcategoria, bairro, rua, numero, cidade, telefone, tem_whatsapp,
-                              horario, instagram, descricao, localizacao, ativa, mensagem_original, slug, produtos)
+                              horario, instagram, descricao, localizacao, ativa, mensagem_original, slug, produtos, indicadopor)
     values (dados->>'nome', dados->>'categoria', coalesce(dados->>'subcategoria', ''), dados->>'bairro', dados->>'rua',
             coalesce(dados->>'numero', ''), coalesce(dados->>'cidade', 'Parnamirim/RN'), tel,
             coalesce((dados->>'tem_whatsapp')::boolean, true), coalesce(dados->>'horario', ''),
             coalesce(dados->>'instagram', ''), coalesce(dados->>'descricao', ''), coalesce(dados->>'localizacao', ''),
-            auto, left(texto, 2000), '', coalesce(dados->'produtos', '[]'::jsonb))
+            auto, left(texto, 2000), '', coalesce(dados->'produtos', '[]'::jsonb), ind_slug)
     returning * into r;
     return '✅ Cadastro recebido: ' || r.nome || ' (' || r.slug || ') · ' ||
            case when r.ativa then 'já no ar' else 'PENDENTE de aprovação' end ||
            ' · ' || jsonb_array_length(r.produtos) || ' produto(s)' ||
+           case when ind_slug <> '' then ' · indicado por ' || ind_slug else '' end ||
            case when avisos <> '' then ' · ⚠️ ' || avisos else '' end;
   end if;
 
@@ -540,7 +589,7 @@ alter table public.lojas enable row level security;
 revoke all on public.lojas from anon, authenticated;
 -- visitantes leem só lojas ativas e só as colunas públicas (nada de mensagem_original, datas, etc.)
 grant select (slug, nome, categoria, subcategoria, bairro, rua, numero, cidade, telefone, tem_whatsapp, horario, horarios,
-              instagram, descricao, localizacao, slogan, imagem, pagina, ordem, gratis, produtos) on public.lojas to anon;
+              instagram, descricao, localizacao, slogan, imagem, pagina, ordem, gratis, produtos, destaque, parceiro) on public.lojas to anon;
 drop policy if exists "visitantes leem lojas ativas" on public.lojas;
 create policy "visitantes leem lojas ativas" on public.lojas for select to anon using (ativa);
 

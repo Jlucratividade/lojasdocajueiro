@@ -431,9 +431,14 @@ function renderLista() {
     (emBusca || filtro.cat === 'todas' || l.categoria === filtro.cat) &&
     (emBusca || !filtro.aberto || l._aberta) &&
     (!q || norm(`${l.nome} ${l.slug || ''} ${l.slogan || ''} ${l.detalhe || ''} ${l.categoria || ''} ${l.local || ''} ${(l.tags || []).join(' ')}`).includes(q)));
-  $('#lista').innerHTML = achadas.length ? achadas.map(linhaLoja).join('')
+  $('#lista').innerHTML = achadas.length ? achadas.sort(ordemLista).map(linhaLoja).join('')
     : `<div class="vazio"><b>Nenhuma loja encontrada</b>Tente outra palavra ou outro filtro.</div>`;
 }
+/* ordem da lista: parceiros primeiro; o resto é sorteado (e sorteado de novo a cada toque nas categorias) */
+const SORTE = new Map();
+const sorte = l => { const k = l.slug || l.nome; if (!SORTE.has(k)) SORTE.set(k, Math.random()); return SORTE.get(k); };
+const ordemLista = (a, b) => (b._parceiro ? 1 : 0) - (a._parceiro ? 1 : 0) || sorte(a) - sorte(b);
+const vigenteHoje = ate => !!ate && ate >= new Date().toLocaleDateString('en-CA', { timeZone: 'America/Fortaleza' });
 function renderChips() {
   const cats = [...new Set([...(D.categorias || []), ...LOJAS.map(l => l.categoria)])].filter(c => c && LOJAS.some(l => l.categoria === c));
   $('#chips').innerHTML =
@@ -579,6 +584,7 @@ function ligar() {
     if (b.dataset.k === 'todas') { filtro.cat = 'todas'; filtro.aberto = false; }
     else if (b.dataset.k === 'aberto') { filtro.aberto = !filtro.aberto; }
     else { filtro.cat = filtro.cat === b.dataset.c ? 'todas' : b.dataset.c; }
+    SORTE.clear();
     renderChips(); renderLista();
   });
   const abrirLoja = (el) => {
@@ -612,7 +618,7 @@ function ligar() {
   $('#fundo').onclick = fecharFolha;
   $('#folha').addEventListener('click', e => {
     const b = e.target.closest('.cat-b'); if (!b) return;
-    filtro.cat = b.dataset.c; filtro.aberto = false;
+    filtro.cat = b.dataset.c; filtro.aberto = false; SORTE.clear();
     renderChips(); renderLista(); fecharFolha();
     $('#rolagem').scrollTo({ top:0 });
   });
@@ -647,7 +653,7 @@ async function pegarLojasSupabase() {
   const inicio = Date.now();
   processando(true);
   try {
-    const colunas = 'slug,nome,slogan,categoria,subcategoria,bairro,rua,numero,cidade,telefone,tem_whatsapp,descricao,horario,horarios,instagram,imagem,pagina,gratis,produtos';
+    const colunas = 'slug,nome,slogan,categoria,subcategoria,bairro,rua,numero,cidade,telefone,tem_whatsapp,descricao,horario,horarios,instagram,imagem,pagina,gratis,produtos,destaque,parceiro';
     const r = await fetch(`${SUPABASE_URL}/rest/v1/lojas?select=${colunas}&order=ordem,nome`,
       { headers:{ apikey: SUPABASE_KEY }, cache:'no-store', signal: AbortSignal.timeout?.(6000) });
     if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + await r.text());
@@ -665,10 +671,10 @@ const paraHome = lista => lista.map(l => ({
       detalhe: l.subcategoria, local: `${l.rua}, ${l.numero || 's/n'} · ${l.bairro}`, tags:[l.descricao, ...(l.produtos || []).map(p => p.nome)],
       whatsapp: l.tem_whatsapp ? l.telefone : '', telefone: l.tem_whatsapp ? '' : l.telefone,
       horarios: l.horarios, semHorario: !l.horarios,
-      gratis: l.gratis !== false, dados: l }));
+      gratis: l.gratis !== false, destaqueAte: l.destaque, parceiroAte: l.parceiro, dados: l }));
 /* só consulta o banco se a cópia deste aparelho tiver mais que galeria.atualizarBancoMinutos (lojas.json) */
 async function lojasDoBanco(minutos) {
-  const CH = 'cajueiro-banco-v4';
+  const CH = 'cajueiro-banco-v5';
   let c = null; try { c = JSON.parse(localStorage.getItem(CH)); } catch (e) {}
   const idade = c ? Date.now() - c.em : -1;
   if (c && idade >= 0 && idade < (Number(minutos ?? 60) || 0) * 60000
@@ -712,7 +718,7 @@ async function montar(dados, { buscarFaltantes = true } = {}) {
   /* A home lê UM arquivo leve (lojas-resumo.json, gerado por ferramentas/gerar_paginas.py) em vez do loja.json
      (que é grande) de cada loja. Loja que ainda não está no resumo: cai no loja.json dela. */
   await Promise.all(LOJAS.map(async l => {
-    l._destaque = false; l._catalogo = false; l._selos = ''; l._icones = '';
+    l._destaque = vigenteHoje(l.destaqueAte); l._parceiro = vigenteHoje(l.parceiroAte); l._catalogo = false; l._selos = ''; l._icones = '';
     const slug = slugDe(l);
     if (!slug || l.gratis) return;              // gratuita não tem loja.json nem recurso contratado
     try {
@@ -724,7 +730,7 @@ async function montar(dados, { buscarFaltantes = true } = {}) {
         lj = await r.json();
       }
       if (!l.imagem && lj.imagens && lj.imagens.perfil) l.imagem = lj.imagens.perfil;   // foto de perfil: se o lojas.json não tiver, usa a do loja.json (a mesma da página da loja)
-      l._destaque = destaqueVigente(lj) || (previaPlano() === 'pago');
+      l._destaque = l._destaque || destaqueVigente(lj) || (previaPlano() === 'pago');
       l._catalogo = contratoEm(lj, 'catalogo').vigente;      // selo "Catálogo disponível": só com o contrato do catálogo vigente
       l._selos = selosIcones(lj, false);                      // selos só com ícone: "Junto ao Cajueiro" e "Endereço verificado", se vigentes
       l._icones = iconesLoja(lj);                             // todos os ícones da página da loja (só os liberados)

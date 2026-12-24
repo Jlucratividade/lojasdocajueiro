@@ -107,7 +107,7 @@ Se o seu projeto só tiver a chave antiga (anon, que é um JWT), acrescente tamb
 - Se o WhatsApp entregar o texto **cortado** na notificação (mensagens longas), o cadastro chega incompleto e o banco responde com ❌.
   Faça o teste real com uma mensagem completa do formulário antes de divulgar. Se cortar, a saída é a equipe abrir a mensagem e reenviá-la.
 - O MacroDroid pode disparar duas vezes para a mesma mensagem: tudo bem, o banco não duplica
-  (mesmo telefone + mesmo nome = `ℹ️ Já cadastrado`).
+  (telefone já existente = `❌ Cadastro recusado`).
 
 ---
 
@@ -222,3 +222,26 @@ Se `Fim dos itens` não chegar, o banco recusa a mensagem como cortada. Para a e
 - Horário que passa da meia-noite (ex.: 18h às 2h) é entendido pela **home**. As páginas internas de cada loja (`parceiro?p=...`),
   que usam o `loja.json`, ainda não tratam isso; para lojas com página própria, use horários dentro do mesmo dia.
 - O botão **Conhecer os planos** (páginas bloqueadas das lojas) agora abre o WhatsApp da equipe com a mensagem pronta.
+
+## Indicações, parceiro e destaque
+
+| Coluna | O que guarda |
+|---|---|
+| `indicadopor` | slug da loja que indicou este cadastro |
+| `indicacoes` | quantos cadastros esta loja indicou |
+| `parceiro` | data até quando é parceira: aparece primeiro na lista |
+| `destaque` | data até quando fica em "Lojas Destaques" |
+
+- Ao chegar a **10** indicações: `parceiro` ganha 30 dias (uma única vez).
+- A cada **20** indicações (20, 40, 60...): `destaque` ganha 5 dias.
+- Data futura soma em cima dela; vazia ou vencida conta a partir de hoje.
+- A indicação é contada no momento do cadastro. Não conta: cadastro recusado ou loja não encontrada.
+- Excluir uma loja indicada **não** desconta a indicação.
+- Para ajustar à mão: Table Editor do Supabase (datas no formato AAAA-MM-DD).
+- Link de indicação: `https://lojasdocajueiro.com.br/cadastro?indicadopor=slug-da-loja`
+- Na HOME, parceiras aparecem primeiro e as demais são sorteadas; a coluna `ordem` não define mais a posição.
+
+**Antes de publicar, rode de novo `ferramentas/supabase-lojas.sql`:** a home passa a pedir `destaque` e `parceiro`.
+
+**Um telefone, um cadastro:** "Novo cadastro" com número já existente é recusado, e a resposta ao MacroDroid diz em
+qual loja o número está. Para uma segunda loja do mesmo dono, cadastre pelo Table Editor do Supabase.

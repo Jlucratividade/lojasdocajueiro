@@ -218,6 +218,9 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
           <label for="instagram">Instagram</label>
           <input id="instagram" name="instagram" maxlength="30" placeholder="@seunegocio" autocapitalize="none" autocorrect="off">
           <div class="erro" id="e-instagram" role="alert"></div>
+
+          <label for="indicadopor">Quem indicou você?</label>
+          <input id="indicadopor" maxlength="60" placeholder="Nome ou link da loja que indicou" autocapitalize="none" autocorrect="off">
         </div>
 
         <!-- Produtos do plano grátis -->
@@ -752,6 +755,7 @@ function coletar() {
   d.insta = '';
   if (v('instagram')) { d.insta = handleInsta(v('instagram')); if (!d.insta) marca('instagram', 'Digite só o @ do perfil, por exemplo @seunegocio.'); }
   d.loc = LOC ? `https://maps.google.com/?q=${LOC.lat},${LOC.lon}` : '';
+  d.indicado = slugIndicacao(v('indicadopor'));
 
   if (!$('#aceite').checked) marca('aceite', 'Para enviar, é preciso concordar com os termos.');
   return { d, erros };
@@ -777,6 +781,7 @@ function montarMensagem(d) {
     d.insta && `Instagram: @${d.insta}`,
     desc && `Descrição: ${desc}`,
     d.loc && `Localização: ${d.loc}`,
+    d.indicado && `Indicado por: ${d.indicado}`,
     ...d.produtos.map((p, i) => `Item ${i + 1}: ${p.nome} | ${p.preco} | ${p.desc}`),
     d.produtos.length && 'Fim dos itens'                // sem esta linha o banco sabe que a mensagem chegou cortada
   ].filter(Boolean).join('\n');
@@ -789,6 +794,13 @@ function atualizarTamanho() {
     ? `Tamanho do cadastro: ${n} de ${LIMITE_MSG} caracteres. Passou ${sobra}: encurte a descrição ou os produtos.`
     : `Tamanho do cadastro: ${n} de ${LIMITE_MSG} caracteres.`;
   el.classList.toggle('passou', sobra > 0);
+}
+/* link colado vira só o identificador da loja (ex.: …/parceiro?p=bar-do-ze → bar-do-ze) */
+function slugIndicacao(t) {
+  t = t.trim().replace(/\s+/g, ' ');
+  const m = t.match(/[?&](?:p|indicadopor)=([A-Za-z0-9-]+)/);
+  if (m) return m[1].toLowerCase();
+  return /^https?:\/\//i.test(t) ? t.replace(/[?#].*$/, '').replace(/\/+$/, '').replace(/^.*\//, '').toLowerCase() : t;
 }
 const linkWa = txt => `https://wa.me/${WHATSAPP_EQUIPE}` + (txt ? `?text=${encodeURIComponent(txt)}` : '');
 
@@ -831,6 +843,9 @@ function iniciar() {
   });
   $('#blocos').addEventListener('click', e => { const r = e.target.closest('.b-rem'); if (r) { r.closest('.bloco').remove(); ajustarBlocos(); atualizarDica(); } });
   $('#pin').addEventListener('click', marcarLocalizacao);
+  /* link de indicação: cadastro?indicadopor=slug-da-loja já vem preenchido */
+  const quem = new URLSearchParams(location.search).get('indicadopor');
+  if (quem && /^[a-z0-9-]{1,60}$/i.test(quem)) $('#indicadopor').value = quem.toLowerCase();
 
   $('#form').addEventListener('submit', ev => {
     ev.preventDefault();
