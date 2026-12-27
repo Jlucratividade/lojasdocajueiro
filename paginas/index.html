@@ -258,7 +258,7 @@ async function carregarLoja() {
   LOJA.site.whatsapp = desmascararZap(LOJA.site.whatsapp);
   if (!LOJA.whatsapp) console.error('WhatsApp da loja ausente ou inválido no JSON (campo "whatsapp" mascarado).');
   LOJA.redes = (LOJA.redes || []).filter(r => r.tipo !== 'whatsapp');   // o link do WhatsApp nasce do número mascarado
-  if (LOJA.whatsapp) LOJA.redes.push({ tipo:'whatsapp', rotulo:'WhatsApp da loja', url:'https://wa.me/' + LOJA.whatsapp });
+  if (LOJA.whatsapp) LOJA.redes.push({ tipo:'whatsapp', rotulo:'WhatsApp da loja', url: wa(`Olá! Vim pela ficha da ${LOJA.nome} e gostaria de conversar.`) });
   SITE = LOJA.site; E = LOJA.endereco;
   document.title = LOJA.nome + ' · ' + SITE.nome;
 }
