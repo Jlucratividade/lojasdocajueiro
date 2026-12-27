@@ -591,7 +591,7 @@ function ligar() {
     const l = LOJAS.find(x => x.slug === el.dataset.slug); if (!l) return;
     if (lojaGratis(el)) abrirGratis(l);
     else if (l.pagina) location.href = l.pagina;
-    else if (l._zap) window.open(waLoja(l._zap, `Olá! Vi a ${l.nome} na ${G.nome} e gostaria de mais informações.`), '_blank', 'noopener');
+    else if (l._zap) window.contar?.('whatsapp', slugDe(l)), window.open(waLoja(l._zap, `Olá! Vi a ${l.nome} na ${G.nome} e gostaria de mais informações.`), '_blank', 'noopener');
     else toast('A página desta loja chega em breve');
   };
   $('#stories').addEventListener('click', e => { const s = e.target.closest('.story'); if (s) abrirLoja(s); });
@@ -799,6 +799,7 @@ async function iniciar() {
 }
 iniciar();
 </script>
+<script src="js/contador.js"></script>
 <script src="js/rastreador-visitas.js"></script>
 <script src="js/aviso.js"></script>
 </body>
