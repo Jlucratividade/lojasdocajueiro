@@ -160,3 +160,6 @@ function situacaoTexto(k) {
   if (c.expirou) return { cls:'ex', texto:`Vencido em ${fmtData(c.ate)}` };
   return { cls:'nc', texto:'Não contratado' };
 }
+
+/* aceita o ID do vídeo ou o link inteiro (Shorts, youtu.be, watch?v=, embed) e devolve só o ID */
+const idYoutube = v => (String(v || '').trim().match(/(?:youtu\.be\/|shorts\/|embed\/|[?&]v=|^)([\w-]{11})(?![\w-])/) || [])[1] || '';

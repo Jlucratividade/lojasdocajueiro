@@ -50,18 +50,21 @@ async function lojaDoBanco(slug) {
   const G = l.galeria || {};
   const insta = String(l.instagram || '').replace(/^.*instagram\.com\/|^@|\/$/g, '');
   const destino = encodeURIComponent([l.rua, l.numero, l.bairro, l.cidade || 'Parnamirim'].filter(Boolean).join(', '));
-  const produtos = (Array.isArray(l.produtos) ? l.produtos : []).slice(0, 3).map((p, i) => ({
-    codigo: 'P' + (i + 1), nome: String(p.nome || ''), descricao: String(p.descricao || ''), preco: Number(p.preco) || 0,
-    categoria: 'Produtos', disponivel: true }));
+  const itens = (Array.isArray(l.produtos) ? l.produtos : []).slice(0, 3);
+  const item = p => ({ nome: String(p.nome || ''), descricao: String(p.descricao || ''), preco: Number(p.preco) || 0, disponivel: true });
+  const produtos = itens.filter(p => p.tipo !== 'servico').map((p, i) => ({ codigo: 'P' + (i + 1), ...item(p), categoria: 'Produtos' }));
+  const servicos = itens.filter(p => p.tipo === 'servico').map(p => ({ ...item(p), categoria: 'Serviços' }));
   return {
     doBanco: true, slug: l.slug, nome: l.nome, slogan: l.slogan || '', descricaoCurta: l.descricao || '', descricao: l.descricao || '',
     galeria: G.nome || 'Galeria do Cajueiro', fusoHorario: G.fusoHorario || 'America/Recife',
     imagens: { fachada: l.imagem || '', perfil: l.imagem || '' },
     whatsapp: l.tem_whatsapp ? l.telefone : '',
-    endereco: { logradouro: l.rua || '', numero: l.numero || '', bairro: l.bairro || '', cidade: l.cidade || 'Parnamirim', uf: 'RN', lat: destino, lng: '' },
+    endereco: l.atende_no_cliente ? null
+      : { logradouro: l.rua || '', numero: l.numero || '', bairro: l.bairro || '', cidade: l.cidade || 'Parnamirim', uf: 'RN', lat: destino, lng: '' },
+    regiao: l.area_atendida ? { texto: l.area_atendida, locais: [] } : null,
     horarios: l.horarios || {}, horarioTexto: l.horario || '',
     redes: insta ? [{ tipo:'instagram', rotulo:'@' + insta, url:'https://instagram.com/' + encodeURIComponent(insta) }] : [],
-    produtos, principaisProdutos: produtos.map(p => p.nome).join(', '), servicos: [], anuncios: [], especialidades: [], categorias: [l.categoria], contratos: {},
+    produtos, principaisProdutos: produtos.map(p => p.nome).join(', '), servicos, anuncios: [], especialidades: [], categorias: [l.categoria], contratos: {},
     site: { nome:'Lojas do Cajueiro', dominio:'lojasdocajueiro.com.br', home:'index.html', termos:'/termos.html',
             politica:'/politica.html', cadastro:'cadastro.html', whatsapp: G.whatsapp || '', avisoCustos:'' }
   };
