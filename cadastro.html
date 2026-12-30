@@ -198,11 +198,13 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
         <!-- Contato e horário -->
         <div class="card">
           <h2>Contato e horário</h2>
-          <label for="tel">Telefone ou WhatsApp comercial *</label>
+          <label for="tel">WhatsApp comercial *</label>
           <input id="tel" name="tel" inputmode="tel" maxlength="16" placeholder="(84) 90000-0000" autocomplete="tel">
           <div class="dica">Informe o número do seu negócio, o mesmo que os clientes vão usar para falar com você. Não use número pessoal.</div>
-          <label class="fechado"><input type="checkbox" id="temZap" checked> Este número tem WhatsApp</label>
           <div class="erro" id="e-tel" role="alert"></div>
+          <label class="aceite" id="zapBox"><input type="checkbox" id="zapOk">
+            <span><b>Este número é o WhatsApp comercial do meu negócio.</b> Concordo em compartilhá-lo, conforme os <a href="/termos.html#whatsapp" target="_blank" rel="noopener">Termos de uso</a>. Sei que só poderei tratar da ficha deste número, e não de uma empresa ligada a outro número. *</span></label>
+          <div class="erro" id="e-zapOk" role="alert"></div>
 
           <div class="lb" id="lbHor">Horário de funcionamento <span class="op">(opcional)</span></div>
           <div class="chips" id="horario" role="radiogroup" aria-labelledby="lbHor">
@@ -759,8 +761,12 @@ function coletar() {
 
   const dig = so($('#tel').value).replace(/^0+/, '');
   const local = dig.startsWith('55') && dig.length >= 12 ? dig.slice(2) : dig;
-  if (local.length < 10 || local.length > 11) marca('tel', 'Informe o telefone comercial com DDD, por exemplo (84) 90000-0000.');
-  d.tel = mascaraTel(local); d.zap = $('#temZap').checked;
+  /* DDD existente; celular começa com 9 (11 dígitos) ou fixo com WhatsApp Business começa de 2 a 5 (10); sem número repetido */
+  const telValido = /^(1[1-9]|2[12478]|3[1-578]|4[1-9]|5[1345]|6[1-9]|7[134579]|8[1-9]|9[1-9])(9\d{8}|[2-5]\d{7})$/.test(local) && !/(\d)\1{7}$/.test(local);
+  if (!local) marca('tel', 'O número de WhatsApp comercial é obrigatório.');
+  else if (!telValido) marca('tel', 'Número inválido. Confira o DDD e o número do seu WhatsApp comercial.');
+  if (!$('#zapOk').checked) marca('zapOk', 'Cadastro bloqueado: marque a caixa para confirmar que este número é o seu WhatsApp comercial e que você concorda com os Termos.');
+  d.tel = mascaraTel(local);
 
   const h = $('[name=hor]:checked').value; d.horario = '';
   const faixaErro = (a, f) => !a || !f ? 'Informe a hora de abrir e a de fechar.'
@@ -828,7 +834,7 @@ function montarMensagem(d) {
     `Bairro: ${d.bairro}`,
     'Cidade: Parnamirim/RN',
     `Telefone: ${d.tel}`,
-    `WhatsApp: ${d.zap ? 'Sim' : 'Não'}`,
+    'WhatsApp: Sim',
     d.horario && `Horário: ${d.horario}`,
     d.insta && `Instagram: @${d.insta}`,
     desc && `Descrição: ${desc}`,
@@ -859,14 +865,14 @@ const linkWa = txt => `https://wa.me/${WHATSAPP_EQUIPE}` + (txt ? `?text=${encod
 /* =====================================================================
    EVENTOS
    ===================================================================== */
-function limparErros() { $$('.erro').forEach(e => e.textContent = ''); $$('[aria-invalid]').forEach(e => e.removeAttribute('aria-invalid')); $('.aceite').classList.remove('invalido'); }
+function limparErros() { $$('.erro').forEach(e => e.textContent = ''); $$('[aria-invalid]').forEach(e => e.removeAttribute('aria-invalid')); $$('.aceite').forEach(a => a.classList.remove('invalido')); }
 function mostrarErros(erros) {
   limparErros(); let primeiro = null;
   for (const [id, msg] of Object.entries(erros)) {
     const alvo = $('#e-' + id); if (alvo) alvo.textContent = msg;
     const campo = $('#' + id);
     if (campo) campo.setAttribute('aria-invalid', 'true');
-    if (id === 'aceite') $('.aceite').classList.add('invalido');
+    if (id === 'aceite' || id === 'zapOk') campo.closest('.aceite').classList.add('invalido');
     primeiro = primeiro || campo || alvo;
   }
   if (primeiro) { primeiro.scrollIntoView({ block: 'center' }); if (primeiro.focus) primeiro.focus({ preventScroll: true }); }
@@ -882,10 +888,11 @@ function iniciar() {
   montar();
 
   $('#categoria').addEventListener('change', atualizarSub);
+  $('#zapOk').addEventListener('change', e => { if (e.target.checked) { $('#zapBox').classList.remove('invalido'); e.target.removeAttribute('aria-invalid'); $('#e-zapOk').textContent = ''; } });
   $$('[name=oferta], #noCliente').forEach(r => r.addEventListener('change', atualizarOferta));
   atualizarOferta();
   $('#tel').addEventListener('input', e => { e.target.value = mascaraTel(e.target.value); });
-  $('#aceite').addEventListener('change', e => { if (e.target.checked) { $('.aceite').classList.remove('invalido'); e.target.removeAttribute('aria-invalid'); $('#e-aceite').textContent = ''; } });
+  $('#aceite').addEventListener('change', e => { if (e.target.checked) { e.target.closest('.aceite').classList.remove('invalido'); e.target.removeAttribute('aria-invalid'); $('#e-aceite').textContent = ''; } });
   $('#descricao').addEventListener('input', e => { $('#cDesc').textContent = e.target.value.length; });
   $$('[name=hor]').forEach(r => r.addEventListener('change', atualizarHorario));
   $('#horHoras').addEventListener('input', atualizarDica);
@@ -904,7 +911,7 @@ function iniciar() {
   $('#form').addEventListener('submit', ev => {
     ev.preventDefault();
     const { d, erros } = coletar();
-    if (Object.keys(erros).length) { mostrarErros(erros); toast('Confira os campos destacados'); return; }
+    if (Object.keys(erros).length) { mostrarErros(erros); toast(erros.zapOk ? 'Confirme o seu WhatsApp comercial para continuar' : 'Confira os campos destacados'); return; }
     limparErros();
     MSG = montarMensagem(d);
     const passou = MSG.length > LIMITE_MSG;
