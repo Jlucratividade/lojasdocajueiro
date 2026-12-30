@@ -654,7 +654,7 @@ async function pegarLojasSupabase() {
   const inicio = Date.now();
   processando(true);
   try {
-    const colunas = 'slug,nome,slogan,categoria,subcategoria,bairro,rua,numero,cidade,telefone,tem_whatsapp,descricao,horario,horarios,instagram,imagem,pagina,gratis,produtos,destaque,parceiro';
+    const colunas = 'slug,nome,slogan,categoria,subcategoria,bairro,rua,numero,cidade,telefone,tem_whatsapp,descricao,horario,horarios,instagram,imagem,pagina,gratis,produtos,destaque,parceiro,oferta,atende_no_cliente,area_atendida';
     const r = await fetch(`${SUPABASE_URL}/rest/v1/lojas?select=${colunas}&order=ordem,nome`,
       { headers:{ apikey: SUPABASE_KEY }, cache:'no-store', signal: AbortSignal.timeout?.(6000) });
     if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + await r.text());
@@ -669,13 +669,13 @@ async function pegarLojasSupabase() {
 }
 const paraHome = lista => lista.map(l => ({
       slug:l.slug, nome:l.nome, slogan:l.slogan, categoria:l.categoria, imagem:l.imagem, pagina:l.pagina,
-      detalhe: l.subcategoria, local: `${l.rua}, ${l.numero || 's/n'} · ${l.bairro}`, tags:[l.descricao, ...(l.produtos || []).map(p => p.nome)],
+      detalhe: l.subcategoria, local: l.atende_no_cliente ? `Atende no cliente · ${l.bairro}` : `${l.rua}, ${l.numero || 's/n'} · ${l.bairro}`, tags:[l.descricao, ...(l.produtos || []).map(p => p.nome)],
       whatsapp: l.tem_whatsapp ? l.telefone : '', telefone: l.tem_whatsapp ? '' : l.telefone,
       horarios: l.horarios, semHorario: !l.horarios,
       gratis: l.gratis !== false, destaqueAte: l.destaque, parceiroAte: l.parceiro, dados: l }));
 /* só consulta o banco se a cópia deste aparelho tiver mais que galeria.atualizarBancoMinutos (lojas.json) */
 async function lojasDoBanco(minutos) {
-  const CH = 'cajueiro-banco-v5';
+  const CH = 'cajueiro-banco-v6';
   let c = null; try { c = JSON.parse(localStorage.getItem(CH)); } catch (e) {}
   const idade = c ? Date.now() - c.em : -1;
   if (c && idade >= 0 && idade < (Number(minutos ?? 60) || 0) * 60000

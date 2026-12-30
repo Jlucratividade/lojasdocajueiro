@@ -141,7 +141,15 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
         <!-- Seu negócio -->
         <div class="card">
           <h2>Seu negócio</h2>
-          <label for="nome">Nome do estabelecimento *</label>
+          <div class="lb" id="lbOferta">O que você oferece? *</div>
+          <div class="chips" id="oferta" role="radiogroup" aria-labelledby="lbOferta">
+            <label class="opc"><input type="radio" name="oferta" value="produtos"><span>Produtos</span></label>
+            <label class="opc"><input type="radio" name="oferta" value="servicos"><span>Serviços</span></label>
+            <label class="opc"><input type="radio" name="oferta" value="ambos"><span>Os dois</span></label>
+          </div>
+          <div class="erro" id="e-oferta" role="alert"></div>
+
+          <label for="nome" id="lbNome">Nome do estabelecimento *</label>
           <input id="nome" name="nome" maxlength="50" placeholder="Ex.: Lanchonete do Zé" autocomplete="organization">
           <div class="erro" id="e-nome" role="alert"></div>
 
@@ -162,6 +170,13 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
           <div class="chips" id="bairro" role="radiogroup" aria-labelledby="lbBairro"></div>
           <div class="erro" id="e-bairro" role="alert"></div>
 
+          <div id="servBox" hidden>
+            <label class="fechado"><input type="checkbox" id="noCliente"> Atendo só no local do cliente (não mostrar meu endereço)</label>
+            <label for="area">Região atendida <span class="op">(opcional)</span></label>
+            <input id="area" maxlength="80" placeholder="Ex.: Pirangi, Cotovelo e Pium">
+          </div>
+
+          <div id="endBox">
           <div class="rua">
             <div>
               <label for="rua">Rua ou avenida *</label>
@@ -177,6 +192,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
           <div class="dica">Parnamirim, RN. Não achou sua rua na lista? É só digitar.</div>
 
           <button type="button" class="mini" id="pin"></button><span class="pin-st" id="pinSt" role="status"></span>
+          </div>
         </div>
 
         <!-- Contato e horário -->
@@ -225,10 +241,14 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
 
         <!-- Produtos do plano grátis -->
         <div class="card">
-          <h2>Seus produtos <span class="mut peq">(opcional)</span></h2>
-          <p class="dica">No plano grátis cabem até 3 produtos, só com texto (sem fotos).</p>
+          <h2><span id="tItens">Seus produtos</span> <span class="mut peq">(opcional)</span></h2>
+          <p class="dica" id="dItens">No plano grátis cabem até 3 produtos, só com texto (sem fotos).</p>
           <fieldset class="prod">
-            <legend>Produto 1</legend>
+            <legend id="leg1">Produto 1</legend>
+            <div id="p1tipoBox" hidden>
+              <label for="p1tipo">É um</label>
+              <select id="p1tipo"><option value="produto">Produto</option><option value="servico">Serviço</option></select>
+            </div>
             <label for="p1nome">Nome</label>
             <input id="p1nome" maxlength="40" placeholder="Ex.: Pastel de queijo">
             <div class="erro" id="e-p1nome" role="alert"></div>
@@ -239,7 +259,11 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
             <div class="erro" id="e-p1preco" role="alert"></div>
           </fieldset>
           <fieldset class="prod">
-            <legend>Produto 2</legend>
+            <legend id="leg2">Produto 2</legend>
+            <div id="p2tipoBox" hidden>
+              <label for="p2tipo">É um</label>
+              <select id="p2tipo"><option value="produto">Produto</option><option value="servico">Serviço</option></select>
+            </div>
             <label for="p2nome">Nome</label>
             <input id="p2nome" maxlength="40" placeholder="Ex.: Suco de caju">
             <div class="erro" id="e-p2nome" role="alert"></div>
@@ -250,7 +274,11 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f5f8f6
             <div class="erro" id="e-p2preco" role="alert"></div>
           </fieldset>
           <fieldset class="prod">
-            <legend>Produto 3</legend>
+            <legend id="leg3">Produto 3</legend>
+            <div id="p3tipoBox" hidden>
+              <label for="p3tipo">É um</label>
+              <select id="p3tipo"><option value="produto">Produto</option><option value="servico">Serviço</option></select>
+            </div>
             <label for="p3nome">Nome</label>
             <input id="p3nome" maxlength="40" placeholder="Ex.: Tapioca">
             <div class="erro" id="e-p3nome" role="alert"></div>
@@ -649,6 +677,21 @@ function atualizarSub() {
   $('#subBox').hidden = !subs.length;
   $('#sub').innerHTML = subs.length ? '<option value="">Escolher depois</option>' + subs.map(s => `<option>${esc(s)}</option>`).join('') : '';
 }
+const ofertaEscolhida = () => $('[name=oferta]:checked')?.value || '';
+/* ajusta rótulos e campos conforme a pessoa oferece produtos, serviços ou os dois */
+function atualizarOferta() {
+  const o = ofertaEscolhida(), serv = o === 'servicos' || o === 'ambos';
+  $('#lbNome').textContent = serv ? 'Nome do negócio ou seu nome *' : 'Nome do estabelecimento *';
+  $('#servBox').hidden = !serv;
+  $('#endBox').hidden = serv && $('#noCliente').checked;
+  const [titulo, plural, um] = o === 'servicos' ? ['Seus serviços', 'serviços', 'Serviço']
+    : o === 'ambos' ? ['Seus produtos e serviços', 'itens', 'Item'] : ['Seus produtos', 'produtos', 'Produto'];
+  $('#tItens').textContent = titulo;
+  $('#dItens').textContent = `No plano grátis cabem até 3 ${plural}, só com texto (sem fotos).`;
+  const exemplos = o === 'servicos' ? ['Instalação elétrica', 'Pintura de parede', 'Limpeza de piscina'] : ['Pastel de queijo', 'Suco de caju', 'Tapioca'];
+  exemplos.forEach((x, i) => $(`#p${i + 1}nome`).placeholder = 'Ex.: ' + x);
+  for (let n = 1; n <= 3; n++) { $('#leg' + n).textContent = `${um} ${n}`; $(`#p${n}tipoBox`).hidden = o !== 'ambos'; }
+}
 function blocoHtml(marcados) {
   return `<div class="bloco">
     <div class="lb">Dias</div>
@@ -700,14 +743,19 @@ function coletar() {
   const erros = {}; const marca = (id, msg) => { if (!erros[id]) erros[id] = msg; };
   const d = {};
 
-  d.nome = v('nome'); if (!d.nome) marca('nome', 'Informe o nome do estabelecimento.');
+  d.oferta = ofertaEscolhida(); if (!d.oferta) marca('oferta', 'Escolha o que você oferece.');
+  const serv = d.oferta === 'servicos' || d.oferta === 'ambos';
+  d.noCliente = serv && $('#noCliente').checked;
+  d.area = serv ? v('area') : '';
+
+  d.nome = v('nome'); if (!d.nome) marca('nome', 'Informe o nome.');
   d.categoria = $('#categoria').value; if (!d.categoria) marca('categoria', 'Escolha a categoria.');
   d.sub = $('#subBox').hidden ? '' : $('#sub').value;
 
   const b = $('[name=bairro]:checked'); d.bairro = b ? b.value : '';
   if (!d.bairro) marca('bairro', 'Escolha o bairro.');
-  d.rua = v('rua'); if (!d.rua) marca('rua', 'Informe a rua ou avenida.');
-  d.numero = v('numero');
+  d.rua = d.noCliente ? '' : v('rua'); if (!d.rua && !d.noCliente) marca('rua', 'Informe a rua ou avenida.');
+  d.numero = d.noCliente ? '' : v('numero');
 
   const dig = so($('#tel').value).replace(/^0+/, '');
   const local = dig.startsWith('55') && dig.length >= 12 ? dig.slice(2) : dig;
@@ -734,13 +782,13 @@ function coletar() {
     if (!erros.horario) d.horario = partes.join('; ');
   }
 
-  /* até 3 produtos: o nome é obrigatório quando o produto tem descrição ou preço */
+  /* até 3 itens: o nome é obrigatório quando o item tem descrição ou preço */
   d.produtos = [];
   for (let n = 1; n <= 3; n++) {
     const limpo = id => v(id).replace(/\|/g, '/').replace(/Item\s*\d\s*:/gi, '').replace(/Fim dos itens/gi, '').trim();   // "|" separa os campos na mensagem
     const nome = limpo(`p${n}nome`), desc = limpo(`p${n}desc`), bruto = v(`p${n}preco`).replace(/R\$|\s/g, '');
     if (!nome && !desc && !bruto) continue;
-    if (!nome) marca(`p${n}nome`, 'Informe o nome do produto.');
+    if (!nome) marca(`p${n}nome`, 'Informe o nome.');
     let preco = '';
     if (bruto) {
       if (/^(\d{1,3}(\.\d{3})+|\d{1,6})(,\d{1,2})?$|^\d{1,6}\.\d{1,2}$/.test(bruto)) {
@@ -748,13 +796,14 @@ function coletar() {
         preco = 'R$ ' + num.toFixed(2).replace('.', ',');
       } else marca(`p${n}preco`, 'Digite só o valor, por exemplo 12,50.');
     }
-    d.produtos.push({ nome, desc, preco });
+    const servico = d.oferta === 'servicos' || (d.oferta === 'ambos' && $(`#p${n}tipo`).value === 'servico');
+    d.produtos.push({ nome, desc, preco, servico });
   }
 
   d.desc = v('descricao');
   d.insta = '';
   if (v('instagram')) { d.insta = handleInsta(v('instagram')); if (!d.insta) marca('instagram', 'Digite só o @ do perfil, por exemplo @seunegocio.'); }
-  d.loc = LOC ? `https://maps.google.com/?q=${LOC.lat},${LOC.lon}` : '';
+  d.loc = LOC && !d.noCliente ? `https://maps.google.com/?q=${LOC.lat},${LOC.lon}` : '';
   d.indicado = slugIndicacao(v('indicadopor'));
 
   if (!$('#aceite').checked) marca('aceite', 'Para enviar, é preciso concordar com os termos.');
@@ -771,8 +820,11 @@ function montarMensagem(d) {
     `Estabelecimento: ${d.nome}`,
     `Categoria: ${d.categoria}`,
     d.sub && `Subcategoria: ${d.sub}`,
-    `Rua: ${d.rua}`,
-    `Número: ${d.numero || 's/n'}`,
+    d.oferta && `Oferece: ${{ produtos: 'Produtos', servicos: 'Serviços', ambos: 'Produtos e serviços' }[d.oferta]}`,
+    d.noCliente && 'Atende no cliente: Sim',
+    d.area && `Região atendida: ${d.area}`,
+    d.rua && `Rua: ${d.rua}`,
+    d.rua && `Número: ${d.numero || 's/n'}`,
     `Bairro: ${d.bairro}`,
     'Cidade: Parnamirim/RN',
     `Telefone: ${d.tel}`,
@@ -782,7 +834,7 @@ function montarMensagem(d) {
     desc && `Descrição: ${desc}`,
     d.loc && `Localização: ${d.loc}`,
     d.indicado && `Indicado por: ${d.indicado}`,
-    ...d.produtos.map((p, i) => `Item ${i + 1}: ${p.nome} | ${p.preco} | ${p.desc}`),
+    ...d.produtos.map((p, i) => `Item ${i + 1}: ${p.nome} | ${p.preco} | ${p.desc}${p.servico ? ' | Serviço' : ''}`),
     d.produtos.length && 'Fim dos itens'                // sem esta linha o banco sabe que a mensagem chegou cortada
   ].filter(Boolean).join('\n');
   return monta(d.desc);                               // nunca cortar: acima do teto, a pessoa volta e encurta
@@ -830,6 +882,8 @@ function iniciar() {
   montar();
 
   $('#categoria').addEventListener('change', atualizarSub);
+  $$('[name=oferta], #noCliente').forEach(r => r.addEventListener('change', atualizarOferta));
+  atualizarOferta();
   $('#tel').addEventListener('input', e => { e.target.value = mascaraTel(e.target.value); });
   $('#aceite').addEventListener('change', e => { if (e.target.checked) { $('.aceite').classList.remove('invalido'); e.target.removeAttribute('aria-invalid'); $('#e-aceite').textContent = ''; } });
   $('#descricao').addEventListener('input', e => { $('#cDesc').textContent = e.target.value.length; });
@@ -860,7 +914,7 @@ function iniciar() {
     if (passou) {
       const prod = d.produtos.reduce((t, p) => t + p.nome.length + p.desc.length + p.preco.length, 0);
       $('#tetoTexto').innerHTML = `Seu cadastro ficou com <b>${MSG.length} caracteres</b> e o máximo é <b>${LIMITE_MSG}</b>. Ele <b>ainda não foi enviado</b>.`;
-      $('#tetoDica').textContent = `Volte e reduza pelo menos ${MSG.length - LIMITE_MSG} caracteres, de preferência com uma folga. Hoje a descrição usa ${d.desc.length} e os produtos usam ${prod}.`;
+      $('#tetoDica').textContent = `Volte e reduza pelo menos ${MSG.length - LIMITE_MSG} caracteres, de preferência com uma folga. Hoje a descrição usa ${d.desc.length} e os itens usam ${prod}.`;
       MSG = '';
     }
     const link = passou ? '' : linkWa(MSG);

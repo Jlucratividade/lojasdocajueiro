@@ -40,6 +40,13 @@ Veja a linha nova em **Table Editor → lojas** (o telefone aparece mascarado; i
 
 ---
 
+### Atualizando um banco que já existe (versão 8: produtos e serviços)
+
+Rode o `ferramentas/supabase-lojas.sql` inteiro no SQL Editor **antes** de publicar o site novo.
+O site e o formulário novos usam colunas e campos que só existem depois disso.
+
+---
+
 ## Parte 2 · Ligar o site ao banco
 
 1. No Supabase: **Project Settings → API Keys** (ou *API*). Copie:
